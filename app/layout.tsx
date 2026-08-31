@@ -1,6 +1,7 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import { Cormorant_Garamond, Noto_Sans_Arabic } from 'next/font/google'
+import { Header, Footer } from '@/components/layout-components'
 import './globals.css'
 
 const arabic = Noto_Sans_Arabic({ subsets: ['arabic'], variable: '--font-arabic' })
@@ -15,5 +16,16 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { colorScheme: 'light', themeColor: '#faf7f2', userScalable: true }
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="ar" dir="rtl" className="bg-background"><body className={`${arabic.variable} ${display.variable} font-sans antialiased`}>{children}{process.env.NODE_ENV === 'production' && <Analytics />}</body></html>
+  return (
+    <html lang="ar" dir="rtl" className="bg-background">
+      <body className={`${arabic.variable} ${display.variable} font-sans antialiased min-h-screen flex flex-col`}>
+        <Header />
+        <main className="flex-1">
+          {children}
+        </main>
+        <Footer />
+        {process.env.NODE_ENV === 'production' && <Analytics />}
+      </body>
+    </html>
+  )
 }
