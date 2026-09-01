@@ -35,10 +35,28 @@ export default function HomeView() {
           <div className="absolute inset-x-0 bottom-0 hidden sm:block h-24 bg-gradient-to-t from-secondary/45 to-transparent" />
         </div>
 
-        <div className="relative z-10 mx-auto flex min-h-[560px] max-w-[1440px] flex-col justify-between gap-6 px-5 py-16 sm:flex-row sm:items-center lg:px-10">
+        {/* ── Mobile: only CTA buttons at the bottom ── */}
+        <div className="relative z-10 flex min-h-[560px] flex-col justify-end px-5 pb-10 sm:hidden">
+          <div className="flex flex-col gap-3 w-full">
+            <button
+              onClick={() => router.push('/services')}
+              className="flex w-full items-center justify-center gap-2 rounded-full bg-primary px-6 py-4 text-sm font-semibold text-primary-foreground shadow-sm transition-transform active:scale-95"
+            >
+              اكتشفي الخدمات
+              <ArrowLeft className="size-4" />
+            </button>
+            {/* Takes user to the services catalogue to start the correct flow */}
+            <button
+              onClick={() => router.push('/services')}
+              className="flex w-full items-center justify-center rounded-full border border-primary/25 bg-background/80 px-6 py-4 text-sm font-semibold text-primary backdrop-blur-sm active:scale-95"
+            >
+              احجزي الآن
+            </button>
+          </div>
+        </div>
 
-
-          {/* ── Hero Content ── */}
+        {/* ── Desktop: full hero content ── */}
+        <div className="relative z-10 mx-auto hidden min-h-[560px] max-w-[1440px] sm:flex flex-row items-center gap-6 px-5 py-16 lg:px-10">
           <div className="relative z-10 max-w-xl">
             <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-background/80 px-4 py-2 text-xs font-medium text-primary backdrop-blur-sm">
               <Sparkles className="size-3.5" />
