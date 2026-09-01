@@ -22,14 +22,17 @@ export default function HomeView() {
       {/* ── Hero ─────────────────────────────────────────────────────────── */}
       <section className="relative overflow-hidden bg-secondary/45">
         <div className="absolute inset-0">
-          <img
-            src="/hero.jpg"
-            alt=""
-            className="h-full w-full object-cover object-center"
-          />
-          <div className="absolute inset-0 bg-gradient-to-l from-background via-background/35 to-transparent" />
-          <div className="absolute inset-y-0 right-0 w-[55%] bg-gradient-to-l from-background/75 via-background/35 to-transparent" />
-          <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-secondary/45 to-transparent" />
+          <picture>
+            <source media="(max-width: 639px)" srcSet="/hero-mobile.jpg" />
+            <img
+              src="/hero.jpg"
+              alt="العلا بيوتي هوم"
+              className="h-full w-full object-cover object-center"
+            />
+          </picture>
+          <div className="absolute inset-0 hidden sm:block bg-gradient-to-l from-background via-background/35 to-transparent" />
+          <div className="absolute inset-y-0 right-0 hidden sm:block w-[55%] bg-gradient-to-l from-background/75 via-background/35 to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 hidden sm:block h-24 bg-gradient-to-t from-secondary/45 to-transparent" />
         </div>
 
         <div className="relative z-10 mx-auto flex min-h-[560px] max-w-[1440px] items-center px-5 py-20 lg:px-10">

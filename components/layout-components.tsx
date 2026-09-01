@@ -25,7 +25,7 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/70 bg-background/90 shadow-[0_6px_24px_rgba(73,51,31,0.04)] backdrop-blur-xl">
-      <div className="mx-auto flex h-[76px] max-w-[1440px] items-center justify-between px-5 lg:px-10">
+      <div className="mx-auto flex h-[85px] lg:h-[100px] w-full items-center justify-between px-4 sm:px-6 lg:px-8">
         <div className="flex items-center gap-10">
           <Link
             href="/"
@@ -36,10 +36,10 @@ export function Header() {
               <Image
                 src="/logo3.jpg"
                 alt="العلا بيوتي هوم"
-                width={180}
-                height={100}
+                width={260}
+                height={140}
                 priority
-                className="h-auto w-[152px] object-contain sm:w-[166px]"
+                className="h-auto w-[180px] object-contain sm:w-[200px] lg:w-[260px]"
               />
             </div>
           </Link>
@@ -52,12 +52,13 @@ export function Header() {
               <Link
                 key={key}
                 href={key}
-                className={`text-sm transition-colors ${pathname === key
-                  ? 'font-semibold text-primary'
+                className={`relative text-[15px] font-medium transition-all duration-300 ease-in-out hover:-translate-y-[1px] group ${pathname === key
+                  ? 'text-primary'
                   : 'text-muted-foreground hover:text-foreground'
                   }`}
               >
                 {label}
+                <span className={`absolute -bottom-1.5 left-0 h-[2px] rounded-full bg-primary transition-all duration-300 ease-in-out ${pathname === key ? 'w-full opacity-100' : 'w-0 opacity-0 group-hover:w-full group-hover:opacity-100'}`} />
               </Link>
             ))}
           </nav>
@@ -65,44 +66,44 @@ export function Header() {
 
         <div className="flex items-center gap-2">
           <button
-            className="hidden rounded-full border border-border/80 p-2.5 text-muted-foreground transition-colors hover:bg-secondary sm:block"
+            className="hidden rounded-full border border-border/80 bg-background/50 p-2.5 text-muted-foreground shadow-sm backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/30 hover:bg-secondary hover:text-primary hover:shadow-md sm:block"
             aria-label="البحث"
           >
-            <Search className="size-4" />
+            <Search className="size-[18px]" />
           </button>
 
           <button
-            className="hidden rounded-full border border-border/80 p-2.5 text-muted-foreground transition-colors hover:bg-secondary sm:block"
+            className="hidden rounded-full border border-border/80 bg-background/50 p-2.5 text-muted-foreground shadow-sm backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/30 hover:bg-secondary hover:text-primary hover:shadow-md sm:block"
             aria-label="الإشعارات"
           >
-            <Bell className="size-4" />
+            <Bell className="size-[18px]" />
           </button>
 
           <Link
             href="/register"
-            className="hidden rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md md:block"
+            className="hidden rounded-full bg-gradient-to-r from-primary to-primary/80 px-6 py-2.5 text-[15px] font-semibold text-primary-foreground shadow-md transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-primary/20 md:block"
           >
             انضمي / سجّلي
           </Link>
 
           <button
             onClick={() => setMobileMenu(!mobileMenu)}
-            className="rounded-full border border-border p-2.5 lg:hidden"
+            className="rounded-full border border-border/80 bg-background/50 p-2.5 shadow-sm backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/30 hover:bg-secondary hover:text-primary hover:shadow-md lg:hidden"
             aria-label="فتح القائمة"
           >
             {mobileMenu ? (
-              <X className="size-5" />
+              <X className="size-[18px]" />
             ) : (
-              <Menu className="size-5" />
+              <Menu className="size-[18px]" />
             )}
           </button>
 
           <Link
             href="/profile"
-            className="hidden size-10 items-center justify-center rounded-full bg-secondary text-secondary-foreground transition-colors hover:bg-secondary/80 md:flex"
+            className="hidden size-11 items-center justify-center rounded-full border border-primary/20 bg-primary/10 text-primary shadow-sm backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:bg-primary/20 hover:shadow-md md:flex"
             aria-label="تسجيل الدخول"
           >
-            <CircleUserRound className="size-5" />
+            <CircleUserRound className="size-[20px]" />
           </Link>
         </div>
       </div>
@@ -145,9 +146,9 @@ export function Footer() {
             <Image
               src="/logo3.jpg"
               alt="العلا بيوتي هوم"
-              width={180}
-              height={100}
-              className="h-auto w-[170px] object-contain brightness-0 invert"
+              width={260}
+              height={140}
+              className="h-auto w-[200px] lg:w-[240px] object-contain brightness-0 invert"
             />
           </div>
 
