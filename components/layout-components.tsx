@@ -15,6 +15,7 @@ export function Header() {
     { key: '/services', label: 'الخدمات' },
     { key: '/providers', label: 'الخبيرات' },
     { key: '/bookings', label: 'حجوزاتي' },
+    { key: '/profile', label: 'حسابي' },
   ]
 
   return (
@@ -92,7 +93,7 @@ export function Header() {
           </button>
 
           <Link
-            href="/login"
+            href="/profile"
             className="hidden size-10 items-center justify-center rounded-full bg-secondary text-secondary-foreground transition-colors hover:bg-secondary/80 md:flex"
             aria-label="\u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u062f\u062e\u0648\u0644"
           >
@@ -146,8 +147,7 @@ export function Footer() {
         <div className="grid grid-cols-2 gap-x-8 gap-y-4 text-sm text-background/70 sm:flex sm:flex-wrap sm:justify-end sm:gap-x-10">
           <button className="text-start transition-colors hover:text-background">عن المنصة</button>
           <button className="text-start transition-colors hover:text-background">كيف تعمل؟</button>
-          <button className="text-start transition-colors hover:text-background">الشروط والأحكام</button>
-          <Link href="/admin" className="text-start text-secondary transition-colors hover:text-background">دخول الإدارة <ArrowLeft className="mr-1 inline size-3.5" /></Link>
+          <Link href="/terms" className="text-start transition-colors hover:text-background">الشروط والأحكام</Link>
         </div>
         <p className="border-t border-background/15 pt-5 text-xs text-background/45 md:col-span-2">© {new Date().getFullYear()} العلا بيوتي هوم — صُنعت لتصل إليك العناية.</p>
       </div>

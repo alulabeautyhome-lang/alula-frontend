@@ -198,7 +198,7 @@ export function BookingModal({ selection, onClose, onDone }: BookingModalProps) 
         <div className="w-full max-w-md overflow-hidden rounded-t-[32px] bg-background shadow-2xl sm:rounded-[32px]">
           {/* Success gradient header */}
           <div className="relative overflow-hidden bg-gradient-to-br from-primary via-primary/90 to-primary/70 px-8 py-12 text-center">
-            <div className="absolute inset-0 opacity-20" style={{backgroundImage:'radial-gradient(circle at 30% 50%, white 0%, transparent 60%)'}} />
+            <div className="absolute inset-0 opacity-20" style={{ backgroundImage: 'radial-gradient(circle at 30% 50%, white 0%, transparent 60%)' }} />
             <div className="relative mx-auto grid size-20 place-items-center rounded-full bg-white/20 ring-4 ring-white/30 backdrop-blur-sm">
               <Check className="size-10 text-white" strokeWidth={2.5} />
             </div>
@@ -260,9 +260,8 @@ export function BookingModal({ selection, onClose, onDone }: BookingModalProps) 
             {STEPS.map((s, i) => (
               <div
                 key={s}
-                className={`h-1.5 flex-1 rounded-full transition-all duration-500 ${
-                  i + 1 < step ? 'bg-primary' : i + 1 === step ? 'bg-primary/70' : 'bg-border'
-                }`}
+                className={`h-1.5 flex-1 rounded-full transition-all duration-500 ${i + 1 < step ? 'bg-primary' : i + 1 === step ? 'bg-primary/70' : 'bg-border'
+                  }`}
               />
             ))}
           </div>
@@ -300,20 +299,17 @@ export function BookingModal({ selection, onClose, onDone }: BookingModalProps) 
                           }
                         }}
                         disabled={isOff}
-                        className={`relative flex flex-col items-start gap-0.5 rounded-2xl border px-4 py-3.5 text-start transition-all ${
-                          isOff
+                        className={`relative flex flex-col items-start gap-0.5 rounded-2xl border px-4 py-3.5 text-start transition-all ${isOff
                             ? 'cursor-not-allowed border-border/40 bg-muted/30 opacity-60'
                             : isSelected
-                            ? 'border-primary bg-primary text-primary-foreground shadow-md shadow-primary/25'
-                            : 'border-border hover:border-primary/60 hover:bg-primary/5'
-                        }`}
+                              ? 'border-primary bg-primary text-primary-foreground shadow-md shadow-primary/25'
+                              : 'border-border hover:border-primary/60 hover:bg-primary/5'
+                          }`}
                       >
-                        <span className={`text-xs font-medium ${
-                          isOff ? 'text-muted-foreground' : isSelected ? 'text-primary-foreground/80' : 'text-muted-foreground'
-                        }`}>{d.dayName}</span>
-                        <span className={`text-base font-bold ${
-                          isOff ? 'text-muted-foreground/60' : isSelected ? 'text-primary-foreground' : 'text-foreground'
-                        }`}>
+                        <span className={`text-xs font-medium ${isOff ? 'text-muted-foreground' : isSelected ? 'text-primary-foreground/80' : 'text-muted-foreground'
+                          }`}>{d.dayName}</span>
+                        <span className={`text-base font-bold ${isOff ? 'text-muted-foreground/60' : isSelected ? 'text-primary-foreground' : 'text-foreground'
+                          }`}>
                           {new Date(d.iso + 'T00:00:00').getDate()}
                         </span>
                         {isOff && (
@@ -349,13 +345,12 @@ export function BookingModal({ selection, onClose, onDone }: BookingModalProps) 
                         key={t}
                         disabled={isBlocked}
                         onClick={() => setSelectedTime(t)}
-                        className={`relative flex flex-col items-center justify-center gap-0.5 rounded-2xl border py-3.5 text-sm font-medium transition-all ${
-                          isBlocked
+                        className={`relative flex flex-col items-center justify-center gap-0.5 rounded-2xl border py-3.5 text-sm font-medium transition-all ${isBlocked
                             ? 'cursor-not-allowed border-border/40 bg-muted/40 opacity-60'
                             : isSelected
-                            ? 'border-primary bg-primary text-primary-foreground shadow-md shadow-primary/25'
-                            : 'border-border hover:border-primary/60 hover:bg-primary/5'
-                        }`}
+                              ? 'border-primary bg-primary text-primary-foreground shadow-md shadow-primary/25'
+                              : 'border-border hover:border-primary/60 hover:bg-primary/5'
+                          }`}
                       >
                         <span className={isBlocked ? 'line-through' : ''}>{formatTime(t)}</span>
                         {isBlocked && (
@@ -392,11 +387,10 @@ export function BookingModal({ selection, onClose, onDone }: BookingModalProps) 
                       <button
                         key={area}
                         onClick={() => setSelectedArea(area)}
-                        className={`rounded-xl border px-3 py-2.5 text-start text-sm transition-all ${
-                          selectedArea === area
+                        className={`rounded-xl border px-3 py-2.5 text-start text-sm transition-all ${selectedArea === area
                             ? 'border-primary bg-primary/8 font-semibold text-primary'
                             : 'border-border hover:border-primary/50'
-                        }`}
+                          }`}
                       >
                         {area}
                       </button>
@@ -425,33 +419,30 @@ export function BookingModal({ selection, onClose, onDone }: BookingModalProps) 
               <div className="flex flex-col gap-2.5">
                 {(
                   [
-                    { id: 'bank',  label: 'تحويل بنكي', sub: 'بنك الراجحي', icon: Building2 },
-                    { id: 'mada',  label: 'مدى',          sub: 'بطاقة مدى',   icon: CreditCard },
-                    { id: 'apple', label: 'Apple Pay',    sub: 'السداد الفوري', icon: Smartphone },
-                    { id: 'cash',  label: 'كاش',           sub: 'عند الوصول',  icon: Wallet },
+                    { id: 'bank', label: 'تحويل بنكي', sub: 'بنك الراجحي', icon: Building2 },
+                    { id: 'mada', label: 'مدى', sub: 'بطاقة مدى', icon: CreditCard },
+                    { id: 'apple', label: 'Apple Pay', sub: 'السداد الفوري', icon: Smartphone },
+                    { id: 'cash', label: 'كاش', sub: 'عند الوصول', icon: Wallet },
                   ] as const
                 ).map(({ id, label, sub, icon: Icon }) => (
                   <button
                     key={id}
                     onClick={() => setPaymentMethod(id)}
-                    className={`flex items-center gap-3.5 rounded-2xl border px-5 py-4 transition-all ${
-                      paymentMethod === id
+                    className={`flex items-center gap-3.5 rounded-2xl border px-5 py-4 transition-all ${paymentMethod === id
                         ? 'border-primary bg-primary/8'
                         : 'border-border hover:border-primary/40'
-                    }`}
+                      }`}
                   >
-                    <div className={`grid size-10 shrink-0 place-items-center rounded-xl ${
-                      paymentMethod === id ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'
-                    }`}>
+                    <div className={`grid size-10 shrink-0 place-items-center rounded-xl ${paymentMethod === id ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'
+                      }`}>
                       <Icon className="size-5" />
                     </div>
                     <div className="flex-1 text-start">
                       <p className={`text-sm font-semibold ${paymentMethod === id ? 'text-primary' : ''}`}>{label}</p>
                       <p className="text-xs text-muted-foreground">{sub}</p>
                     </div>
-                    <div className={`size-5 rounded-full border-2 transition-colors ${
-                      paymentMethod === id ? 'border-primary bg-primary' : 'border-border'
-                    }`}>
+                    <div className={`size-5 rounded-full border-2 transition-colors ${paymentMethod === id ? 'border-primary bg-primary' : 'border-border'
+                      }`}>
                       {paymentMethod === id && <Check className="size-full p-0.5 text-primary-foreground" />}
                     </div>
                   </button>
@@ -476,20 +467,19 @@ export function BookingModal({ selection, onClose, onDone }: BookingModalProps) 
               <div>
                 <div className="overflow-hidden rounded-2xl border border-border">
                   {[
-                    { label: 'الخدمة',       value: selection.serviceName },
-                    { label: 'الخبيرة',      value: selection.providerName },
-                    { label: 'التاريخ',      value: selectedDate?.label ?? '—' },
-                    { label: 'الوقت',        value: selectedTime ? formatTime(selectedTime) : '—' },
-                    { label: 'الحي',         value: selectedArea },
+                    { label: 'الخدمة', value: selection.serviceName },
+                    { label: 'الخبيرة', value: selection.providerName },
+                    { label: 'التاريخ', value: selectedDate?.label ?? '—' },
+                    { label: 'الوقت', value: selectedTime ? formatTime(selectedTime) : '—' },
+                    { label: 'الحي', value: selectedArea },
                     ...(addressDetail ? [{ label: 'العنوان', value: addressDetail }] : []),
                     { label: 'طريقة الدفع', value: { bank: 'تحويل بنكي', cash: 'كاش', mada: 'مدى', apple: 'Apple Pay' }[paymentMethod] },
-                    { label: 'السعر',        value: priceDisplay, highlight: true },
+                    { label: 'السعر', value: priceDisplay, highlight: true },
                   ].map(({ label, value, highlight }, i, arr) => (
                     <div
                       key={label}
-                      className={`flex items-start justify-between px-5 py-3.5 ${
-                        i < arr.length - 1 ? 'border-b border-border' : ''
-                      } ${highlight ? 'bg-primary/5' : ''}`}
+                      className={`flex items-start justify-between px-5 py-3.5 ${i < arr.length - 1 ? 'border-b border-border' : ''
+                        } ${highlight ? 'bg-primary/5' : ''}`}
                     >
                       <span className="text-sm text-muted-foreground">{label}</span>
                       <span className={`text-sm font-semibold ${highlight ? 'text-primary' : ''}`}>{value}</span>
