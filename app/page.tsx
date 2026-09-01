@@ -37,35 +37,9 @@ export default function HomeView() {
 
         <div className="relative z-10 mx-auto flex min-h-[560px] max-w-[1440px] flex-col justify-between gap-6 px-5 py-16 sm:flex-row sm:items-center lg:px-10">
 
-          {/* ── Mobile Layout (sm:hidden) ── */}
-          <div className="flex w-full flex-col sm:hidden">
-            <h1 className="font-serif text-3xl font-semibold leading-snug tracking-tight text-primary">
-              دلّلي نفسك،
-              <br />
-              <span className="text-primary">نحن نصل إليك</span>
-            </h1>
-          </div>
 
-          {/* Buttons pinned to bottom on mobile — also part of mobile-only group */}
-          <div className="flex w-full flex-col gap-2.5 sm:hidden">
-            <button
-              onClick={() => router.push('/services')}
-              className="flex w-full items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 text-xs font-semibold text-primary-foreground shadow-sm transition-transform active:scale-95"
-            >
-              اكتشفي الخدمات
-              <ArrowLeft className="size-3.5" />
-            </button>
-            {/* Takes user to the services catalogue to start the correct flow */}
-            <button
-              onClick={() => router.push('/services')}
-              className="w-full rounded-full border border-primary/20 bg-white px-6 py-3 text-xs font-semibold text-primary shadow-sm transition-colors active:bg-white/90"
-            >
-              احجزي الآن
-            </button>
-          </div>
-
-          {/* ── Desktop Layout (hidden sm:block) ── */}
-          <div className="relative z-10 hidden max-w-xl sm:block">
+          {/* ── Hero Content ── */}
+          <div className="relative z-10 max-w-xl">
             <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-background/80 px-4 py-2 text-xs font-medium text-primary backdrop-blur-sm">
               <Sparkles className="size-3.5" />
               جمالك يستحق لحظة استثنائية
