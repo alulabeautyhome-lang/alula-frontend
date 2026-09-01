@@ -10,6 +10,11 @@ export function Header() {
   const [mobileMenu, setMobileMenu] = useState(false)
   const pathname = usePathname()
 
+  // Hide customer Header/Footer on Provider & Admin Dashboard pages
+  if (pathname?.startsWith('/provider') || pathname?.startsWith('/admin')) {
+    return null
+  }
+
   const navLinks = [
     { key: '/', label: 'الرئيسية' },
     { key: '/services', label: 'الخدمات' },
@@ -95,7 +100,7 @@ export function Header() {
           <Link
             href="/profile"
             className="hidden size-10 items-center justify-center rounded-full bg-secondary text-secondary-foreground transition-colors hover:bg-secondary/80 md:flex"
-            aria-label="\u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u062f\u062e\u0648\u0644"
+            aria-label="تسجيل الدخول"
           >
             <CircleUserRound className="size-5" />
           </Link>
@@ -125,6 +130,13 @@ export function Header() {
 }
 
 export function Footer() {
+  const pathname = usePathname()
+
+  // Hide customer Footer on Provider & Admin Dashboard pages
+  if (pathname?.startsWith('/provider') || pathname?.startsWith('/admin')) {
+    return null
+  }
+
   return (
     <footer className="mt-auto bg-foreground px-5 py-12 text-background sm:py-14">
       <div className="mx-auto grid max-w-[1440px] gap-10 md:grid-cols-[1.3fr_1fr] md:items-end">
