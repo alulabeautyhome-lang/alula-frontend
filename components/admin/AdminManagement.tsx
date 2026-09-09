@@ -1,0 +1,22 @@
+'use client'
+
+import { useMemo, useState } from 'react'
+import { Check, MoreHorizontal, Plus, Search, SlidersHorizontal, X } from 'lucide-react'
+import { mockApprovedServices, mockCategories, mockDefaultProvider } from '@/lib/mock/data'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { toast } from 'sonner'
+
+type Kind = 'providers' | 'categories' | 'services'
+const headings = { providers: ['الخبيرات', 'إدارة الخبيرات وطلبات الانضمام'], categories: ['التصنيفات', 'تنظيم أقسام الخدمات'], services: ['الخدمات', 'الخدمات المعتمدة وأسعارها'] }
+
+export function AdminManagement({ kind }: { kind: Kind }) {
+  const [query, setQuery] = useState('')
+  const [showAdd, setShowAdd] = useState(false)
+  const [items, setItems] = useState(() => kind === 'providers' ? [{ id: '1', name: mockDefaultProvider.name, detail: 'خبيرة مكياج وتصفيف شعر', status: 'معتمدة' }, { id: '2', name: 'نوف العتيبي', detail: 'خبيرة نقش حناء', status: 'قيد المراجعة' }, { id: '3', name: 'ليان الحربي', detail: 'خبيرة عناية بالبشرة', status: 'معتمدة' }] : kind === 'categories' ? mockCategories.map((x) => ({ id: x.id, name: x.name, detail: x.subtitle, status: 'نشط' })) : mockApprovedServices.map((x) => ({ id: x.id, name: x.name, detail: `${x.defaultPrice} ر.س · ${x.estimatedDuration}`, status: 'معتمد' })))
+  const filtered = useMemo(() => items.filter((item) => `${item.name} ${item.detail}`.includes(query)), [items, query])
+  const add = () => { setItems((current) => [{ id: String(Date.now()), name: kind === 'services' ? 'خدمة جديدة' : kind === 'categories' ? 'تصنيف جديد' : 'خبيرة جديدة', detail: 'بيانات تجريبية قابلة للتعديل', status: 'قيد المراجعة' }, ...current]); setShowAdd(false); toast.success('تمت الإضافة بنجاح') }
+  return <div className="mx-auto max-w-6xl"><div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p className="text-xs font-semibold tracking-[0.16em] text-primary">إدارة المحتوى</p><h1 className="mt-2 font-serif text-4xl font-semibold">{headings[kind][0]}</h1><p className="mt-2 text-sm text-muted-foreground">{headings[kind][1]}</p></div><Button onClick={() => setShowAdd(true)}><Plus data-icon="inline-start" />إضافة جديد</Button></div><Card><CardHeader className="gap-4 sm:flex-row sm:items-center sm:justify-between"><CardTitle className="text-lg">{filtered.length} عناصر</CardTitle><div className="flex gap-2"><div className="relative flex-1 sm:w-72"><Search className="absolute start-3 top-2.5 size-4 text-muted-foreground" /><Input className="pe-3 ps-9" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="ابحث هنا..." /></div><Button variant="outline" size="icon" aria-label="الفلاتر"><SlidersHorizontal /></Button></div></CardHeader><CardContent><div className="flex flex-col gap-2">{filtered.map((item) => <div key={item.id} className="flex items-center gap-3 rounded-2xl border border-border p-4 transition-colors hover:bg-muted/50"><div className="grid size-11 shrink-0 place-items-center rounded-2xl bg-secondary text-sm font-bold text-primary">{item.name.slice(0, 1)}</div><div className="min-w-0 flex-1"><p className="truncate font-semibold">{item.name}</p><p className="mt-1 truncate text-xs text-muted-foreground">{item.detail}</p></div><Badge variant={item.status === 'قيد المراجعة' ? 'outline' : 'secondary'}>{item.status}</Badge><Button variant="ghost" size="icon" aria-label="خيارات" onClick={() => toast.info('خيارات العنصر متاحة في النسخة الكاملة')}><MoreHorizontal /></Button></div>)}{filtered.length === 0 && <div className="py-14 text-center text-sm text-muted-foreground">لا توجد نتائج مطابقة</div>}</div></CardContent></Card>{showAdd && <div className="fixed inset-0 z-50 grid place-items-center bg-foreground/30 p-4"><Card className="w-full max-w-md"><CardHeader className="flex-row items-center justify-between"><CardTitle>إضافة عنصر جديد</CardTitle><Button variant="ghost" size="icon" onClick={() => setShowAdd(false)} aria-label="إغلاق"><X /></Button></CardHeader><CardContent className="flex flex-col gap-4"><Input placeholder="الاسم" autoFocus /><Input placeholder="الوصف المختصر" /><div className="flex justify-end gap-2"><Button variant="outline" onClick={() => setShowAdd(false)}>إلغاء</Button><Button onClick={add}><Check data-icon="inline-start" />حفظ</Button></div></CardContent></Card></div>}</div>
+}
