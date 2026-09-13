@@ -1,8 +1,8 @@
 'use client'
 
 import React from 'react'
-import { ProviderProvider } from '@/lib/provider-context'
 import { RegistrationWizard } from '@/components/provider/RegistrationWizard'
+import { ProviderProvider } from '@/lib/providers/provider-context'
 
 export default function RegisterProviderPage() {
   return (

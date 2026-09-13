@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { useProviderStore } from '@/lib/provider-context'
+import { useProviderStore } from '@/lib/providers/provider-context'
 import { ProviderStatsCard } from '@/components/provider/ProviderStatsCard'
 import { BookingCard } from '@/components/provider/BookingCard'
 import { BookingDetailsModal } from '@/components/provider/BookingDetailsModal'

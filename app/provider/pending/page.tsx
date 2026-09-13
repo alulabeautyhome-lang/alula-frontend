@@ -2,7 +2,7 @@
 
 import React from 'react'
 import { useRouter } from 'next/navigation'
-import { useProviderStore } from '@/lib/provider-context'
+import { useProviderStore } from '@/lib/providers/provider-context'
 import { Clock, CheckCircle2, XCircle, ShieldAlert, LogOut, Home, Sparkles, MapPin, Phone, Mail } from 'lucide-react'
 
 export default function ProviderPendingPage() {

@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { useProviderStore } from '@/lib/provider-context'
+import { useProviderStore } from '@/lib/providers/provider-context'
 import { mockTermsInfo } from '@/lib/mock/data'
 import {
   Settings,

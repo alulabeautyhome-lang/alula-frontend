@@ -1,7 +1,7 @@
 'use client'
 
 import React from 'react'
-import { useProviderStore } from '@/lib/provider-context'
+import { useProviderStore } from '@/lib/providers/provider-context'
 import { AreaSelector } from '@/components/provider/AreaSelector'
 
 export default function ProviderAreasPage() {

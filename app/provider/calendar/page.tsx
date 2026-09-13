@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useState } from 'react'
-import { useProviderStore } from '@/lib/provider-context'
+import { useProviderStore } from '@/lib/providers/provider-context'
 import { ProviderCalendar } from '@/components/provider/ProviderCalendar'
 import { BookingDetailsModal } from '@/components/provider/BookingDetailsModal'
 import { Booking } from '@/lib/mock/types'
