@@ -6,7 +6,7 @@ export async function getServices(): Promise<Service[]> {
 
     return response.data
 }
-
+//admin
 export async function getAllServicesForAdmin(): Promise<Service[]> {
     const response = await httpClient.get<Service[]>('/services/admin/all')
 
