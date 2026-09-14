@@ -38,7 +38,7 @@ export function Header() {
   }, [])
 
   // Hide customer Header/Footer on Provider & Admin Dashboard pages
-  if (pathname?.startsWith('/provider') || pathname?.startsWith('/admin')) {
+  if (pathname === '/provider' || pathname?.startsWith('/provider/') || pathname === '/admin' || pathname?.startsWith('/admin/')) {
     return null
   }
 
@@ -315,7 +315,7 @@ export function Footer() {
   const pathname = usePathname()
 
   // Hide customer Footer on Provider & Admin Dashboard pages
-  if (pathname?.startsWith('/provider') || pathname?.startsWith('/admin')) {
+  if (pathname === '/provider' || pathname?.startsWith('/provider/') || pathname === '/admin' || pathname?.startsWith('/admin/')) {
     return null
   }
 

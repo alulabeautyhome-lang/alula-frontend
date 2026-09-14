@@ -21,12 +21,19 @@ export default function ProfileLayout({ children }: { children: React.ReactNode 
   const pathname = usePathname()
   const { user, isLoading: isAuthLoading } = useAuth()
 
+  const isProvider = user?.role === 'PROVIDER'
+
   // Redirect ADMIN away from customer/provider profile section
+  // Redirect CUSTOMER away from provider-only profile sub-pages
   useEffect(() => {
-    if (!isAuthLoading && user?.role === 'ADMIN') {
-      router.replace('/')
+    if (!isAuthLoading) {
+      if (user?.role === 'ADMIN') {
+        router.replace('/')
+      } else if (!isProvider && (pathname === '/profile/provider' || pathname === '/profile/services' || pathname === '/profile/working-hours')) {
+        router.replace('/profile/personal')
+      }
     }
-  }, [user, isAuthLoading, router])
+  }, [user, isAuthLoading, router, pathname, isProvider])
 
   if (!isAuthLoading && user?.role === 'ADMIN') {
     return (
@@ -34,6 +41,17 @@ export default function ProfileLayout({ children }: { children: React.ReactNode 
         <div className="flex flex-col items-center justify-center py-20 gap-3">
           <Loader2 className="size-8 animate-spin text-primary" />
           <p className="text-sm font-medium text-muted-foreground">جاري تحويل مدير المنصة إلى الصفحة الرئيسية...</p>
+        </div>
+      </PageWrap>
+    )
+  }
+
+  if (!isAuthLoading && !isProvider && (pathname === '/profile/provider' || pathname === '/profile/services' || pathname === '/profile/working-hours')) {
+    return (
+      <PageWrap eyebrow="التحويل" title="إعادة التوجيه">
+        <div className="flex flex-col items-center justify-center py-20 gap-3">
+          <Loader2 className="size-8 animate-spin text-primary" />
+          <p className="text-sm font-medium text-muted-foreground">جاري تحويل العميل إلى المعلومات الشخصية...</p>
         </div>
       </PageWrap>
     )
@@ -51,12 +69,14 @@ export default function ProfileLayout({ children }: { children: React.ReactNode 
     }
   }
 
-  const navTabs = [
-    { href: '/profile/personal', icon: UserIcon, label: 'المعلومات الشخصية' },
-    { href: '/profile/provider', icon: Building2, label: 'معلومات الخبيرة والموقع' },
-    { href: '/profile/services', icon: Briefcase, label: 'خدمات الخبيرة' },
-    { href: '/profile/working-hours', icon: Clock, label: 'أوقات العمل' },
+  const allNavTabs = [
+    { href: '/profile/personal', icon: UserIcon, label: 'المعلومات الشخصية', providerOnly: false },
+    { href: '/profile/provider', icon: Building2, label: 'معلومات الخبيرة والموقع', providerOnly: true },
+    { href: '/profile/services', icon: Briefcase, label: 'خدمات الخبيرة', providerOnly: true },
+    { href: '/profile/working-hours', icon: Clock, label: 'أوقات العمل', providerOnly: true },
   ]
+
+  const navTabs = allNavTabs.filter((tab) => !tab.providerOnly || isProvider)
 
   return (
     <PageWrap eyebrow="حسابي" title="الملف الشخصي">
