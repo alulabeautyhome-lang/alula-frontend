@@ -1,7 +1,7 @@
 'use client'
 
 import React from 'react'
-import { useProviderStore } from '@/lib/provider-context'
+import { useProviderStore } from '@/lib/providers/provider-context'
 import { ProviderProfileForm } from '@/components/provider/ProviderProfileForm'
 
 export default function ProviderProfilePage() {

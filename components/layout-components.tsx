@@ -1,17 +1,44 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { usePathname } from 'next/navigation'
-import { ArrowLeft, Bell, CircleUserRound, Menu, Search, X } from 'lucide-react'
+import {
+  ArrowLeft,
+  Bell,
+  Calendar,
+  ChevronDown,
+  CircleUserRound,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  Search,
+  ShieldCheck,
+  User,
+  X,
+} from 'lucide-react'
+import { useAuth } from '@/lib/context/auth-context'
 
 export function Header() {
   const [mobileMenu, setMobileMenu] = useState(false)
+  const [userDropdownOpen, setUserDropdownOpen] = useState(false)
+  const dropdownRef = useRef<HTMLDivElement>(null)
   const pathname = usePathname()
+  const { user, logout } = useAuth()
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setUserDropdownOpen(false)
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => document.removeEventListener('mousedown', handleClickOutside)
+  }, [])
 
   // Hide customer Header/Footer on Provider & Admin Dashboard pages
-  if (pathname?.startsWith('/provider') || pathname?.startsWith('/admin')) {
+  if (pathname === '/provider' || pathname?.startsWith('/provider/') || pathname === '/admin' || pathname?.startsWith('/admin/')) {
     return null
   }
 
@@ -22,6 +49,9 @@ export function Header() {
     { key: '/bookings', label: 'حجوزاتي' },
     { key: '/profile', label: 'حسابي' },
   ]
+
+  const isRoleAdmin = user?.role?.toUpperCase() === 'ADMIN'
+  const isRoleProvider = user?.role?.toUpperCase() === 'PROVIDER'
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/70 bg-background/90 shadow-[0_6px_24px_rgba(73,51,31,0.04)] backdrop-blur-xl">
@@ -64,7 +94,7 @@ export function Header() {
           </nav>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-3">
           <button
             className="hidden rounded-full border border-border/80 bg-background/50 p-2.5 text-muted-foreground shadow-sm backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/30 hover:bg-secondary hover:text-primary hover:shadow-md sm:block"
             aria-label="البحث"
@@ -79,12 +109,103 @@ export function Header() {
             <Bell className="size-[18px]" />
           </button>
 
-          <Link
-            href="/register"
-            className="hidden rounded-full bg-gradient-to-r from-primary to-primary/80 px-6 py-2.5 text-[15px] font-semibold text-primary-foreground shadow-md transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-primary/20 md:block"
-          >
-            انضمي / سجّلي
-          </Link>
+          {user ? (
+            <div className="relative hidden md:block" ref={dropdownRef}>
+              <button
+                onClick={() => setUserDropdownOpen((prev) => !prev)}
+                className="flex items-center gap-2.5 rounded-full border border-primary/20 bg-secondary/80 px-4 py-2 text-[14px] font-semibold text-primary transition-all hover:bg-secondary focus:outline-none focus:ring-2 focus:ring-primary/20 shadow-sm"
+                aria-expanded={userDropdownOpen}
+                aria-haspopup="true"
+              >
+                <div className="grid size-6 place-items-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
+                  {user.name.slice(0, 1)}
+                </div>
+                <span>{user.name}</span>
+                <ChevronDown className={`size-4 transition-transform duration-200 ${userDropdownOpen ? 'rotate-180' : ''}`} />
+              </button>
+
+              {userDropdownOpen && (
+                <div className="absolute end-0 top-full mt-2 w-64 rounded-2xl border border-border bg-card p-2 shadow-xl ring-1 ring-black/5 animate-in fade-in slide-in-from-top-2 duration-150 z-50">
+                  <div className="border-b border-border/60 px-3 py-3 mb-1">
+                    <p className="font-semibold text-sm truncate text-foreground">{user.name}</p>
+                    <p className="text-xs text-muted-foreground truncate">{user.email}</p>
+                    {isRoleAdmin && (
+                      <span className="mt-1.5 inline-block rounded-full bg-primary/10 px-2.5 py-0.5 text-[11px] font-semibold text-primary">
+                        مسؤول النظام
+                      </span>
+                    )}
+                    {isRoleProvider && (
+                      <span className="mt-1.5 inline-block rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                        خبيرة معتمدة
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="flex flex-col gap-0.5">
+                    <Link
+                      href="/profile"
+                      onClick={() => setUserDropdownOpen(false)}
+                      className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-muted"
+                    >
+                      <User className="size-4 text-primary" />
+                      <span>ملفي الشخصي</span>
+                    </Link>
+
+                    <Link
+                      href="/bookings"
+                      onClick={() => setUserDropdownOpen(false)}
+                      className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-muted"
+                    >
+                      <Calendar className="size-4 text-primary" />
+                      <span>حجوزاتي</span>
+                    </Link>
+
+                    {isRoleProvider && (
+                      <Link
+                        href="/provider/dashboard"
+                        onClick={() => setUserDropdownOpen(false)}
+                        className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-muted"
+                      >
+                        <LayoutDashboard className="size-4 text-primary" />
+                        <span>لوحة الخبيرة</span>
+                      </Link>
+                    )}
+
+                    {isRoleAdmin && (
+                      <Link
+                        href="/admin"
+                        onClick={() => setUserDropdownOpen(false)}
+                        className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-primary font-semibold transition-colors hover:bg-primary/10"
+                      >
+                        <ShieldCheck className="size-4 text-primary" />
+                        <span>لوحة الإدارة</span>
+                      </Link>
+                    )}
+
+                    <div className="my-1 border-t border-border/60" />
+
+                    <button
+                      onClick={() => {
+                        setUserDropdownOpen(false)
+                        logout()
+                      }}
+                      className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-destructive transition-colors hover:bg-destructive/10 text-start"
+                    >
+                      <LogOut className="size-4" />
+                      <span>تسجيل الخروج</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          ) : (
+            <Link
+              href="/register"
+              className="hidden rounded-full bg-gradient-to-r from-primary to-primary/80 px-6 py-2.5 text-[15px] font-semibold text-primary-foreground shadow-md transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-primary/20 md:block"
+            >
+              انضمي / سجّلي
+            </Link>
+          )}
 
           <button
             onClick={() => setMobileMenu(!mobileMenu)}
@@ -97,31 +218,91 @@ export function Header() {
               <Menu className="size-[18px]" />
             )}
           </button>
-
-          <Link
-            href="/profile"
-            className="hidden size-11 items-center justify-center rounded-full border border-primary/20 bg-primary/10 text-primary shadow-sm backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:bg-primary/20 hover:shadow-md md:flex"
-            aria-label="تسجيل الدخول"
-          >
-            <CircleUserRound className="size-[20px]" />
-          </Link>
         </div>
       </div>
 
       {mobileMenu && (
         <div className="border-t border-border/60 bg-background px-5 py-5 lg:hidden">
           <div className="flex flex-col gap-4">
-            {[...navLinks, { key: '/register', label: 'تسجيل / انضمام' }].map(
-              ({ key, label }) => (
+            {navLinks.map(({ key, label }) => (
+              <Link
+                key={key}
+                href={key}
+                onClick={() => setMobileMenu(false)}
+                className="text-start text-sm font-medium"
+              >
+                {label}
+              </Link>
+            ))}
+
+            {user ? (
+              <div className="flex flex-col gap-2 pt-3 border-t border-border">
+                <div className="flex items-center gap-2 text-sm font-semibold text-primary pb-1">
+                  <div className="grid size-6 place-items-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
+                    {user.name.slice(0, 1)}
+                  </div>
+                  <span>{user.name}</span>
+                </div>
+
                 <Link
-                  key={key}
-                  href={key}
+                  href="/profile"
                   onClick={() => setMobileMenu(false)}
-                  className="text-start text-sm font-medium"
+                  className="flex items-center gap-2 text-start text-sm font-medium text-foreground"
                 >
-                  {label}
+                  <User className="size-4 text-primary" />
+                  <span>ملفي الشخصي</span>
                 </Link>
-              )
+
+                <Link
+                  href="/bookings"
+                  onClick={() => setMobileMenu(false)}
+                  className="flex items-center gap-2 text-start text-sm font-medium text-foreground"
+                >
+                  <Calendar className="size-4 text-primary" />
+                  <span>حجوزاتي</span>
+                </Link>
+
+                {isRoleProvider && (
+                  <Link
+                    href="/provider/dashboard"
+                    onClick={() => setMobileMenu(false)}
+                    className="flex items-center gap-2 text-start text-sm font-medium text-foreground"
+                  >
+                    <LayoutDashboard className="size-4 text-primary" />
+                    <span>لوحة الخبيرة</span>
+                  </Link>
+                )}
+
+                {isRoleAdmin && (
+                  <Link
+                    href="/admin"
+                    onClick={() => setMobileMenu(false)}
+                    className="flex items-center gap-2 text-start text-sm font-semibold text-primary"
+                  >
+                    <ShieldCheck className="size-4 text-primary" />
+                    <span>لوحة الإدارة</span>
+                  </Link>
+                )}
+
+                <button
+                  onClick={() => {
+                    setMobileMenu(false)
+                    logout()
+                  }}
+                  className="flex items-center gap-2 text-start text-sm font-semibold text-destructive pt-1"
+                >
+                  <LogOut className="size-4" />
+                  <span>تسجيل الخروج</span>
+                </button>
+              </div>
+            ) : (
+              <Link
+                href="/register"
+                onClick={() => setMobileMenu(false)}
+                className="text-start text-sm font-semibold text-primary pt-2 border-t border-border"
+              >
+                تسجيل / انضمام
+              </Link>
             )}
           </div>
         </div>
@@ -134,7 +315,7 @@ export function Footer() {
   const pathname = usePathname()
 
   // Hide customer Footer on Provider & Admin Dashboard pages
-  if (pathname?.startsWith('/provider') || pathname?.startsWith('/admin')) {
+  if (pathname === '/provider' || pathname?.startsWith('/provider/') || pathname === '/admin' || pathname?.startsWith('/admin/')) {
     return null
   }
 

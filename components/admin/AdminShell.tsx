@@ -1,21 +1,172 @@
 'use client'
 
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
-import { BarChart3, Bell, BriefcaseBusiness, ChevronLeft, LayoutDashboard, Menu, Scissors, Settings, ShieldCheck, Tag, Users, X } from 'lucide-react'
-import { useState } from 'react'
+import { usePathname, useRouter } from 'next/navigation'
+import {
+  BarChart3,
+  Bell,
+  BriefcaseBusiness,
+  ChevronLeft,
+  LayoutDashboard,
+  LogOut,
+  MapPin,
+  Menu,
+  Scissors,
+  Settings,
+  ShieldCheck,
+  Tag,
+  Users,
+  X,
+} from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { cn } from '@/lib/utils'
+import { useAuth } from '@/lib/context/auth-context'
 
 const items = [
   { label: 'نظرة عامة', href: '/admin', icon: LayoutDashboard },
   { label: 'الخبيرات', href: '/admin/providers', icon: Users },
   { label: 'التصنيفات', href: '/admin/categories', icon: Tag },
   { label: 'الخدمات', href: '/admin/services', icon: Scissors },
+  { label: 'المدن', href: '/admin/cities', icon: MapPin },
 ]
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
+  const router = useRouter()
   const [open, setOpen] = useState(false)
-  const nav = <nav className="flex flex-col gap-1 p-4">{items.map((item) => { const Icon = item.icon; const active = pathname === item.href || (item.href !== '/admin' && pathname.startsWith(item.href)); return <Link key={item.href} href={item.href} onClick={() => setOpen(false)} className={cn('flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-semibold transition-colors', active ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground')}><Icon className="size-5" />{item.label}<ChevronLeft className="ms-auto size-4 opacity-60" /></Link> })}</nav>
-  return <div className="min-h-screen bg-muted/30"><header className="sticky top-0 z-40 flex h-16 items-center justify-between border-b border-border bg-card/95 px-4 backdrop-blur sm:px-6"><div className="flex items-center gap-3"><button className="rounded-xl p-2 hover:bg-muted lg:hidden" aria-label="فتح القائمة" onClick={() => setOpen(true)}><Menu className="size-5" /></button><div><p className="font-serif text-xl font-bold text-primary">العلا بيوتي هوم</p><p className="hidden text-[11px] text-muted-foreground sm:block">لوحة إدارة المنصة</p></div></div><div className="flex items-center gap-2"><button className="rounded-xl p-2.5 text-muted-foreground hover:bg-muted" aria-label="الإشعارات"><Bell className="size-5" /></button><div className="hidden items-center gap-2 border-s border-border ps-3 sm:flex"><span className="grid size-9 place-items-center rounded-full bg-secondary text-sm font-bold text-primary">م</span><div><p className="text-sm font-semibold">مديرة المنصة</p><p className="text-[11px] text-muted-foreground">مسؤولة النظام</p></div></div></div></header><div className="flex"><aside className="hidden min-h-[calc(100vh-4rem)] w-64 shrink-0 border-e border-border bg-card lg:block"><div className="border-b border-border p-5"><div className="flex items-center gap-3"><span className="grid size-10 place-items-center rounded-2xl bg-primary text-primary-foreground"><ShieldCheck className="size-5" /></span><div><p className="font-semibold">الإدارة</p><p className="text-xs text-muted-foreground">تحكم كامل بالمنصة</p></div></div></div>{nav}<div className="mt-auto border-t border-border p-4"><Link href="/" className="flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-semibold text-muted-foreground hover:bg-muted"><BriefcaseBusiness className="size-5" />الواجهة الرئيسية</Link></div></aside>{open && <div className="fixed inset-0 z-50 lg:hidden"><button className="absolute inset-0 bg-foreground/30" aria-label="إغلاق القائمة" onClick={() => setOpen(false)} /><aside className="absolute inset-y-0 start-0 w-72 bg-card shadow-2xl"><div className="flex items-center justify-between border-b border-border p-5"><p className="font-serif text-xl font-bold text-primary">قائمة الإدارة</p><button onClick={() => setOpen(false)} aria-label="إغلاق"><X className="size-5" /></button></div>{nav}</aside></div>}<main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">{children}</main></div></div>
+  const { user, isLoading, logout } = useAuth()
+
+  useEffect(() => {
+    if (!isLoading) {
+      if (!user || user.role?.toUpperCase() !== 'ADMIN') {
+        router.replace('/login')
+      }
+    }
+  }, [user, isLoading, router])
+
+  if (isLoading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background">
+        <div className="flex flex-col items-center gap-3">
+          <span className="size-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+          <p className="text-sm font-medium text-muted-foreground">جارٍ التحقق من الصلاحيات...</p>
+        </div>
+      </div>
+    )
+  }
+
+  if (!user || user.role?.toUpperCase() !== 'ADMIN') {
+    return null
+  }
+
+  const nav = (
+    <nav className="flex flex-col gap-1 p-4">
+      {items.map((item) => {
+        const Icon = item.icon
+        const active =
+          pathname === item.href ||
+          (item.href !== '/admin' && pathname.startsWith(item.href))
+        return (
+          <Link
+            key={item.href}
+            href={item.href}
+            onClick={() => setOpen(false)}
+            className={cn(
+              'flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-semibold transition-colors',
+              active
+                ? 'bg-primary text-primary-foreground'
+                : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+            )}
+          >
+            <Icon className="size-5" />
+            {item.label}
+            <ChevronLeft className="ms-auto size-4 opacity-60" />
+          </Link>
+        )
+      })}
+    </nav>
+  )
+
+  return (
+    <div className="min-h-screen bg-muted/30">
+      <header className="sticky top-0 z-40 flex h-16 items-center justify-between border-b border-border bg-card/95 px-4 backdrop-blur sm:px-6">
+        <div className="flex items-center gap-3">
+          <button
+            className="rounded-xl p-2 hover:bg-muted lg:hidden"
+            aria-label="فتح القائمة"
+            onClick={() => setOpen(true)}
+          >
+            <Menu className="size-5" />
+          </button>
+          <div>
+            <p className="font-serif text-xl font-bold text-primary">العلا بيوتي هوم</p>
+            <p className="hidden text-[11px] text-muted-foreground sm:block">لوحة إدارة المنصة</p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <button className="rounded-xl p-2.5 text-muted-foreground hover:bg-muted" aria-label="الإشعارات">
+            <Bell className="size-5" />
+          </button>
+          <div className="flex items-center gap-2 border-s border-border ps-3">
+            <span className="grid size-9 place-items-center rounded-full bg-secondary text-sm font-bold text-primary">
+              {user.name.slice(0, 1)}
+            </span>
+            <div className="hidden sm:block">
+              <p className="text-sm font-semibold">{user.name}</p>
+              <p className="text-[11px] text-muted-foreground">مسؤول النظام (أدمن)</p>
+            </div>
+            <button
+              onClick={logout}
+              className="ms-2 flex items-center gap-1 rounded-xl p-2 text-xs font-semibold text-destructive hover:bg-destructive/10"
+              title="تسجيل خروج"
+            >
+              <LogOut className="size-4" />
+              <span className="hidden sm:inline">تسجيل خروج</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div className="flex">
+        <aside className="hidden min-h-[calc(100vh-4rem)] w-64 shrink-0 border-e border-border bg-card lg:block">
+          <div className="border-b border-border p-5">
+            <div className="flex items-center gap-3">
+              <span className="grid size-10 place-items-center rounded-2xl bg-primary text-primary-foreground">
+                <ShieldCheck className="size-5" />
+              </span>
+              <div>
+                <p className="font-semibold">الإدارة</p>
+                <p className="text-xs text-muted-foreground">تحكم كامل بالمنصة</p>
+              </div>
+            </div>
+          </div>
+          {nav}
+          <div className="mt-auto border-t border-border p-4">
+            <Link href="/" className="flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-semibold text-muted-foreground hover:bg-muted">
+              <BriefcaseBusiness className="size-5" />الواجهة الرئيسية
+            </Link>
+          </div>
+        </aside>
+
+        {open && (
+          <div className="fixed inset-0 z-50 lg:hidden">
+            <button className="absolute inset-0 bg-foreground/30" aria-label="إغلاق القائمة" onClick={() => setOpen(false)} />
+            <aside className="absolute inset-y-0 start-0 w-72 bg-card shadow-2xl">
+              <div className="flex items-center justify-between border-b border-border p-5">
+                <p className="font-serif text-xl font-bold text-primary">قائمة الإدارة</p>
+                <button onClick={() => setOpen(false)} aria-label="إغلاق">
+                  <X className="size-5" />
+                </button>
+              </div>
+              {nav}
+            </aside>
+          </div>
+        )}
+
+        <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
+      </div>
+    </div>
+  )
 }
+

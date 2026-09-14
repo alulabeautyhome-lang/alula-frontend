@@ -77,21 +77,19 @@ export function ServiceFormModal({
         <div className="flex border-b border-border bg-muted/20 p-2 gap-2">
           <button
             onClick={() => setTab('catalog')}
-            className={`flex-1 py-2.5 text-xs font-bold rounded-2xl transition-all ${
-              tab === 'catalog'
+            className={`flex-1 py-2.5 text-xs font-bold rounded-2xl transition-all ${tab === 'catalog'
                 ? 'bg-primary text-primary-foreground shadow-sm'
                 : 'text-muted-foreground hover:bg-card'
-            }`}
+              }`}
           >
             اختيار من الخدمات المعتمدة
           </button>
           <button
             onClick={() => setTab('suggest')}
-            className={`flex-1 py-2.5 text-xs font-bold rounded-2xl transition-all ${
-              tab === 'suggest'
+            className={`flex-1 py-2.5 text-xs font-bold rounded-2xl transition-all ${tab === 'suggest'
                 ? 'bg-primary text-primary-foreground shadow-sm'
                 : 'text-muted-foreground hover:bg-card'
-            }`}
+              }`}
           >
             اقتراح خدمة جديدة
           </button>

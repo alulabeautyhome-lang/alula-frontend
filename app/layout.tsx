@@ -2,6 +2,7 @@ import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import { Cormorant_Garamond, Noto_Sans_Arabic } from 'next/font/google'
 import { Header, Footer } from '@/components/layout-components'
+import { AuthProvider } from '@/lib/context/auth-context'
 import './globals.css'
 
 const arabic = Noto_Sans_Arabic({ subsets: ['arabic'], variable: '--font-arabic' })
@@ -19,12 +20,14 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="ar" dir="rtl" className="bg-background">
       <body className={`${arabic.variable} ${display.variable} font-sans antialiased min-h-screen flex flex-col`}>
-        <Header />
-        <main className="flex-1">
-          {children}
-        </main>
-        <Footer />
-        {process.env.NODE_ENV === 'production' && <Analytics />}
+        <AuthProvider>
+          <Header />
+          <main className="flex-1">
+            {children}
+          </main>
+          <Footer />
+          {process.env.NODE_ENV === 'production' && <Analytics />}
+        </AuthProvider>
       </body>
     </html>
   )

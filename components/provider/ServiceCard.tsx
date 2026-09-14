@@ -35,11 +35,10 @@ export function ServiceCard({ service, onUpdate, onRemove }: ServiceCardProps) {
           </div>
           <button
             onClick={() => onUpdate(service.serviceId, service.price, service.estimatedDuration, !service.isEnabled)}
-            className={`px-2.5 py-1 text-xs font-semibold rounded-full border transition-colors ${
-              service.isEnabled
+            className={`px-2.5 py-1 text-xs font-semibold rounded-full border transition-colors ${service.isEnabled
                 ? 'bg-emerald-500/10 text-emerald-700 border-emerald-500/20'
                 : 'bg-muted text-muted-foreground border-border'
-            }`}
+              }`}
           >
             {service.isEnabled ? 'مفعلة' : 'معطلة'}
           </button>

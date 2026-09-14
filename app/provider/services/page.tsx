@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useState } from 'react'
-import { useProviderStore } from '@/lib/provider-context'
+import { useProviderStore } from '@/lib/providers/provider-context'
 import { ServiceCard } from '@/components/provider/ServiceCard'
 import { ServiceFormModal } from '@/components/provider/ServiceFormModal'
 import { EmptyState } from '@/components/provider/UIStateWrapper'
