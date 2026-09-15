@@ -45,9 +45,8 @@ export function Header() {
   const navLinks = [
     { key: '/', label: 'الرئيسية' },
     { key: '/services', label: 'الخدمات' },
+    { key: '/categories', label: 'الفئات' },
     { key: '/providers', label: 'الخبيرات' },
-    { key: '/bookings', label: 'حجوزاتي' },
-    { key: '/profile', label: 'حسابي' },
   ]
 
   const isRoleAdmin = user?.role?.toUpperCase() === 'ADMIN'
@@ -148,7 +147,7 @@ export function Header() {
                       className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-muted"
                     >
                       <User className="size-4 text-primary" />
-                      <span>ملفي الشخصي</span>
+                      <span>حسابي</span>
                     </Link>
 
                     <Link
@@ -250,7 +249,7 @@ export function Header() {
                   className="flex items-center gap-2 text-start text-sm font-medium text-foreground"
                 >
                   <User className="size-4 text-primary" />
-                  <span>ملفي الشخصي</span>
+                  <span>حسابي</span>
                 </Link>
 
                 <Link

@@ -94,7 +94,7 @@ export default function CustomerRegisterPage() {
         name: form.name.trim(),
         email: form.email.trim(),
         password: form.password,
-        phone: form.phone.trim(),
+        phone: form.phone.trim() || null
       })
 
       setSubmitted(true)

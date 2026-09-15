@@ -24,7 +24,7 @@ export interface RegisterRequest {
     name: string;
     email: string;
     password: string;
-    phone?: string;
+    phone?: string | null;
 }
 
 export interface RegisterUser {

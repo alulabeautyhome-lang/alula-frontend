@@ -2,7 +2,14 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Check, Pencil, Plus, Search, SlidersHorizontal, X } from 'lucide-react'
-import { mockDefaultProvider } from '@/lib/mock/data'
+import {
+  getAllProvidersForAdmin,
+  approveProvider,
+  rejectProvider,
+  activateProvider,
+  deactivateProvider,
+} from '@/lib/api/services/admin-providers/admin-providers.service'
+import type { AdminProvider } from '@/lib/api/services/admin-providers/admin-providers.type'
 import {
   getCategories,
   getAllCategoriesForAdmin,
@@ -35,11 +42,7 @@ const headings: Record<Kind, [string, string]> = {
   services: ['الخدمات', 'الخدمات المعتمدة وإدارتها'],
 }
 
-const mockProviders = [
-  { id: '1', name: mockDefaultProvider.name, detail: 'خبيرة مكياج وتصفيف شعر', status: 'معتمدة' },
-  { id: '2', name: 'نوف العتيبي', detail: 'خبيرة نقش حناء', status: 'قيد المراجعة' },
-  { id: '3', name: 'ليان الحربي', detail: 'خبيرة عناية بالبشرة', status: 'معتمدة' },
-]
+
 
 interface Row { id: string; name: string; detail: string; status: string }
 
@@ -68,6 +71,72 @@ function ToggleSwitch({ checked, loading, onChange, label }: {
         loading ? 'animate-pulse' : '',
       ].join(' ')} />
     </button>
+  )
+}
+
+/* ══════════════════════════════════════════════
+   Provider Row
+══════════════════════════════════════════════ */
+function ProviderRow({
+  provider,
+  onApprove,
+  onReject,
+  onToggleActive,
+  isToggling,
+  isActioning,
+}: {
+  provider: AdminProvider
+  onApprove: () => void
+  onReject: () => void
+  onToggleActive: () => void
+  isToggling: boolean
+  isActioning: boolean
+}) {
+  const formattedDate = new Date(provider.createdAt).toLocaleDateString('ar-SA', {
+    year: 'numeric', month: 'long', day: 'numeric',
+  })
+
+  const statusMap: Record<string, { label: string; color: string }> = {
+    PENDING: { label: 'قيد المراجعة', color: 'bg-amber-500/10 text-amber-600' },
+    APPROVED: { label: 'معتمدة', color: 'bg-emerald-500/10 text-emerald-600' },
+    REJECTED: { label: 'مرفوضة', color: 'bg-rose-500/10 text-rose-600' },
+    SUSPENDED: { label: 'موقوفة', color: 'bg-muted text-muted-foreground' },
+  }
+  const statusInfo = statusMap[provider.providerStatus] || { label: provider.providerStatus, color: 'bg-muted text-muted-foreground' }
+
+  return (
+    <div className="flex items-center gap-3 rounded-2xl border border-border p-4 transition-all duration-200 hover:border-primary/30 hover:bg-muted/50 hover:shadow-sm">
+      <div className="grid size-11 shrink-0 place-items-center rounded-2xl bg-secondary text-sm font-bold text-primary">
+        {provider.name.slice(0, 1)}
+      </div>
+      <div className="min-w-0 flex-1">
+        <p className="truncate font-semibold">{provider.name}</p>
+        <p className="mt-0.5 truncate text-xs text-muted-foreground">
+          {provider.email} · {formattedDate}
+        </p>
+      </div>
+      <span className={`hidden sm:inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold ${statusInfo.color}`}>
+        {statusInfo.label}
+      </span>
+      {provider.providerStatus === 'PENDING' ? (
+        <div className="flex items-center gap-2">
+          <Button size="sm" variant="outline" onClick={onReject} disabled={isActioning} className="h-8 text-rose-600 hover:bg-rose-50 hover:text-rose-700 border-rose-200">رفض</Button>
+          <Button size="sm" onClick={onApprove} disabled={isActioning} className="h-8 bg-emerald-600 hover:bg-emerald-700 text-white">قبول</Button>
+        </div>
+      ) : (
+        <div className="flex items-center gap-2">
+          <span className="hidden text-xs text-muted-foreground sm:inline">
+            {provider.isActive ? 'حساب نشط' : 'حساب معطل'}
+          </span>
+          <ToggleSwitch
+            checked={provider.isActive}
+            loading={isToggling}
+            onChange={onToggleActive}
+            label={provider.isActive ? 'تعطيل الحساب' : 'تفعيل الحساب'}
+          />
+        </div>
+      )}
+    </div>
   )
 }
 
@@ -389,6 +458,13 @@ export function AdminManagement({ kind }: { kind: Kind }) {
   const [showAdd, setShowAdd] = useState(false)
   const [newName, setNewName] = useState('')
 
+  // ── Providers state ──
+  const [providers, setProviders] = useState<AdminProvider[]>([])
+  const [provLoading, setProvLoading] = useState(false)
+  const [provError, setProvError] = useState<string | null>(null)
+  const [provActionIds, setProvActionIds] = useState<Set<string>>(new Set())
+  const [provTogglingIds, setProvTogglingIds] = useState<Set<string>>(new Set())
+
   // ── Categories state ──
   const [categories, setCategories] = useState<Category[]>([])
   const [catLoading, setCatLoading] = useState(false)
@@ -407,7 +483,17 @@ export function AdminManagement({ kind }: { kind: Kind }) {
   const [newSvcCategoryId, setNewSvcCategoryId] = useState('')
   const [newSvcDescription, setNewSvcDescription] = useState('')
 
-  const [mockRows] = useState<Row[]>(kind === 'providers' ? mockProviders : [])
+
+
+  /* ── fetch providers ── */
+  useEffect(() => {
+    if (kind !== 'providers') return
+    setProvLoading(true)
+    getAllProvidersForAdmin()
+      .then(setProviders)
+      .catch(() => setProvError('تعذّر تحميل الخبيرات'))
+      .finally(() => setProvLoading(false))
+  }, [kind])
 
   /* ── fetch categories (needed for both categories page and services add/edit form) ── */
   useEffect(() => {
@@ -430,12 +516,19 @@ export function AdminManagement({ kind }: { kind: Kind }) {
   }, [kind])
 
   /* ── loading / error state ── */
-  const isLoading = kind === 'categories' ? catLoading : kind === 'services' ? svcLoading : false
-  const dataError = kind === 'categories' ? catError : kind === 'services' ? svcError : null
+  const isLoading = kind === 'providers' ? provLoading : kind === 'categories' ? catLoading : kind === 'services' ? svcLoading : false
+  const dataError = kind === 'providers' ? provError : kind === 'categories' ? catError : kind === 'services' ? svcError : null
 
   /* ── rows ── */
   const rows: Row[] = useMemo(() => {
-    if (kind === 'providers') return mockRows
+    if (kind === 'providers') {
+      return providers.map((p) => ({
+        id: p.id,
+        name: p.name,
+        detail: p.email,
+        status: p.providerStatus,
+      }))
+    }
     if (kind === 'categories') {
       return categories.map((c) => ({
         id: c.id,
@@ -450,7 +543,7 @@ export function AdminManagement({ kind }: { kind: Kind }) {
       detail: `${s.category?.name ?? '—'} · ${new Date(s.createdAt).toLocaleDateString('ar-SA', { year: 'numeric', month: 'long', day: 'numeric' })}`,
       status: s.isActive ? 'نشط' : 'غير نشط',
     }))
-  }, [kind, categories, services, mockRows])
+  }, [kind, providers, categories, services])
 
   const filtered = useMemo(
     () => rows.filter((r) => `${r.name} ${r.detail}`.includes(query)),
@@ -489,6 +582,39 @@ export function AdminManagement({ kind }: { kind: Kind }) {
       toast.success('تمت إضافة الخدمة بنجاح')
       resetAddModal()
     } catch { toast.error('فشل إضافة الخدمة') }
+  }
+
+  /* ── handle provider actions ── */
+  const handleApproveProvider = async (id: string) => {
+    setProvActionIds((prev) => new Set(prev).add(id))
+    try {
+      const updated = await approveProvider(id)
+      setProviders((prev) => prev.map((p) => p.id === id ? updated : p))
+      toast.success('تم قبول الخبيرة')
+    } catch { toast.error('فشل قبول الخبيرة') }
+    finally { setProvActionIds((prev) => { const s = new Set(prev); s.delete(id); return s }) }
+  }
+
+  const handleRejectProvider = async (id: string) => {
+    setProvActionIds((prev) => new Set(prev).add(id))
+    try {
+      const updated = await rejectProvider(id)
+      setProviders((prev) => prev.map((p) => p.id === id ? updated : p))
+      toast.success('تم رفض الخبيرة')
+    } catch { toast.error('فشل رفض الخبيرة') }
+    finally { setProvActionIds((prev) => { const s = new Set(prev); s.delete(id); return s }) }
+  }
+
+  const handleToggleProvider = async (id: string) => {
+    const p = providers.find((p) => p.id === id)
+    if (!p) return
+    setProvTogglingIds((prev) => new Set(prev).add(id))
+    try {
+      const updated = p.isActive ? await deactivateProvider(id) : await activateProvider(id)
+      setProviders((prev) => prev.map((prov) => prov.id === id ? updated : prov))
+      toast.success(updated.isActive ? 'تم تفعيل الحساب' : 'تم تعطيل الحساب')
+    } catch { toast.error('فشل تحديث حالة الحساب') }
+    finally { setProvTogglingIds((prev) => { const s = new Set(prev); s.delete(id); return s }) }
   }
 
   /* ── update category ── */
@@ -551,10 +677,12 @@ export function AdminManagement({ kind }: { kind: Kind }) {
           <h1 className="mt-2 font-serif text-4xl font-semibold">{headings[kind][0]}</h1>
           <p className="mt-2 text-sm text-muted-foreground">{headings[kind][1]}</p>
         </div>
-        <Button onClick={() => setShowAdd(true)}>
-          <Plus data-icon="inline-start" />
-          إضافة جديد
-        </Button>
+        {kind !== 'providers' && (
+          <Button onClick={() => setShowAdd(true)}>
+            <Plus data-icon="inline-start" />
+            إضافة جديد
+          </Button>
+        )}
       </div>
 
       {/* Main card */}
@@ -588,21 +716,20 @@ export function AdminManagement({ kind }: { kind: Kind }) {
             <div className="flex flex-col gap-2">
               {filtered.map((item) => {
 
-                /* ── providers (mock) ── */
+                /* ── providers ── */
                 if (kind === 'providers') {
+                  const prov = providers.find((p) => p.id === item.id)
+                  if (!prov) return null
                   return (
-                    <div key={item.id} className="flex items-center gap-3 rounded-2xl border border-border p-4 transition-colors hover:bg-muted/50">
-                      <div className="grid size-11 shrink-0 place-items-center rounded-2xl bg-secondary text-sm font-bold text-primary">
-                        {item.name.slice(0, 1)}
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate font-semibold">{item.name}</p>
-                        <p className="mt-0.5 truncate text-xs text-muted-foreground">{item.detail}</p>
-                      </div>
-                      <Badge variant={item.status === 'معتمدة' || item.status === 'معتمد' ? 'secondary' : 'outline'}>
-                        {item.status}
-                      </Badge>
-                    </div>
+                    <ProviderRow
+                      key={prov.id}
+                      provider={prov}
+                      onApprove={() => handleApproveProvider(prov.id)}
+                      onReject={() => handleRejectProvider(prov.id)}
+                      onToggleActive={() => handleToggleProvider(prov.id)}
+                      isToggling={provTogglingIds.has(prov.id)}
+                      isActioning={provActionIds.has(prov.id)}
+                    />
                   )
                 }
 

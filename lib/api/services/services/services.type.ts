@@ -11,6 +11,7 @@ export interface Service {
     categoryId: string
     name: string
     description: string
+    image?: string | null
     isActive: boolean
     createdAt: string
     updatedAt: string
