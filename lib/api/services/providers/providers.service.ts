@@ -5,7 +5,29 @@ import type {
     UpdateProviderProfileData,
     UpdateWorkingHoursData,
     WorkingHour,
+    ProviderListItem,
+    ProvidersResponse,
+    ProviderDetails,
 } from './providers.type'
+
+export async function getProviders(
+    search = '',
+    page = 1,
+    limit = 9
+): Promise<ProvidersResponse> {
+    const response = await httpClient.get<ProvidersResponse>(
+        '/providers',
+        {
+            params: {
+                search,
+                page,
+                limit,
+            },
+        }
+    )
+
+    return response.data
+}
 
 export async function getMyProviderProfile(): Promise<ProviderProfile> {
     const response = await httpClient.get<ProviderProfile>(
@@ -40,6 +62,15 @@ export async function updateMyWorkingHours(
     const response = await httpClient.patch<WorkingHour[]>(
         '/providers/me/working-hours',
         data
+    )
+
+    return response.data
+}
+export async function getProviderDetails(
+    id: string
+): Promise<ProviderDetails> {
+    const response = await httpClient.get<ProviderDetails>(
+        `/providers/${id}`
     )
 
     return response.data

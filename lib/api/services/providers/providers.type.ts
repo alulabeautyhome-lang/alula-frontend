@@ -44,3 +44,78 @@ export interface UpdateWorkingHoursData {
         endTime?: string
     }[]
 }
+
+export interface ProviderServiceCategory {
+    id: string
+    name: string
+}
+
+export interface ProviderServiceDetails {
+    id: string
+    name: string
+    description: string | null
+    category: ProviderServiceCategory
+}
+
+export interface ProviderServiceItem {
+    id: string
+    price: string
+    duration: number
+    service: ProviderServiceDetails
+}
+
+export interface ProviderListItem {
+    id: string
+    name: string
+    profileImage: string | null
+    providerProfile: {
+        bio: string | null
+        serviceMode: ServiceMode
+        serviceCity: {
+            id: string
+            name: string
+        } | null
+    } | null
+    providerServices: ProviderServiceItem[]
+}
+export interface ProvidersPaginationMeta {
+    page: number
+    limit: number
+    total: number
+    totalPages: number
+}
+
+export interface ProvidersResponse {
+    data: ProviderListItem[]
+    meta?: ProvidersPaginationMeta
+    // Fallbacks if flat
+    items?: ProviderListItem[]
+    total?: number
+    page?: number
+    limit?: number
+    totalPages?: number
+}
+export interface ProviderDetails {
+    id: string
+    name: string
+    profileImage: string | null
+    providerProfile: {
+        bio: string | null
+        serviceMode: ServiceMode
+        locationAddress: string | null
+        locationLatitude: number | string | null
+        locationLongitude: number | string | null
+        salonName: string | null
+        serviceCity: {
+            id: string
+            name: string
+        } | null
+    } | null
+    providerServices: ProviderServiceItem[]
+    workingHours: {
+        dayOfWeek: number
+        isActive: boolean
+        startTime: string | null
+        endTime: string | null
+    }[]
+}

@@ -102,7 +102,7 @@ export function RegistrationWizard() {
       }
 
       if (
-        !registrationData.phone ||
+        registrationData.phone &&
         !/^05\d{8}$/.test(registrationData.phone)
       ) {
         errs.phone =
@@ -156,13 +156,15 @@ export function RegistrationWizard() {
         name: registrationData.name.trim(),
         email: registrationData.email.trim(),
         password: registrationData.password,
-        phone: registrationData.phone.trim(),
+        ...(registrationData.phone.trim() && {
+          phone: registrationData.phone.trim(),
+        }),
         bio: registrationData.bio.trim(),
         serviceMode: 'HOME',
         serviceCityId,
       })
 
-      router.push('/provider/pending')
+      router.push('/')
     } catch (error) {
       console.error('Provider registration failed:', error)
 
@@ -237,10 +239,10 @@ export function RegistrationWizard() {
               >
                 <div
                   className={`grid size-9 place-items-center rounded-full border-2 text-xs font-bold transition-all ${isDone
-                      ? 'border-primary bg-primary text-primary-foreground'
-                      : isActive
-                        ? 'border-primary bg-primary/10 text-primary'
-                        : 'border-border bg-muted text-muted-foreground'
+                    ? 'border-primary bg-primary text-primary-foreground'
+                    : isActive
+                      ? 'border-primary bg-primary/10 text-primary'
+                      : 'border-border bg-muted text-muted-foreground'
                     }`}
                 >
                   {isDone ? (
@@ -255,8 +257,8 @@ export function RegistrationWizard() {
 
                 <span
                   className={`hidden text-[10px] font-semibold sm:block ${isActive
-                      ? 'text-primary'
-                      : 'text-muted-foreground'
+                    ? 'text-primary'
+                    : 'text-muted-foreground'
                     }`}
                 >
                   {currentStep.label}
@@ -299,8 +301,8 @@ export function RegistrationWizard() {
                   }
                   placeholder="example@alulabeauty.sa"
                   className={`w-full rounded-2xl border bg-card py-3.5 ps-10 pe-4 text-xs placeholder:text-muted-foreground focus:border-primary focus:outline-none ${errors.email
-                      ? 'border-rose-500'
-                      : 'border-border'
+                    ? 'border-rose-500'
+                    : 'border-border'
                     }`}
                 />
               </div>
@@ -330,8 +332,8 @@ export function RegistrationWizard() {
                   }
                   placeholder="٨ أحرف على الأقل"
                   className={`w-full rounded-2xl border bg-card py-3.5 ps-10 pe-12 text-xs placeholder:text-muted-foreground focus:border-primary focus:outline-none ${errors.password
-                      ? 'border-rose-500'
-                      : 'border-border'
+                    ? 'border-rose-500'
+                    : 'border-border'
                     }`}
                 />
 
@@ -375,8 +377,8 @@ export function RegistrationWizard() {
                   }
                   placeholder="أعيدي كتابة كلمة المرور"
                   className={`w-full rounded-2xl border bg-card py-3.5 ps-10 pe-12 text-xs placeholder:text-muted-foreground focus:border-primary focus:outline-none ${errors.confirmPassword
-                      ? 'border-rose-500'
-                      : 'border-border'
+                    ? 'border-rose-500'
+                    : 'border-border'
                     }`}
                 />
 
@@ -424,8 +426,8 @@ export function RegistrationWizard() {
                   }
                   placeholder="الاسم الثلاثي أو الرباعي"
                   className={`w-full rounded-2xl border bg-card py-3.5 ps-10 pe-4 text-xs placeholder:text-muted-foreground focus:border-primary focus:outline-none ${errors.name
-                      ? 'border-rose-500'
-                      : 'border-border'
+                    ? 'border-rose-500'
+                    : 'border-border'
                     }`}
                 />
               </div>
@@ -439,7 +441,7 @@ export function RegistrationWizard() {
 
             <div>
               <label className="mb-1.5 block text-xs font-semibold text-foreground/80">
-                رقم الجوال (05XXXXXXXX)
+                رقم الجوال (05XXXXXXXX) (اختياري)
               </label>
 
               <div className="relative">
@@ -457,8 +459,8 @@ export function RegistrationWizard() {
                   }
                   placeholder="0555123456"
                   className={`w-full rounded-2xl border bg-card py-3.5 ps-10 pe-4 text-xs placeholder:text-muted-foreground focus:border-primary focus:outline-none ${errors.phone
-                      ? 'border-rose-500'
-                      : 'border-border'
+                    ? 'border-rose-500'
+                    : 'border-border'
                     }`}
                 />
               </div>
@@ -485,8 +487,8 @@ export function RegistrationWizard() {
                 }
                 placeholder="تحدثي عن تخصصك وخبرتك في مجال التجميل..."
                 className={`w-full resize-none rounded-2xl border bg-card p-4 text-xs placeholder:text-muted-foreground focus:border-primary focus:outline-none ${errors.bio
-                    ? 'border-rose-500'
-                    : 'border-border'
+                  ? 'border-rose-500'
+                  : 'border-border'
                   }`}
               />
 
@@ -534,8 +536,8 @@ export function RegistrationWizard() {
                           })
                         }
                         className={`flex items-center gap-2 rounded-2xl border p-3 text-start text-xs transition-all ${isSelected
-                            ? 'border-primary bg-primary/10 font-bold text-primary'
-                            : 'border-border text-foreground hover:border-primary/40'
+                          ? 'border-primary bg-primary/10 font-bold text-primary'
+                          : 'border-border text-foreground hover:border-primary/40'
                           }`}
                       >
                         <MapPin className="size-3.5 shrink-0" />
