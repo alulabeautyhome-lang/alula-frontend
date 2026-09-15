@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { ArrowLeft, Search, RefreshCw, Scissors, Sparkles, X } from 'lucide-react'
 import { getServices } from '@/lib/api/services/services/services.service'
@@ -12,7 +12,7 @@ function getServiceImage(service: Service): string {
   return '/serv-def.jpg'
 }
 
-export default function ServicesPage() {
+function ServicesContent() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const categoryFromUrl = searchParams.get('category')
@@ -238,6 +238,18 @@ export default function ServicesPage() {
         </div>
       )}
     </PageWrap>
+  )
+}
+
+export default function ServicesPage() {
+  return (
+    <Suspense fallback={
+      <div className="p-8 text-center text-muted-foreground animate-pulse">
+        جاري تحميل الخدمات...
+      </div>
+    }>
+      <ServicesContent />
+    </Suspense>
   )
 }
 
