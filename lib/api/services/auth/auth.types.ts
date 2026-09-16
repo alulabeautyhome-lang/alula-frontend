@@ -8,6 +8,7 @@ export interface LoginUser {
     name: string;
     email: string;
     phone: string | null;
+    profileImage?: string | null;
     role: string;
     providerStatus: string | null;
     isActive: boolean;
@@ -32,6 +33,7 @@ export interface RegisterUser {
     name: string;
     email: string;
     phone: string | null;
+    profileImage?: string | null;
     role: string;
     providerStatus: string | null;
     isActive: boolean;

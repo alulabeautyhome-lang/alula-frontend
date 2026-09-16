@@ -3,6 +3,7 @@
 import React, { createContext, useContext, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import type { LoginUser } from '@/lib/api/services/auth/auth.types'
+import { getMyProfile } from '@/lib/api/services/users/users.service'
 
 interface AuthContextType {
   user: LoginUser | null
@@ -17,9 +18,9 @@ const AuthContext = createContext<AuthContextType>({
   user: null,
   token: null,
   isLoading: true,
-  login: () => {},
-  logout: () => {},
-  updateUser: () => {},
+  login: () => { },
+  logout: () => { },
+  updateUser: () => { },
 })
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
@@ -29,23 +30,40 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter()
 
   useEffect(() => {
-    try {
-      const storedToken = localStorage.getItem('accessToken')
-      const storedUser = localStorage.getItem('user')
-      if (storedToken && storedUser) {
+    const loadUser = async () => {
+      try {
+        const storedToken = localStorage.getItem('accessToken')
+
+        if (!storedToken) {
+          setIsLoading(false)
+          return
+        }
+
         setToken(storedToken)
-        setUser(JSON.parse(storedUser))
+
+        const currentUser = await getMyProfile()
+
+        setUser(currentUser as LoginUser)
+        localStorage.setItem('user', JSON.stringify(currentUser))
+      } catch (error) {
+        console.error('Failed to load current user:', error)
+
+        localStorage.removeItem('accessToken')
+        localStorage.removeItem('user')
+        setUser(null)
+        setToken(null)
+      } finally {
+        setIsLoading(false)
       }
-    } catch (e) {
-      console.error('Failed to parse stored user authentication:', e)
-    } finally {
-      setIsLoading(false)
     }
+
+    loadUser()
   }, [])
 
   const login = (newUser: LoginUser, newToken: string) => {
     localStorage.setItem('accessToken', newToken)
     localStorage.setItem('user', JSON.stringify(newUser))
+
     setUser(newUser)
     setToken(newToken)
   }
@@ -53,22 +71,36 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const logout = () => {
     localStorage.removeItem('accessToken')
     localStorage.removeItem('user')
+
     setUser(null)
     setToken(null)
+
     router.push('/login')
   }
 
   const updateUser = (updatedFields: Partial<LoginUser>) => {
     setUser((prev) => {
       if (!prev) return null
+
       const updated = { ...prev, ...updatedFields }
+
       localStorage.setItem('user', JSON.stringify(updated))
+
       return updated
     })
   }
 
   return (
-    <AuthContext.Provider value={{ user, token, isLoading, login, logout, updateUser }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        token,
+        isLoading,
+        login,
+        logout,
+        updateUser,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   )
