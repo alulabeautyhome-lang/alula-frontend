@@ -1,22 +1,26 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
+import Image from 'next/image'
 import { useAuth } from '@/lib/context/auth-context'
-import { updateMyProfile, updateMyPassword } from '@/lib/api/services/users/users.service'
-import { 
-  User as UserIcon, 
-  Mail, 
-  Phone, 
-  Calendar, 
-  CheckCircle2, 
-  XCircle, 
-  Loader2, 
+import { updateMyProfile, updateMyPassword, updateMyProfileImage, removeMyProfileImage } from '@/lib/api/services/users/users.service'
+import {
+  User as UserIcon,
+  Mail,
+  Phone,
+  Calendar,
+  CheckCircle2,
+  XCircle,
+  Loader2,
   AlertCircle,
   Lock,
   Save,
   KeyRound,
   BadgeCheck,
-  ShieldCheck
+  ShieldCheck,
+  Camera,
+  Trash2,
+  ImagePlus
 } from 'lucide-react'
 
 export default function PersonalProfilePage() {
@@ -29,6 +33,10 @@ export default function PersonalProfilePage() {
   const [isSavingProfile, setIsSavingProfile] = useState(false)
   const [profileSuccessMsg, setProfileSuccessMsg] = useState<string | null>(null)
   const [profileErrorMsg, setProfileErrorMsg] = useState<string | null>(null)
+
+  // Profile Image State
+  const [isUploadingImage, setIsUploadingImage] = useState(false)
+  const fileInputRef = useRef<HTMLInputElement>(null)
 
   // Password Change Form State
   const [currentPassword, setCurrentPassword] = useState('')
@@ -78,6 +86,51 @@ export default function PersonalProfilePage() {
       setProfileErrorMsg(Array.isArray(msg) ? msg.join(', ') : msg)
     } finally {
       setIsSavingProfile(false)
+    }
+  }
+
+  const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+
+    setIsUploadingImage(true)
+    setProfileSuccessMsg(null)
+    setProfileErrorMsg(null)
+
+    try {
+      const updatedUser = await updateMyProfileImage(file)
+      updateUser({ profileImage: updatedUser.profileImage })
+      setProfileSuccessMsg('تم تحديث الصورة الشخصية بنجاح')
+    } catch (err: any) {
+      console.error('Failed to update profile image:', err)
+      const msg = err.response?.data?.message || 'فشل تحديث الصورة. حاول مرة أخرى.'
+      setProfileErrorMsg(Array.isArray(msg) ? msg.join(', ') : msg)
+    } finally {
+      setIsUploadingImage(false)
+      // reset file input
+      if (fileInputRef.current) {
+        fileInputRef.current.value = ''
+      }
+    }
+  }
+
+  const handleRemoveImage = async () => {
+    if (!user?.profileImage) return
+
+    setIsUploadingImage(true)
+    setProfileSuccessMsg(null)
+    setProfileErrorMsg(null)
+
+    try {
+      const updatedUser = await removeMyProfileImage()
+      updateUser({ profileImage: null })
+      setProfileSuccessMsg('تم إزالة الصورة الشخصية بنجاح')
+    } catch (err: any) {
+      console.error('Failed to remove profile image:', err)
+      const msg = err.response?.data?.message || 'فشل إزالة الصورة. حاول مرة أخرى.'
+      setProfileErrorMsg(Array.isArray(msg) ? msg.join(', ') : msg)
+    } finally {
+      setIsUploadingImage(false)
     }
   }
 
@@ -140,6 +193,75 @@ export default function PersonalProfilePage() {
           </div>
         ) : (
           <form onSubmit={handleUpdateProfile} className="space-y-6">
+            {/* Profile Image Section */}
+            <div className="flex flex-col sm:flex-row items-center gap-6 pb-6 border-b border-border/50">
+              <div className="relative group shrink-0">
+                <div className="size-24 sm:size-28 rounded-full overflow-hidden border-2 border-border/50 bg-muted flex items-center justify-center relative">
+                  {user?.profileImage ? (
+                    <Image
+                      src={user.profileImage.startsWith('http') ? user.profileImage : `http://localhost:3000${user.profileImage}`}
+                      alt="Profile"
+                      fill
+                      className="object-cover"
+                    />
+                  ) : (
+                    <UserIcon className="size-10 text-muted-foreground/50" />
+                  )}
+                  {isUploadingImage && (
+                    <div className="absolute inset-0 bg-background/50 flex items-center justify-center backdrop-blur-sm z-10">
+                      <Loader2 className="size-6 animate-spin text-primary" />
+                    </div>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={isUploadingImage}
+                  className="absolute bottom-0 right-0 p-2 rounded-full bg-primary text-primary-foreground shadow-sm hover:bg-primary/90 transition-colors disabled:opacity-50"
+                  title="تغيير الصورة"
+                >
+                  <Camera className="size-4" />
+                </button>
+              </div>
+
+              <div className="flex flex-col items-center sm:items-start gap-2 text-center sm:text-start">
+                <div>
+                  <h4 className="text-sm font-semibold">الصورة الشخصية</h4>
+                  <p className="text-xs text-muted-foreground mt-1 max-w-xs">يُفضل أن تكون الصورة مربعة وبحجم لا يتجاوز 2 ميجابايت (JPG, PNG)</p>
+                </div>
+
+                <div className="flex items-center gap-2 mt-1">
+                  <input
+                    type="file"
+                    ref={fileInputRef}
+                    onChange={handleImageChange}
+                    accept="image/png, image/jpeg, image/jpg, image/webp"
+                    className="hidden"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={isUploadingImage}
+                    className="text-xs font-medium bg-secondary text-secondary-foreground hover:bg-secondary/80 px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5"
+                  >
+                    <ImagePlus className="size-3.5" />
+                    رفع صورة
+                  </button>
+                  {user?.profileImage && (
+                    <button
+                      type="button"
+                      onClick={handleRemoveImage}
+                      disabled={isUploadingImage}
+                      className="text-xs font-medium bg-destructive/10 text-destructive hover:bg-destructive/20 px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5"
+                    >
+                      <Trash2 className="size-3.5" />
+                      إزالة
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
             {profileSuccessMsg && (
               <div className="flex items-center gap-2 rounded-2xl border border-emerald-500/20 bg-emerald-500/10 p-4 text-sm font-medium text-emerald-600">
                 <CheckCircle2 className="size-5 shrink-0" />

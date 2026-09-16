@@ -5,11 +5,9 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { usePathname } from 'next/navigation'
 import {
-  ArrowLeft,
   Bell,
   Calendar,
   ChevronDown,
-  CircleUserRound,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -29,16 +27,25 @@ export function Header() {
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node)
+      ) {
         setUserDropdownOpen(false)
       }
     }
+
     document.addEventListener('mousedown', handleClickOutside)
     return () => document.removeEventListener('mousedown', handleClickOutside)
+
   }, [])
 
-  // Hide customer Header/Footer on Provider & Admin Dashboard pages
-  if (pathname === '/provider' || pathname?.startsWith('/provider/') || pathname === '/admin' || pathname?.startsWith('/admin/')) {
+  if (
+    pathname === '/provider' ||
+    pathname?.startsWith('/provider/') ||
+    pathname === '/admin' ||
+    pathname?.startsWith('/admin/')
+  ) {
     return null
   }
 
@@ -52,201 +59,127 @@ export function Header() {
   const isRoleAdmin = user?.role?.toUpperCase() === 'ADMIN'
   const isRoleProvider = user?.role?.toUpperCase() === 'PROVIDER'
 
-  return (
-    <header className="sticky top-0 z-40 border-b border-border/70 bg-background/90 shadow-[0_6px_24px_rgba(73,51,31,0.04)] backdrop-blur-xl">
-      <div className="mx-auto flex h-[85px] lg:h-[100px] w-full items-center justify-between px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center gap-10">
-          <Link
-            href="/"
-            className="group flex items-center"
-            aria-label="الصفحة الرئيسية"
-          >
-            <div className="relative flex items-center justify-center rounded-xl py-1 transition-opacity group-hover:opacity-80">
-              <Image
-                src="/logo3.jpg"
-                alt="العلا بيوتي هوم"
-                width={260}
-                height={140}
-                priority
-                className="h-auto w-[180px] object-contain sm:w-[200px] lg:w-[260px]"
-              />
-            </div>
-          </Link>
+  return (<header className="sticky top-0 z-40 border-b border-border/70 bg-background/90 shadow-[0_6px_24px_rgba(73,51,31,0.04)] backdrop-blur-xl"> <div className="mx-auto flex h-[85px] lg:h-[100px] w-full items-center justify-between px-4 sm:px-6 lg:px-8"> <div className="flex items-center gap-10"> <Link
+    href="/"
+    className="group flex items-center"
+    aria-label="الصفحة الرئيسية"
+  > <div className="relative flex items-center justify-center rounded-xl py-1 transition-opacity group-hover:opacity-80"> <Image
+    src="/logo3.jpg"
+    alt="العلا بيوتي هوم"
+    width={260}
+    height={140}
+    priority
+    className="h-auto w-[180px] object-contain sm:w-[200px] lg:w-[260px]"
+  /> </div> </Link>
+    <nav
+      className="hidden items-center gap-8 lg:flex"
+      aria-label="التنقل الرئيسي"
+    >
+      {navLinks.map(({ key, label }) => (
+        <Link
+          key={key}
+          href={key}
+          className={`relative text-[15px] font-medium transition-all duration-300 ease-in-out hover:-translate-y-[1px] group ${pathname === key
+            ? 'text-primary'
+            : 'text-muted-foreground hover:text-foreground'
+            }`}
+        >
+          {label}
 
-          <nav
-            className="hidden items-center gap-8 lg:flex"
-            aria-label="التنقل الرئيسي"
-          >
-            {navLinks.map(({ key, label }) => (
-              <Link
-                key={key}
-                href={key}
-                className={`relative text-[15px] font-medium transition-all duration-300 ease-in-out hover:-translate-y-[1px] group ${pathname === key
-                  ? 'text-primary'
-                  : 'text-muted-foreground hover:text-foreground'
-                  }`}
-              >
-                {label}
-                <span className={`absolute -bottom-1.5 left-0 h-[2px] rounded-full bg-primary transition-all duration-300 ease-in-out ${pathname === key ? 'w-full opacity-100' : 'w-0 opacity-0 group-hover:w-full group-hover:opacity-100'}`} />
-              </Link>
-            ))}
-          </nav>
-        </div>
+          <span
+            className={`absolute -bottom-1.5 left-0 h-[2px] rounded-full bg-primary transition-all duration-300 ease-in-out ${pathname === key
+              ? 'w-full opacity-100'
+              : 'w-0 opacity-0 group-hover:w-full group-hover:opacity-100'
+              }`}
+          />
+        </Link>
+      ))}
+    </nav>
+  </div>
 
-        <div className="flex items-center gap-3">
+    <div className="flex items-center gap-3">
+      <button
+        className="hidden rounded-full border border-border/80 bg-background/50 p-2.5 text-muted-foreground shadow-sm backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/30 hover:bg-secondary hover:text-primary hover:shadow-md sm:block"
+        aria-label="البحث"
+      >
+        <Search className="size-[18px]" />
+      </button>
+
+      <button
+        className="hidden rounded-full border border-border/80 bg-background/50 p-2.5 text-muted-foreground shadow-sm backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/30 hover:bg-secondary hover:text-primary hover:shadow-md sm:block"
+        aria-label="الإشعارات"
+      >
+        <Bell className="size-[18px]" />
+      </button>
+
+      {user ? (
+        <div className="relative hidden md:block" ref={dropdownRef}>
           <button
-            className="hidden rounded-full border border-border/80 bg-background/50 p-2.5 text-muted-foreground shadow-sm backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/30 hover:bg-secondary hover:text-primary hover:shadow-md sm:block"
-            aria-label="البحث"
+            onClick={() => setUserDropdownOpen((prev) => !prev)}
+            className="flex items-center gap-2.5 rounded-full border border-primary/20 bg-secondary/80 py-1.5 pe-3 ps-1.5 text-[14px] font-semibold text-primary shadow-sm transition-all hover:bg-secondary focus:outline-none focus:ring-2 focus:ring-primary/20"
+            aria-expanded={userDropdownOpen}
+            aria-haspopup="true"
           >
-            <Search className="size-[18px]" />
-          </button>
-
-          <button
-            className="hidden rounded-full border border-border/80 bg-background/50 p-2.5 text-muted-foreground shadow-sm backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/30 hover:bg-secondary hover:text-primary hover:shadow-md sm:block"
-            aria-label="الإشعارات"
-          >
-            <Bell className="size-[18px]" />
-          </button>
-
-          {user ? (
-            <div className="relative hidden md:block" ref={dropdownRef}>
-              <button
-                onClick={() => setUserDropdownOpen((prev) => !prev)}
-                className="flex items-center gap-2.5 rounded-full border border-primary/20 bg-secondary/80 px-4 py-2 text-[14px] font-semibold text-primary transition-all hover:bg-secondary focus:outline-none focus:ring-2 focus:ring-primary/20 shadow-sm"
-                aria-expanded={userDropdownOpen}
-                aria-haspopup="true"
-              >
-                <div className="grid size-6 place-items-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
-                  {user.name.slice(0, 1)}
-                </div>
-                <span>{user.name}</span>
-                <ChevronDown className={`size-4 transition-transform duration-200 ${userDropdownOpen ? 'rotate-180' : ''}`} />
-              </button>
-
-              {userDropdownOpen && (
-                <div className="absolute end-0 top-full mt-2 w-64 rounded-2xl border border-border bg-card p-2 shadow-xl ring-1 ring-black/5 animate-in fade-in slide-in-from-top-2 duration-150 z-50">
-                  <div className="border-b border-border/60 px-3 py-3 mb-1">
-                    <p className="font-semibold text-sm truncate text-foreground">{user.name}</p>
-                    <p className="text-xs text-muted-foreground truncate">{user.email}</p>
-                    {isRoleAdmin && (
-                      <span className="mt-1.5 inline-block rounded-full bg-primary/10 px-2.5 py-0.5 text-[11px] font-semibold text-primary">
-                        مسؤول النظام
-                      </span>
-                    )}
-                    {isRoleProvider && (
-                      <span className="mt-1.5 inline-block rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
-                        خبيرة معتمدة
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="flex flex-col gap-0.5">
-                    <Link
-                      href="/profile"
-                      onClick={() => setUserDropdownOpen(false)}
-                      className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-muted"
-                    >
-                      <User className="size-4 text-primary" />
-                      <span>حسابي</span>
-                    </Link>
-
-                    <Link
-                      href="/bookings"
-                      onClick={() => setUserDropdownOpen(false)}
-                      className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-muted"
-                    >
-                      <Calendar className="size-4 text-primary" />
-                      <span>حجوزاتي</span>
-                    </Link>
-
-                    {isRoleProvider && (
-                      <Link
-                        href="/provider/dashboard"
-                        onClick={() => setUserDropdownOpen(false)}
-                        className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-muted"
-                      >
-                        <LayoutDashboard className="size-4 text-primary" />
-                        <span>لوحة الخبيرة</span>
-                      </Link>
-                    )}
-
-                    {isRoleAdmin && (
-                      <Link
-                        href="/admin"
-                        onClick={() => setUserDropdownOpen(false)}
-                        className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-primary font-semibold transition-colors hover:bg-primary/10"
-                      >
-                        <ShieldCheck className="size-4 text-primary" />
-                        <span>لوحة الإدارة</span>
-                      </Link>
-                    )}
-
-                    <div className="my-1 border-t border-border/60" />
-
-                    <button
-                      onClick={() => {
-                        setUserDropdownOpen(false)
-                        logout()
-                      }}
-                      className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-destructive transition-colors hover:bg-destructive/10 text-start"
-                    >
-                      <LogOut className="size-4" />
-                      <span>تسجيل الخروج</span>
-                    </button>
-                  </div>
+            <div className="size-9 shrink-0 overflow-hidden rounded-full border-2 border-background bg-primary text-primary-foreground shadow-sm ring-1 ring-primary/20">
+              {user.profileImage ? (
+                <Image
+                  src={user.profileImage}
+                  alt={user.name}
+                  width={36}
+                  height={36}
+                  className="size-full object-cover"
+                />
+              ) : (
+                <div className="grid size-full place-items-center text-xs font-bold">
+                  {user.name
+                    .trim()
+                    .split(/\s+/)
+                    .slice(0, 2)
+                    .map((name) => name.charAt(0))
+                    .join('')}
                 </div>
               )}
             </div>
-          ) : (
-            <Link
-              href="/register"
-              className="hidden rounded-full bg-gradient-to-r from-primary to-primary/80 px-6 py-2.5 text-[15px] font-semibold text-primary-foreground shadow-md transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-primary/20 md:block"
-            >
-              انضمي / سجّلي
-            </Link>
-          )}
 
-          <button
-            onClick={() => setMobileMenu(!mobileMenu)}
-            className="rounded-full border border-border/80 bg-background/50 p-2.5 shadow-sm backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/30 hover:bg-secondary hover:text-primary hover:shadow-md lg:hidden"
-            aria-label="فتح القائمة"
-          >
-            {mobileMenu ? (
-              <X className="size-[18px]" />
-            ) : (
-              <Menu className="size-[18px]" />
-            )}
+            <span className="max-w-[120px] truncate">
+              {user.name.trim().split(/\s+/).slice(0, 2).join(' ')}
+            </span>
+
+            <ChevronDown
+              className={`size-4 shrink-0 transition-transform duration-200 ${userDropdownOpen ? 'rotate-180' : ''
+                }`}
+            />
           </button>
-        </div>
-      </div>
 
-      {mobileMenu && (
-        <div className="border-t border-border/60 bg-background px-5 py-5 lg:hidden">
-          <div className="flex flex-col gap-4">
-            {navLinks.map(({ key, label }) => (
-              <Link
-                key={key}
-                href={key}
-                onClick={() => setMobileMenu(false)}
-                className="text-start text-sm font-medium"
-              >
-                {label}
-              </Link>
-            ))}
+          {userDropdownOpen && (
+            <div className="absolute end-0 top-full z-50 mt-2 w-64 animate-in fade-in slide-in-from-top-2 duration-150 rounded-2xl border border-border bg-card p-2 shadow-xl ring-1 ring-black/5">
+              <div className="mb-1 border-b border-border/60 px-3 py-3">
+                <p className="truncate text-sm font-semibold text-foreground">
+                  {user.name}
+                </p>
 
-            {user ? (
-              <div className="flex flex-col gap-2 pt-3 border-t border-border">
-                <div className="flex items-center gap-2 text-sm font-semibold text-primary pb-1">
-                  <div className="grid size-6 place-items-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
-                    {user.name.slice(0, 1)}
-                  </div>
-                  <span>{user.name}</span>
-                </div>
+                <p className="truncate text-xs text-muted-foreground">
+                  {user.email}
+                </p>
 
+                {isRoleAdmin && (
+                  <span className="mt-1.5 inline-block rounded-full bg-primary/10 px-2.5 py-0.5 text-[11px] font-semibold text-primary">
+                    مسؤول النظام
+                  </span>
+                )}
+
+                {isRoleProvider && (
+                  <span className="mt-1.5 inline-block rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                    خبيرة معتمدة
+                  </span>
+                )}
+              </div>
+
+              <div className="flex flex-col gap-0.5">
                 <Link
                   href="/profile"
-                  onClick={() => setMobileMenu(false)}
-                  className="flex items-center gap-2 text-start text-sm font-medium text-foreground"
+                  onClick={() => setUserDropdownOpen(false)}
+                  className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-muted"
                 >
                   <User className="size-4 text-primary" />
                   <span>حسابي</span>
@@ -254,8 +187,8 @@ export function Header() {
 
                 <Link
                   href="/bookings"
-                  onClick={() => setMobileMenu(false)}
-                  className="flex items-center gap-2 text-start text-sm font-medium text-foreground"
+                  onClick={() => setUserDropdownOpen(false)}
+                  className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-muted"
                 >
                   <Calendar className="size-4 text-primary" />
                   <span>حجوزاتي</span>
@@ -264,8 +197,8 @@ export function Header() {
                 {isRoleProvider && (
                   <Link
                     href="/provider/dashboard"
-                    onClick={() => setMobileMenu(false)}
-                    className="flex items-center gap-2 text-start text-sm font-medium text-foreground"
+                    onClick={() => setUserDropdownOpen(false)}
+                    className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-muted"
                   >
                     <LayoutDashboard className="size-4 text-primary" />
                     <span>لوحة الخبيرة</span>
@@ -275,46 +208,165 @@ export function Header() {
                 {isRoleAdmin && (
                   <Link
                     href="/admin"
-                    onClick={() => setMobileMenu(false)}
-                    className="flex items-center gap-2 text-start text-sm font-semibold text-primary"
+                    onClick={() => setUserDropdownOpen(false)}
+                    className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-primary/10"
                   >
                     <ShieldCheck className="size-4 text-primary" />
                     <span>لوحة الإدارة</span>
                   </Link>
                 )}
 
+                <div className="my-1 border-t border-border/60" />
+
                 <button
                   onClick={() => {
-                    setMobileMenu(false)
+                    setUserDropdownOpen(false)
                     logout()
                   }}
-                  className="flex items-center gap-2 text-start text-sm font-semibold text-destructive pt-1"
+                  className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-start text-sm font-medium text-destructive transition-colors hover:bg-destructive/10"
                 >
                   <LogOut className="size-4" />
                   <span>تسجيل الخروج</span>
                 </button>
               </div>
-            ) : (
-              <Link
-                href="/register"
-                onClick={() => setMobileMenu(false)}
-                className="text-start text-sm font-semibold text-primary pt-2 border-t border-border"
-              >
-                تسجيل / انضمام
-              </Link>
-            )}
-          </div>
+            </div>
+          )}
         </div>
+      ) : (
+        <Link
+          href="/register"
+          className="hidden rounded-full bg-gradient-to-r from-primary to-primary/80 px-6 py-2.5 text-[15px] font-semibold text-primary-foreground shadow-md transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-primary/20 md:block"
+        >
+          انضمي / سجّلي
+        </Link>
       )}
-    </header>
+
+      <button
+        onClick={() => setMobileMenu(!mobileMenu)}
+        className="rounded-full border border-border/80 bg-background/50 p-2.5 shadow-sm backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/30 hover:bg-secondary hover:text-primary hover:shadow-md lg:hidden"
+        aria-label="فتح القائمة"
+      >
+        {mobileMenu ? (
+          <X className="size-[18px]" />
+        ) : (
+          <Menu className="size-[18px]" />
+        )}
+      </button>
+    </div>
+  </div>
+
+    {mobileMenu && (
+      <div className="border-t border-border/60 bg-background px-5 py-5 lg:hidden">
+        <div className="flex flex-col gap-4">
+          {navLinks.map(({ key, label }) => (
+            <Link
+              key={key}
+              href={key}
+              onClick={() => setMobileMenu(false)}
+              className="text-start text-sm font-medium"
+            >
+              {label}
+            </Link>
+          ))}
+
+          {user ? (
+            <div className="flex flex-col gap-2 border-t border-border pt-3">
+              <div className="flex items-center gap-2 pb-1 text-sm font-semibold text-primary">
+                <div className="size-6 overflow-hidden rounded-full bg-primary text-primary-foreground">
+                  {user.profileImage ? (
+                    <Image
+                      src={user.profileImage}
+                      alt={user.name}
+                      width={24}
+                      height={24}
+                      className="size-full object-cover"
+                    />
+                  ) : (
+                    <div className="grid size-full place-items-center text-xs font-bold">
+                      {user.name.slice(0, 1)}
+                    </div>
+                  )}
+                </div>
+
+                <span>{user.name.split(' ')[0]}</span>
+              </div>
+
+              <Link
+                href="/profile"
+                onClick={() => setMobileMenu(false)}
+                className="flex items-center gap-2 text-start text-sm font-medium text-foreground"
+              >
+                <User className="size-4 text-primary" />
+                <span>حسابي</span>
+              </Link>
+
+              <Link
+                href="/bookings"
+                onClick={() => setMobileMenu(false)}
+                className="flex items-center gap-2 text-start text-sm font-medium text-foreground"
+              >
+                <Calendar className="size-4 text-primary" />
+                <span>حجوزاتي</span>
+              </Link>
+
+              {isRoleProvider && (
+                <Link
+                  href="/provider/dashboard"
+                  onClick={() => setMobileMenu(false)}
+                  className="flex items-center gap-2 text-start text-sm font-medium text-foreground"
+                >
+                  <LayoutDashboard className="size-4 text-primary" />
+                  <span>لوحة الخبيرة</span>
+                </Link>
+              )}
+
+              {isRoleAdmin && (
+                <Link
+                  href="/admin"
+                  onClick={() => setMobileMenu(false)}
+                  className="flex items-center gap-2 text-start text-sm font-semibold text-primary"
+                >
+                  <ShieldCheck className="size-4 text-primary" />
+                  <span>لوحة الإدارة</span>
+                </Link>
+              )}
+
+              <button
+                onClick={() => {
+                  setMobileMenu(false)
+                  logout()
+                }}
+                className="flex items-center gap-2 pt-1 text-start text-sm font-semibold text-destructive"
+              >
+                <LogOut className="size-4" />
+                <span>تسجيل الخروج</span>
+              </button>
+            </div>
+          ) : (
+            <Link
+              href="/register"
+              onClick={() => setMobileMenu(false)}
+              className="border-t border-border pt-2 text-start text-sm font-semibold text-primary"
+            >
+              تسجيل / انضمام
+            </Link>
+          )}
+        </div>
+      </div>
+    )}
+  </header>
   )
 }
 
 export function Footer() {
   const pathname = usePathname()
 
-  // Hide customer Footer on Provider & Admin Dashboard pages
-  if (pathname === '/provider' || pathname?.startsWith('/provider/') || pathname === '/admin' || pathname?.startsWith('/admin/')) {
+  if (
+    pathname === '/provider' ||
+    pathname?.startsWith('/provider/') ||
+    pathname === '/admin' ||
+    pathname?.startsWith('/admin/')
+  ) {
     return null
   }
 
@@ -328,7 +380,7 @@ export function Footer() {
               alt="العلا بيوتي هوم"
               width={260}
               height={140}
-              className="h-auto w-[200px] lg:w-[240px] object-contain brightness-0 invert"
+              className="h-auto w-[200px] object-contain brightness-0 invert lg:w-[240px]"
             />
           </div>
 
@@ -338,11 +390,25 @@ export function Footer() {
         </div>
 
         <div className="grid grid-cols-2 gap-x-8 gap-y-4 text-sm text-background/70 sm:flex sm:flex-wrap sm:justify-end sm:gap-x-10">
-          <button className="text-start transition-colors hover:text-background">عن المنصة</button>
-          <button className="text-start transition-colors hover:text-background">كيف تعمل؟</button>
-          <Link href="/terms" className="text-start transition-colors hover:text-background">الشروط والأحكام</Link>
+          <button className="text-start transition-colors hover:text-background">
+            عن المنصة
+          </button>
+
+          <button className="text-start transition-colors hover:text-background">
+            كيف تعمل؟
+          </button>
+
+          <Link
+            href="/terms"
+            className="text-start transition-colors hover:text-background"
+          >
+            الشروط والأحكام
+          </Link>
         </div>
-        <p className="border-t border-background/15 pt-5 text-xs text-background/45 md:col-span-2">© {new Date().getFullYear()} العلا بيوتي هوم — صُنعت لتصل إليك العناية.</p>
+
+        <p className="border-t border-background/15 pt-5 text-xs text-background/45 md:col-span-2">
+          © {new Date().getFullYear()} العلا بيوتي هوم — صُنعت لتصل إليك العناية.
+        </p>
       </div>
     </footer>
   )

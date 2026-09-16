@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useEffect } from 'react'
+import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { PageWrap } from '@/components/shared-components'
@@ -8,15 +9,17 @@ import { useAuth } from '@/lib/context/auth-context'
 import {
   User as UserIcon,
   Briefcase,
-  MapPin,
   Clock,
   Sparkles,
   Loader2,
   Building2,
-  ShieldCheck
 } from 'lucide-react'
 
-export default function ProfileLayout({ children }: { children: React.ReactNode }) {
+export default function ProfileLayout({
+  children,
+}: {
+  children: React.ReactNode
+}) {
   const router = useRouter()
   const pathname = usePathname()
   const { user, isLoading: isAuthLoading } = useAuth()
@@ -29,7 +32,14 @@ export default function ProfileLayout({ children }: { children: React.ReactNode 
     if (!isAuthLoading) {
       if (user?.role === 'ADMIN') {
         router.replace('/')
-      } else if (!isProvider && (pathname === '/profile/provider' || pathname === '/profile/services' || pathname === '/profile/working-hours')) {
+      } else if (
+        !isProvider &&
+        (
+          pathname === '/profile/provider' ||
+          pathname === '/profile/services' ||
+          pathname === '/profile/working-hours'
+        )
+      ) {
         router.replace('/profile/personal')
       }
     }
@@ -40,18 +50,30 @@ export default function ProfileLayout({ children }: { children: React.ReactNode 
       <PageWrap eyebrow="التحويل" title="إعادة التوجيه">
         <div className="flex flex-col items-center justify-center py-20 gap-3">
           <Loader2 className="size-8 animate-spin text-primary" />
-          <p className="text-sm font-medium text-muted-foreground">جاري تحويل مدير المنصة إلى الصفحة الرئيسية...</p>
+          <p className="text-sm font-medium text-muted-foreground">
+            جاري تحويل مدير المنصة إلى الصفحة الرئيسية...
+          </p>
         </div>
       </PageWrap>
     )
   }
 
-  if (!isAuthLoading && !isProvider && (pathname === '/profile/provider' || pathname === '/profile/services' || pathname === '/profile/working-hours')) {
+  if (
+    !isAuthLoading &&
+    !isProvider &&
+    (
+      pathname === '/profile/provider' ||
+      pathname === '/profile/services' ||
+      pathname === '/profile/working-hours'
+    )
+  ) {
     return (
       <PageWrap eyebrow="التحويل" title="إعادة التوجيه">
         <div className="flex flex-col items-center justify-center py-20 gap-3">
           <Loader2 className="size-8 animate-spin text-primary" />
-          <p className="text-sm font-medium text-muted-foreground">جاري تحويل العميل إلى المعلومات الشخصية...</p>
+          <p className="text-sm font-medium text-muted-foreground">
+            جاري تحويل العميل إلى المعلومات الشخصية...
+          </p>
         </div>
       </PageWrap>
     )
@@ -70,13 +92,35 @@ export default function ProfileLayout({ children }: { children: React.ReactNode 
   }
 
   const allNavTabs = [
-    { href: '/profile/personal', icon: UserIcon, label: 'المعلومات الشخصية', providerOnly: false },
-    { href: '/profile/provider', icon: Building2, label: 'معلومات الخبيرة والموقع', providerOnly: true },
-    { href: '/profile/services', icon: Briefcase, label: 'خدمات الخبيرة', providerOnly: true },
-    { href: '/profile/working-hours', icon: Clock, label: 'أوقات العمل', providerOnly: true },
+    {
+      href: '/profile/personal',
+      icon: UserIcon,
+      label: 'المعلومات الشخصية',
+      providerOnly: false,
+    },
+    {
+      href: '/profile/provider',
+      icon: Building2,
+      label: 'معلومات الخبيرة والموقع',
+      providerOnly: true,
+    },
+    {
+      href: '/profile/services',
+      icon: Briefcase,
+      label: 'خدمات الخبيرة',
+      providerOnly: true,
+    },
+    {
+      href: '/profile/working-hours',
+      icon: Clock,
+      label: 'أوقات العمل',
+      providerOnly: true,
+    },
   ]
 
-  const navTabs = allNavTabs.filter((tab) => !tab.providerOnly || isProvider)
+  const navTabs = allNavTabs.filter(
+    (tab) => !tab.providerOnly || isProvider
+  )
 
   return (
     <PageWrap eyebrow="حسابي" title="الملف الشخصي">
@@ -85,16 +129,35 @@ export default function ProfileLayout({ children }: { children: React.ReactNode 
         <div className="col-span-1 flex flex-col gap-4">
           <div className="rounded-3xl border border-border bg-card p-6 shadow-sm text-center relative overflow-hidden">
             <div className="absolute top-0 right-0 left-0 h-16 bg-gradient-to-r from-primary/10 via-primary/5 to-transparent" />
+
             <div className="relative mx-auto size-24 overflow-hidden rounded-full border-4 border-background shadow-md bg-primary/10 flex items-center justify-center text-primary text-3xl font-bold">
-              {user?.name ? user.name.charAt(0).toUpperCase() : <UserIcon className="size-10 text-primary" />}
+              {user?.profileImage ? (
+                <Image
+                  src={user.profileImage}
+                  alt={user.name || 'صورة المستخدم'}
+                  fill
+                  className="object-cover"
+                  sizes="96px"
+                />
+              ) : user?.name ? (
+                user.name.charAt(0).toUpperCase()
+              ) : (
+                <UserIcon className="size-10 text-primary" />
+              )}
             </div>
-            
+
             <h2 className="mt-4 font-serif text-xl font-semibold text-foreground">
               {user?.name || 'زائر المنصة'}
             </h2>
-            <p className="mt-1 text-sm text-muted-foreground dir-ltr">{user?.email || 'لم يتم تسجيل الدخول'}</p>
+
+            <p className="mt-1 text-sm text-muted-foreground dir-ltr">
+              {user?.email || 'لم يتم تسجيل الدخول'}
+            </p>
+
             {user?.phone && (
-              <p className="mt-0.5 text-xs text-muted-foreground dir-ltr">{user.phone}</p>
+              <p className="mt-0.5 text-xs text-muted-foreground dir-ltr">
+                {user.phone}
+              </p>
             )}
 
             <div className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3.5 py-1 text-xs font-semibold text-primary">
@@ -106,18 +169,28 @@ export default function ProfileLayout({ children }: { children: React.ReactNode 
           <div className="rounded-3xl border border-border bg-card shadow-sm overflow-hidden flex flex-col">
             {navTabs.map((tab) => {
               const Icon = tab.icon
-              const isActive = pathname === tab.href || (pathname === '/profile' && tab.href === '/profile/personal')
+
+              const isActive =
+                pathname === tab.href ||
+                (pathname === '/profile' &&
+                  tab.href === '/profile/personal')
+
               return (
                 <Link
                   key={tab.href}
                   href={tab.href}
-                  className={`flex w-full items-center gap-3 px-6 py-4 text-start text-sm font-medium transition-all ${
-                    isActive
+                  className={`flex w-full items-center gap-3 px-6 py-4 text-start text-sm font-medium transition-all ${isActive
                       ? 'bg-primary/10 text-primary border-r-4 border-primary font-semibold'
                       : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground'
-                  }`}
+                    }`}
                 >
-                  <Icon className={`size-4 ${isActive ? 'text-primary' : 'text-muted-foreground'}`} />
+                  <Icon
+                    className={`size-4 ${isActive
+                        ? 'text-primary'
+                        : 'text-muted-foreground'
+                      }`}
+                  />
+
                   {tab.label}
                 </Link>
               )

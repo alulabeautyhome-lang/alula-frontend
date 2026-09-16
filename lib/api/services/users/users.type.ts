@@ -9,6 +9,7 @@ export interface User {
     isActive: boolean
     createdAt: string
     updatedAt: string
+    profileImagePublicId: string | null
 }
 
 export interface UpdateUserProfileData {

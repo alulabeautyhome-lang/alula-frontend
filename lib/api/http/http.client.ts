@@ -45,13 +45,19 @@ class HttpClient {
     ): Promise<HttpResponse<T>> {
         const interceptedConfig = requestInterceptor(config);
 
+        const isFormData = body instanceof FormData;
+
+        if (isFormData && interceptedConfig.headers) {
+            delete (interceptedConfig.headers as Record<string, string>)['Content-Type'];
+        }
+
         const response = await fetch(
             this.buildUrl(endpoint, interceptedConfig.params),
             {
                 method,
                 headers: interceptedConfig.headers,
                 signal: interceptedConfig.signal,
-                body: body !== undefined ? JSON.stringify(body) : undefined,
+                body: isFormData ? (body as FormData) : (body !== undefined ? JSON.stringify(body) : undefined),
             },
         );
 

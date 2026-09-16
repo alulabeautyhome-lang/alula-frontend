@@ -45,3 +45,24 @@ export async function updateMyPassword(
 
     return response.data
 }
+export async function updateMyProfileImage(
+    file: File
+): Promise<User> {
+    const formData = new FormData()
+
+    formData.append('file', file)
+
+    const response = await httpClient.patch<User>(
+        '/users/me/profile-image',
+        formData
+    )
+
+    return response.data
+}
+export async function removeMyProfileImage(): Promise<User> {
+    const response = await httpClient.delete<User>(
+        '/users/me/profile-image'
+    )
+
+    return response.data
+}
