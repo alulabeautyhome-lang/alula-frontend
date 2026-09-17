@@ -96,13 +96,13 @@ function ProviderRow({
     year: 'numeric', month: 'long', day: 'numeric',
   })
 
-  const statusMap: Record<string, { label: string; color: string }> = {
-    PENDING: { label: 'قيد المراجعة', color: 'bg-amber-500/10 text-amber-600' },
-    APPROVED: { label: 'معتمدة', color: 'bg-emerald-500/10 text-emerald-600' },
-    REJECTED: { label: 'مرفوضة', color: 'bg-rose-500/10 text-rose-600' },
-    SUSPENDED: { label: 'موقوفة', color: 'bg-muted text-muted-foreground' },
+  const statusMap: Record<string, { label: string; color: string; dot: string }> = {
+    PENDING: { label: 'قيد المراجعة', color: 'bg-amber-500/10 text-amber-600', dot: 'bg-amber-500' },
+    APPROVED: { label: 'معتمدة', color: 'bg-emerald-500/10 text-emerald-600', dot: 'bg-emerald-500' },
+    REJECTED: { label: 'مرفوضة', color: 'bg-rose-500/10 text-rose-600', dot: 'bg-rose-500' },
+    SUSPENDED: { label: 'موقوفة', color: 'bg-muted text-muted-foreground', dot: 'bg-muted-foreground/50' },
   }
-  const statusInfo = statusMap[provider.providerStatus] || { label: provider.providerStatus, color: 'bg-muted text-muted-foreground' }
+  const statusInfo = statusMap[provider.providerStatus] || { label: provider.providerStatus, color: 'bg-muted text-muted-foreground', dot: 'bg-muted-foreground/50' }
 
   return (
     <div className="flex items-center gap-3 rounded-2xl border border-border p-4 transition-all duration-200 hover:border-primary/30 hover:bg-muted/50 hover:shadow-sm">
@@ -115,6 +115,8 @@ function ProviderRow({
           {provider.email} · {formattedDate}
         </p>
       </div>
+      {/* Status: dot on mobile, full badge on sm+ */}
+      <span className={`inline-flex sm:hidden size-2.5 rounded-full shrink-0 ${statusInfo.dot}`} title={statusInfo.label} />
       <span className={`hidden sm:inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold ${statusInfo.color}`}>
         {statusInfo.label}
       </span>

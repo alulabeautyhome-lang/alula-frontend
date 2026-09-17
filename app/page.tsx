@@ -177,7 +177,7 @@ export default function HomeView() {
 
       {/* ── Services Section: كل ما تحتاجينه، في مكان واحد ───────────────────────── */}
       <section className="mx-auto max-w-[1440px] px-5 py-20 lg:px-10 lg:py-24">
-        <div className="flex items-end justify-between gap-5">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="section-eyebrow">تجربة مصممة لك</p>
             <h2 className="mt-3 font-serif text-3xl font-semibold sm:text-4xl">
@@ -186,21 +186,22 @@ export default function HomeView() {
           </div>
 
           <div className="flex items-center gap-3">
+            {/* Scroll arrows — hidden on mobile (carousel is touch-scrollable natively) */}
             <button
               onClick={() => scroll('right')}
-              className="flex size-10 items-center justify-center rounded-full border border-primary/20 bg-background text-primary transition-colors hover:bg-primary/10"
+              className="hidden sm:flex size-10 items-center justify-center rounded-full border border-primary/20 bg-background text-primary transition-colors hover:bg-primary/10"
             >
               <ChevronRight className="size-5" />
             </button>
             <button
               onClick={() => scroll('left')}
-              className="flex size-10 items-center justify-center rounded-full border border-primary/20 bg-background text-primary transition-colors hover:bg-primary/10"
+              className="hidden sm:flex size-10 items-center justify-center rounded-full border border-primary/20 bg-background text-primary transition-colors hover:bg-primary/10"
             >
               <ChevronLeft className="size-5" />
             </button>
             <button
               onClick={() => router.push('/categories')}
-              className="ms-4 flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
+              className="flex items-center gap-2 text-sm font-semibold text-primary hover:underline sm:ms-4"
             >
               عرض كل الفئات
               <ArrowLeft className="size-4" />

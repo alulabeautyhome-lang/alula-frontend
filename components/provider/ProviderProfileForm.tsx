@@ -46,7 +46,7 @@ export function ProviderProfileForm({ provider, onSave }: ProviderProfileFormPro
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <div className="rounded-3xl border border-border bg-card p-6 shadow-sm flex flex-wrap items-center gap-5">
+      <div className="rounded-3xl border border-border bg-card p-6 shadow-sm flex flex-col sm:flex-row items-center sm:items-start gap-5">
         <div className="relative grid size-24 shrink-0 place-items-center overflow-hidden rounded-full border-2 border-primary/30 bg-secondary">
           {provider.image ? (
             <img src={provider.image} alt={provider.name} className="h-full w-full object-cover" />
@@ -58,7 +58,7 @@ export function ProviderProfileForm({ provider, onSave }: ProviderProfileFormPro
           </button>
         </div>
 
-        <div className="flex-1 min-w-[200px]">
+        <div className="flex-1 min-w-0 text-center sm:text-start">
           <div className="flex items-center gap-2">
             <h2 className="font-serif text-2xl font-bold">{provider.name}</h2>
             <span className="rounded-full bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">

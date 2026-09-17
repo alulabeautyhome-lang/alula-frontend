@@ -172,7 +172,32 @@ export default function ProfileLayout({
             </div>
           </div>
 
-          <div className="rounded-3xl border border-border bg-card shadow-sm overflow-hidden flex flex-col">
+          {/* Mobile horizontal tab strip — visible below md only */}
+          <div className="flex overflow-x-auto gap-2 pb-1 scrollbar-none md:hidden">
+            {navTabs.map((tab) => {
+              const Icon = tab.icon
+              const isActive =
+                pathname === tab.href ||
+                (pathname === '/profile' && tab.href === '/profile/personal')
+              return (
+                <Link
+                  key={tab.href}
+                  href={tab.href}
+                  className={`flex shrink-0 items-center gap-1.5 rounded-2xl border px-4 py-2.5 text-xs font-semibold transition-all ${
+                    isActive
+                      ? 'border-primary bg-primary/10 text-primary'
+                      : 'border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground'
+                  }`}
+                >
+                  <Icon className="size-3.5 shrink-0" />
+                  {tab.label}
+                </Link>
+              )
+            })}
+          </div>
+
+          {/* Desktop vertical nav — visible from md up */}
+          <div className="hidden md:flex rounded-3xl border border-border bg-card shadow-sm overflow-hidden flex-col">
             {navTabs.map((tab) => {
               const Icon = tab.icon
 
