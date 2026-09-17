@@ -1,34 +1,87 @@
 'use client'
 
-import React, { useState } from 'react'
-import { useProviderStore } from '@/lib/providers/provider-context'
+import React, { useState, useEffect } from 'react'
 import { BookingCard } from '@/components/provider/BookingCard'
 import { BookingDetailsModal } from '@/components/provider/BookingDetailsModal'
 import { EmptyState } from '@/components/provider/UIStateWrapper'
-import { Booking, BookingStatus } from '@/lib/mock/types'
-import { Search, Filter, Calendar, CheckCircle2 } from 'lucide-react'
+import { Booking, BookingStatus } from '@/lib/api/services/bookings/bookings.type'
+import { bookingsService } from '@/lib/api/services/bookings/bookings.service'
+import { Search, Loader2 } from 'lucide-react'
 
 export default function ProviderBookingsPage() {
-  const { bookings, acceptBooking, rejectBooking } = useProviderStore()
-  const [activeFilter, setActiveFilter] = useState<string>('all')
+  const [bookings, setBookings] = useState<Booking[]>([])
+  const [loading, setLoading] = useState(true)
+  const [activeFilter, setActiveFilter] = useState<string>('ALL')
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null)
+  
+  const fetchBookings = async () => {
+    try {
+      setLoading(true)
+      const res = await bookingsService.getProviderBookings()
+      setBookings(res.bookings || [])
+    } catch (error) {
+      console.error('Failed to fetch bookings', error)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    fetchBookings()
+  }, [])
+
+  const handleAccept = async (id: string) => {
+    try {
+      await bookingsService.acceptBooking(id)
+      fetchBookings()
+    } catch (error) {
+      console.error('Failed to accept booking', error)
+    }
+  }
+
+  const handleReject = async (id: string) => {
+    try {
+      await bookingsService.rejectBooking(id)
+      fetchBookings()
+    } catch (error) {
+      console.error('Failed to reject booking', error)
+    }
+  }
+
+  const handleCancel = async (id: string) => {
+    try {
+      await bookingsService.cancelBooking(id)
+      fetchBookings()
+    } catch (error) {
+      console.error('Failed to cancel booking', error)
+    }
+  }
+
+  const handleComplete = async (id: string) => {
+    try {
+      await bookingsService.completeBooking(id)
+      fetchBookings()
+    } catch (error) {
+      console.error('Failed to complete booking', error)
+    }
+  }
 
   const filterTabs: { id: string; label: string; count: number }[] = [
-    { id: 'all', label: 'كافة الحجوزات', count: bookings.length },
-    { id: 'pending', label: 'بانتظار الموافقة', count: bookings.filter(b => b.status === 'pending').length },
-    { id: 'confirmed', label: 'مؤكد', count: bookings.filter(b => b.status === 'confirmed').length },
-    { id: 'completed', label: 'مكتمل', count: bookings.filter(b => b.status === 'completed').length },
-    { id: 'rejected', label: 'مرفوض', count: bookings.filter(b => b.status === 'rejected').length },
-    { id: 'cancelled', label: 'ملغي', count: bookings.filter(b => b.status === 'cancelled').length },
+    { id: 'ALL', label: 'كافة الحجوزات', count: bookings.length },
+    { id: 'PENDING', label: 'بانتظار الموافقة', count: bookings.filter(b => b.status === 'PENDING').length },
+    { id: 'ACCEPTED', label: 'مؤكد', count: bookings.filter(b => b.status === 'ACCEPTED').length },
+    { id: 'COMPLETED', label: 'مكتمل', count: bookings.filter(b => b.status === 'COMPLETED').length },
+    { id: 'REJECTED', label: 'مرفوض', count: bookings.filter(b => b.status === 'REJECTED').length },
+    { id: 'CANCELLED', label: 'ملغي', count: bookings.filter(b => b.status === 'CANCELLED').length },
   ]
 
   const filteredBookings = bookings.filter(b => {
-    const matchesFilter = activeFilter === 'all' ? true : b.status === activeFilter
+    const matchesFilter = activeFilter === 'ALL' ? true : b.status === activeFilter
     const matchesSearch =
-      b.customerName.includes(searchQuery) ||
-      b.bookingNumber.includes(searchQuery) ||
-      b.serviceName.includes(searchQuery)
+      (b.customer?.name || '').includes(searchQuery) ||
+      b.id.includes(searchQuery) ||
+      (b.providerService?.service?.name || '').includes(searchQuery)
     return matchesFilter && matchesSearch
   })
 
@@ -82,13 +135,18 @@ export default function ProviderBookingsPage() {
       </div>
 
       {/* Bookings List / Grid */}
-      {filteredBookings.length === 0 ? (
+      {loading ? (
+        <div className="flex flex-col items-center justify-center py-20">
+          <Loader2 className="size-8 animate-spin text-primary" />
+          <p className="mt-4 text-sm text-muted-foreground">جاري تحميل الحجوزات...</p>
+        </div>
+      ) : filteredBookings.length === 0 ? (
         <EmptyState
           title="لا توجد حجوزات متطابقة"
           description="لم نجد أي طلب حجز في التبويب أو معايير البحث المحددة حالياً."
           actionLabel="عرض كل الحجوزات"
           onAction={() => {
-            setActiveFilter('all')
+            setActiveFilter('ALL')
             setSearchQuery('')
           }}
         />
@@ -99,8 +157,10 @@ export default function ProviderBookingsPage() {
               key={b.id}
               booking={b}
               onViewDetails={item => setSelectedBooking(item)}
-              onAccept={id => acceptBooking(id)}
-              onReject={id => setSelectedBooking(b)}
+              onAccept={handleAccept}
+              onReject={handleReject}
+              onCancel={handleCancel}
+              onComplete={handleComplete}
             />
           ))}
         </div>
@@ -110,8 +170,10 @@ export default function ProviderBookingsPage() {
       <BookingDetailsModal
         booking={selectedBooking}
         onClose={() => setSelectedBooking(null)}
-        onAccept={id => acceptBooking(id)}
-        onReject={(id, reason) => rejectBooking(id, reason)}
+        onAccept={handleAccept}
+        onReject={handleReject}
+        onCancel={handleCancel}
+        onComplete={handleComplete}
       />
     </div>
   )

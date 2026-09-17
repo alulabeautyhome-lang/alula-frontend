@@ -1,25 +1,23 @@
 'use client'
 
 import React from 'react'
-import { Booking } from '@/lib/mock/types'
+import { Booking } from '@/lib/api/services/bookings/bookings.type'
 import { BookingStatusBadge } from './BookingStatusBadge'
-import { Calendar, Clock, MapPin, Phone, CreditCard, ChevronLeft, Check, X } from 'lucide-react'
+import { Calendar, Clock, MapPin, CreditCard, ChevronLeft, Check, X, Ban, CheckCircle } from 'lucide-react'
 
 interface BookingCardProps {
   booking: Booking
   onViewDetails: (booking: Booking) => void
   onAccept?: (bookingId: string) => void
   onReject?: (bookingId: string) => void
+  onCancel?: (bookingId: string) => void
+  onComplete?: (bookingId: string) => void
 }
 
-export function BookingCard({ booking, onViewDetails, onAccept, onReject }: BookingCardProps) {
-  const paymentMethodLabels: Record<string, string> = {
-    cash: 'نقداً عند الوصول',
-    card: 'بطاقة ائتمان',
-    apple_pay: 'Apple Pay',
-    stc_pay: 'STC Pay',
-  }
-
+export function BookingCard({ booking, onViewDetails, onAccept, onReject, onCancel, onComplete }: BookingCardProps) {
+  const customerName = booking.customer?.name || 'عميلة غير محددة'
+  const serviceName = booking.providerService?.service?.name || 'خدمة غير محددة'
+  
   return (
     <div className="group relative flex flex-col justify-between rounded-3xl border border-border bg-card p-5 shadow-sm transition-all hover:border-primary/40 hover:shadow-md">
       {/* Top Header */}
@@ -27,11 +25,11 @@ export function BookingCard({ booking, onViewDetails, onAccept, onReject }: Book
         <div className="flex items-start justify-between gap-3 border-b border-border/60 pb-3.5">
           <div className="flex items-center gap-3">
             <div className="grid size-11 shrink-0 place-items-center rounded-2xl bg-secondary font-serif text-lg font-bold text-primary">
-              {booking.customerName.charAt(0)}
+              {customerName.charAt(0)}
             </div>
             <div>
-              <h4 className="font-semibold text-foreground">{booking.customerName}</h4>
-              <p className="text-xs text-muted-foreground">{booking.bookingNumber}</p>
+              <h4 className="font-semibold text-foreground">{customerName}</h4>
+              <p className="text-xs text-muted-foreground">{booking.id.slice(0, 8).toUpperCase()}</p>
             </div>
           </div>
           <BookingStatusBadge status={booking.status} size="sm" />
@@ -40,40 +38,26 @@ export function BookingCard({ booking, onViewDetails, onAccept, onReject }: Book
         {/* Service Details */}
         <div className="mt-4 space-y-2 text-xs">
           <div className="flex items-center justify-between">
-            <span className="font-semibold text-sm text-foreground">{booking.serviceName}</span>
+            <span className="font-semibold text-sm text-foreground">{serviceName}</span>
             <span className="font-serif text-base font-bold text-primary">{booking.price} ر.س</span>
           </div>
 
           <div className="grid grid-cols-2 gap-2 pt-1 text-muted-foreground">
             <div className="flex items-center gap-1.5">
               <Calendar className="size-3.5 text-primary shrink-0" />
-              <span className="truncate">{booking.date}</span>
+              <span className="truncate">{new Date(booking.date).toLocaleDateString('ar-SA')}</span>
             </div>
             <div className="flex items-center gap-1.5">
               <Clock className="size-3.5 text-primary shrink-0" />
-              <span>{booking.time}</span>
-            </div>
-            <div className="flex items-center gap-1.5 col-span-2">
-              <MapPin className="size-3.5 text-primary shrink-0" />
-              <span className="truncate">{booking.area}، {booking.city}</span>
-            </div>
-            <div className="flex items-center gap-1.5 col-span-2">
-              <CreditCard className="size-3.5 text-primary shrink-0" />
-              <span>{paymentMethodLabels[booking.paymentMethod] || booking.paymentMethod}</span>
+              <span dir="ltr">{booking.startTime.slice(0, 5)} - {booking.endTime.slice(0, 5)}</span>
             </div>
           </div>
-
-          {booking.notes && (
-            <p className="mt-2 rounded-xl bg-muted/60 p-2.5 text-[11px] text-muted-foreground line-clamp-2">
-              📝 <span className="font-medium">ملاحظات:</span> {booking.notes}
-            </p>
-          )}
         </div>
       </div>
 
       {/* Action Footer */}
-      <div className="mt-5 border-t border-border/60 pt-3.5">
-        {booking.status === 'pending' ? (
+      <div className="mt-5 border-t border-border/60 pt-3.5 space-y-3">
+        {booking.status === 'PENDING' && (
           <div className="flex gap-2">
             <button
               onClick={() => onAccept?.(booking.id)}
@@ -90,15 +74,34 @@ export function BookingCard({ booking, onViewDetails, onAccept, onReject }: Book
               رفض الطلب
             </button>
           </div>
-        ) : (
-          <button
-            onClick={() => onViewDetails(booking)}
-            className="w-full flex items-center justify-between rounded-xl bg-secondary/70 px-4 py-2.5 text-xs font-semibold text-secondary-foreground transition-colors hover:bg-secondary"
-          >
-            <span>تفاصيل الحجز بالكامل</span>
-            <ChevronLeft className="size-4" />
-          </button>
         )}
+        
+        {booking.status === 'ACCEPTED' && (
+          <div className="flex gap-2">
+            <button
+              onClick={() => onComplete?.(booking.id)}
+              className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground transition-all hover:bg-primary/90 shadow-sm"
+            >
+              <CheckCircle className="size-3.5" />
+              إكمال الطلب
+            </button>
+            <button
+              onClick={() => onCancel?.(booking.id)}
+              className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 dark:bg-rose-950/30 px-3 py-2 text-xs font-semibold text-rose-700 dark:text-rose-400 transition-all hover:bg-rose-100"
+            >
+              <Ban className="size-3.5" />
+              إلغاء الطلب
+            </button>
+          </div>
+        )}
+
+        <button
+          onClick={() => onViewDetails(booking)}
+          className="w-full flex items-center justify-between rounded-xl bg-secondary/70 px-4 py-2.5 text-xs font-semibold text-secondary-foreground transition-colors hover:bg-secondary"
+        >
+          <span>تفاصيل الحجز بالكامل</span>
+          <ChevronLeft className="size-4" />
+        </button>
       </div>
     </div>
   )

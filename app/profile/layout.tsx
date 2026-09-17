@@ -27,23 +27,16 @@ export default function ProfileLayout({
   const isProvider = user?.role === 'PROVIDER'
 
   // Redirect ADMIN away from customer/provider profile section
-  // Redirect CUSTOMER away from provider-only profile sub-pages
+  // Redirect PROVIDER entirely to their dashboard (per user request: providers shouldn't have personal profile)
   useEffect(() => {
     if (!isAuthLoading) {
       if (user?.role === 'ADMIN') {
         router.replace('/')
-      } else if (
-        !isProvider &&
-        (
-          pathname === '/profile/provider' ||
-          pathname === '/profile/services' ||
-          pathname === '/profile/working-hours'
-        )
-      ) {
-        router.replace('/profile/personal')
+      } else if (isProvider) {
+        router.replace('/provider/dashboard')
       }
     }
-  }, [user, isAuthLoading, router, pathname, isProvider])
+  }, [user, isAuthLoading, router, isProvider])
 
   if (!isAuthLoading && user?.role === 'ADMIN') {
     return (
@@ -52,6 +45,19 @@ export default function ProfileLayout({
           <Loader2 className="size-8 animate-spin text-primary" />
           <p className="text-sm font-medium text-muted-foreground">
             جاري تحويل مدير المنصة إلى الصفحة الرئيسية...
+          </p>
+        </div>
+      </PageWrap>
+    )
+  }
+
+  if (!isAuthLoading && isProvider) {
+    return (
+      <PageWrap eyebrow="التحويل" title="إعادة التوجيه">
+        <div className="flex flex-col items-center justify-center py-20 gap-3">
+          <Loader2 className="size-8 animate-spin text-primary" />
+          <p className="text-sm font-medium text-muted-foreground">
+            جاري تحويل مقدمة الخدمة إلى لوحة التحكم...
           </p>
         </div>
       </PageWrap>

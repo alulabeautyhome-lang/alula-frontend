@@ -3,59 +3,46 @@
 import React, { useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
-import { useRouter, usePathname } from 'next/navigation'
-import { useProviderStore } from '@/lib/providers/provider-context'
-import { ProviderStatus } from '@/lib/mock/types'
+import { useAuth } from '@/lib/context/auth-context'
 import {
   Bell,
   ChevronDown,
   LogOut,
   User,
   Settings,
-  ShieldAlert,
-  CheckCircle2,
-  Clock,
-  XCircle,
   Menu,
-  X,
-  Sparkles,
 } from 'lucide-react'
 
 interface ProviderHeaderProps {
   onToggleMobileSidebar: () => void
 }
 
+function getRoleLabel(role?: string) {
+  if (!role) return ''
+  switch (role.toUpperCase()) {
+    case 'PROVIDER':
+      return 'مزودة خدمة'
+    case 'ADMIN':
+      return 'مسؤول النظام'
+    case 'CLIENT':
+    case 'CUSTOMER':
+      return 'عميلة'
+    default:
+      return role
+  }
+}
+
 export function ProviderHeader({ onToggleMobileSidebar }: ProviderHeaderProps) {
-  const router = useRouter()
-  const pathname = usePathname()
-  const { provider, setProviderStatus } = useProviderStore()
+  const { user, logout } = useAuth()
 
   const [menuOpen, setMenuOpen] = useState(false)
   const [notificationsOpen, setNotificationsOpen] = useState(false)
-  const [statusMenuOpen, setStatusMenuOpen] = useState(false)
-
-  const handleLogout = () => {
-    router.push('/')
-  }
-
-  const statusConfig: Record<
-    ProviderStatus,
-    { label: string; bg: string; text: string; icon: React.FC<{ className?: string }> }
-  > = {
-    approved: { label: 'حساب مفعل (معتمد)', bg: 'bg-emerald-500/10 border-emerald-500/30', text: 'text-emerald-700 dark:text-emerald-400', icon: CheckCircle2 },
-    pending: { label: 'قيد المراجعة', bg: 'bg-amber-500/10 border-amber-500/30', text: 'text-amber-700 dark:text-amber-400', icon: Clock },
-    rejected: { label: 'مرفوض', bg: 'bg-rose-500/10 border-rose-500/30', text: 'text-rose-700 dark:text-rose-400', icon: XCircle },
-    suspended: { label: 'معلق موقتاً', bg: 'bg-slate-500/10 border-slate-500/30', text: 'text-slate-700 dark:text-slate-400', icon: ShieldAlert },
-  }
-
-  const currentStatus = statusConfig[provider.status] || statusConfig.approved
-  const StatusIcon = currentStatus.icon
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/80 bg-background/95 shadow-sm backdrop-blur-xl">
       <div className="mx-auto flex h-20 items-center justify-between px-4 sm:px-6 lg:px-8">
-        
-        {/* Left Side (Desktop/Mobile Toggle & Brand) */}
+
+        {/* Left: Mobile toggle + Brand */}
         <div className="flex items-center gap-4">
           <button
             onClick={onToggleMobileSidebar}
@@ -80,94 +67,45 @@ export function ProviderHeader({ onToggleMobileSidebar }: ProviderHeaderProps) {
           </Link>
         </div>
 
-        {/* Right Side Tools & Account Menu */}
+        {/* Right: Notifications + Account */}
         <div className="flex items-center gap-3">
 
-          {/* Demo Status Switcher Pill */}
+          {/* Notifications */}
           <div className="relative">
             <button
-              onClick={() => setStatusMenuOpen(!statusMenuOpen)}
-              className={`hidden md:flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold transition-all hover:opacity-90 ${currentStatus.bg} ${currentStatus.text}`}
-              title="تغيير الحالة تجريبياً"
-            >
-              <StatusIcon className="size-3.5" />
-              <span>{currentStatus.label}</span>
-              <ChevronDown className="size-3 opacity-60" />
-            </button>
-
-            {statusMenuOpen && (
-              <div className="absolute end-0 mt-2 w-56 rounded-2xl border border-border bg-card p-2 shadow-xl z-50 text-xs animate-in fade-in">
-                <p className="px-3 py-1.5 font-bold text-muted-foreground text-[10px] uppercase">
-                  تبديل الحالة للنموذج التجريبي:
-                </p>
-                {(['approved', 'pending', 'rejected', 'suspended'] as ProviderStatus[]).map(st => (
-                  <button
-                    key={st}
-                    onClick={() => {
-                      setProviderStatus(st)
-                      setStatusMenuOpen(false)
-                      if (st === 'pending') router.push('/provider/pending')
-                      else router.push('/provider/dashboard')
-                    }}
-                    className={`w-full flex items-center justify-between rounded-xl px-3 py-2 text-start font-medium transition-colors ${
-                      provider.status === st ? 'bg-primary/10 text-primary font-bold' : 'hover:bg-muted text-foreground'
-                    }`}
-                  >
-                    <span>{statusConfig[st].label}</span>
-                    {provider.status === st && <CheckCircle2 className="size-3.5 text-primary" />}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Notifications Placeholder Icon */}
-          <div className="relative">
-            <button
-              onClick={() => setNotificationsOpen(!notificationsOpen)}
+              onClick={() => { setNotificationsOpen(o => !o); setMenuOpen(false) }}
               className="relative rounded-full border border-border/80 p-2.5 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
               aria-label="الإشعارات"
             >
               <Bell className="size-4" />
-              <span className="absolute top-1.5 end-1.5 size-2 rounded-full bg-primary" />
             </button>
 
             {notificationsOpen && (
               <div className="absolute end-0 mt-2 w-72 sm:w-80 rounded-2xl border border-border bg-card p-4 shadow-xl z-50 text-xs">
                 <div className="flex items-center justify-between border-b border-border pb-2.5">
                   <span className="font-bold text-foreground">الإشعارات</span>
-                  <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] text-primary font-semibold">٢ جديدة</span>
                 </div>
-                <div className="mt-3 space-y-2.5 max-h-60 overflow-y-auto">
-                  <div className="rounded-xl bg-secondary/50 p-2.5 space-y-1">
-                    <p className="font-semibold text-foreground">طلب حجز جديد #ALU-8921</p>
-                    <p className="text-muted-foreground text-[11px]">أمل العلي طلبت مكياج عروس ملكي غداً الساعة ٠٥:٠٠ مساءً</p>
-                  </div>
-                  <div className="rounded-xl bg-muted/40 p-2.5 space-y-1">
-                    <p className="font-semibold text-foreground">تم قبول تقييمك الجديد ⭐ ٥.٠</p>
-                    <p className="text-muted-foreground text-[11px]">مكتمل من نورة الشمري: "شغل رائع جداً وثابت"</p>
-                  </div>
-                </div>
+                <p className="mt-4 text-center text-muted-foreground">لا توجد إشعارات جديدة</p>
               </div>
             )}
           </div>
 
-          {/* Account Profile Dropdown */}
+          {/* Account Dropdown */}
           <div className="relative">
             <button
-              onClick={() => setMenuOpen(!menuOpen)}
+              onClick={() => { setMenuOpen(o => !o); setNotificationsOpen(false) }}
               className="flex items-center gap-2.5 rounded-full border border-border/80 p-1.5 pe-3 transition-colors hover:bg-secondary"
             >
               <div className="relative grid size-8 place-items-center overflow-hidden rounded-full bg-secondary">
-                {provider.image ? (
-                  <img src={provider.image} alt={provider.name} className="h-full w-full object-cover" />
+                {user?.profileImage ? (
+                  <img src={user.profileImage} alt={user.name} className="h-full w-full object-cover" />
                 ) : (
                   <User className="size-4 text-primary" />
                 )}
               </div>
               <div className="hidden text-start lg:block">
-                <p className="text-xs font-bold text-foreground leading-tight">{provider.name}</p>
-                <p className="text-[10px] text-muted-foreground">{provider.cityName}</p>
+                <p className="text-xs font-bold text-foreground leading-tight">{user?.name ?? '—'}</p>
+                <p className="text-[10px] text-muted-foreground">{getRoleLabel(user?.role)}</p>
               </div>
               <ChevronDown className="size-3.5 text-muted-foreground" />
             </button>
@@ -175,8 +113,8 @@ export function ProviderHeader({ onToggleMobileSidebar }: ProviderHeaderProps) {
             {menuOpen && (
               <div className="absolute end-0 mt-2 w-56 rounded-2xl border border-border bg-card p-2 shadow-xl z-50 text-xs">
                 <div className="border-b border-border px-3 py-2 text-start">
-                  <p className="font-bold text-foreground">{provider.name}</p>
-                  <p className="text-muted-foreground text-[11px] truncate">{provider.email}</p>
+                  <p className="font-bold text-foreground">{user?.name}</p>
+                  <p className="text-muted-foreground text-[11px] truncate">{user?.email}</p>
                 </div>
                 <div className="mt-1 space-y-0.5">
                   <Link
@@ -196,7 +134,7 @@ export function ProviderHeader({ onToggleMobileSidebar }: ProviderHeaderProps) {
                     إعدادات الحساب
                   </Link>
                   <button
-                    onClick={handleLogout}
+                    onClick={() => { setMenuOpen(false); logout() }}
                     className="w-full flex items-center gap-2.5 rounded-xl px-3 py-2 text-rose-600 transition-colors hover:bg-rose-50 dark:hover:bg-rose-950/30"
                   >
                     <LogOut className="size-4" />

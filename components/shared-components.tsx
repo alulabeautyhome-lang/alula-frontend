@@ -18,6 +18,8 @@ import {
   X,
 } from 'lucide-react'
 import { providers, alulaAreas, getMockDates } from '@/lib/data'
+import { bookingsService } from '@/lib/api/services/bookings/bookings.service'
+import type { WorkingHour } from '@/lib/api/services/providers/providers.type'
 
 
 // ─── PageWrap ───────────────────────────────────────────────────────────────
@@ -129,12 +131,13 @@ export function ProviderCard({
 // ─── BookingModal ───────────────────────────────────────────────────────────
 
 export interface BookingSelection {
-  serviceId: string
+  providerServiceId: string
   serviceName: string
   providerId: string
   providerName: string
   price: number
   duration: string
+  workingHours?: Omit<WorkingHour, 'id'>[]
 }
 
 interface BookingModalProps {
@@ -143,9 +146,7 @@ interface BookingModalProps {
   onDone: () => void
 }
 
-const STEPS = ['التاريخ', 'الوقت', 'الموقع', 'الدفع', 'المراجعة']
-
-type PaymentMethod = 'bank' | 'cash' | 'mada' | 'apple'
+const STEPS = ['التاريخ', 'الوقت', 'المراجعة']
 
 export function BookingModal({ selection, onClose, onDone }: BookingModalProps) {
   const [step, setStep] = useState(1)
@@ -156,19 +157,35 @@ export function BookingModal({ selection, onClose, onDone }: BookingModalProps) 
   const [selectedDate, setSelectedDate] = useState<{ label: string; iso: string; dayOfWeek: number; dayName: string } | null>(null)
 
   // Step 2 — Time
-  const provider = providers.find(p => p.id === selection.providerId)
-  const availableTimes = provider?.availableTimes ?? ['09:00', '11:00', '13:00', '15:00', '17:00']
-  const offDays: number[] = (provider as any)?.offDays ?? []
-  const blocked = (selectedDate && provider?.blockedTimes[selectedDate.iso]) ?? []
+  const [availableTimes, setAvailableTimes] = useState<string[]>([])
+  const [isLoadingSlots, setIsLoadingSlots] = useState(false)
   const [selectedTime, setSelectedTime] = useState<string | null>(null)
+
+  const offDays: number[] = [0, 1, 2, 3, 4, 5, 6].filter(day => {
+    if (!selection.workingHours || selection.workingHours.length === 0) return false
+    const dayData = selection.workingHours.find(w => w.dayOfWeek === day)
+    return !dayData || !dayData.isActive
+  })
+
   const isSelectedDayOff = selectedDate ? offDays.includes(selectedDate.dayOfWeek) : false
 
-  // Step 3 — Location
-  const [selectedArea, setSelectedArea] = useState(alulaAreas[0])
-  const [addressDetail, setAddressDetail] = useState('')
-
-  // Step 4 — Payment
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('bank')
+  React.useEffect(() => {
+    if (selectedDate && !isSelectedDayOff) {
+      setIsLoadingSlots(true)
+      setSelectedTime(null)
+      bookingsService.getAvailableSlots(selection.providerServiceId, selectedDate.iso)
+        .then(res => {
+          setAvailableTimes(res.slots || [])
+        })
+        .catch(err => {
+          console.error('Failed to fetch available slots:', err)
+          setAvailableTimes([])
+        })
+        .finally(() => {
+          setIsLoadingSlots(false)
+        })
+    }
+  }, [selectedDate, isSelectedDayOff, selection.providerServiceId])
 
   const canProceed = () => {
     if (step === 1) return selectedDate !== null && !isSelectedDayOff
@@ -176,9 +193,29 @@ export function BookingModal({ selection, onClose, onDone }: BookingModalProps) 
     return true
   }
 
-  const handleNext = () => {
-    if (step < 5) setStep(s => s + 1)
-    else setDone(true)
+  const handleNext = async () => {
+    if (step < 3) {
+      setStep(s => s + 1)
+    } else {
+      // Final step: submit booking via API
+      try {
+        if (!selectedDate || !selectedTime) {
+          console.log('يرجى اختيار التاريخ والوقت')
+          return
+        }
+        await bookingsService.createBooking({
+          providerServiceId: selection.providerServiceId,
+          date: selectedDate.iso,
+          startTime: selectedTime,
+        })
+        console.log('تم إنشاء الحجز بنجاح')
+        setDone(true)
+        onDone()
+      } catch (err: any) {
+        console.error('Booking creation failed:', err)
+        console.log('فشل إنشاء الحجز، يرجى المحاولة مرة أخرى')
+      }
+    }
   }
 
   const formatTime = (t: string) => {
@@ -336,134 +373,35 @@ export function BookingModal({ selection, onClose, onDone }: BookingModalProps) 
                 <p className="mb-4 text-xs text-muted-foreground">
                   {selectedDate?.label} • المدة التقريبية: {selection.duration}
                 </p>
-                <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4">
-                  {availableTimes.map((t) => {
-                    const isBlocked = blocked.includes(t)
-                    const isSelected = selectedTime === t
-                    return (
-                      <button
-                        key={t}
-                        disabled={isBlocked}
-                        onClick={() => setSelectedTime(t)}
-                        className={`relative flex flex-col items-center justify-center gap-0.5 rounded-2xl border py-3.5 text-sm font-medium transition-all ${isBlocked
-                            ? 'cursor-not-allowed border-border/40 bg-muted/40 opacity-60'
-                            : isSelected
-                              ? 'border-primary bg-primary text-primary-foreground shadow-md shadow-primary/25'
-                              : 'border-border hover:border-primary/60 hover:bg-primary/5'
-                          }`}
-                      >
-                        <span className={isBlocked ? 'line-through' : ''}>{formatTime(t)}</span>
-                        {isBlocked && (
-                          <span className="text-[9px] font-semibold text-muted-foreground/70">محجوز</span>
-                        )}
-                        {isSelected && <Check className="absolute end-1.5 top-1.5 size-3 text-primary-foreground/70" />}
-                      </button>
-                    )
-                  })}
-                </div>
-                {blocked.length > 0 && (
-                  <p className="mt-3 text-xs text-muted-foreground">• الأوقات المشطوبة محجوزة مسبقاً</p>
+                {isLoadingSlots ? (
+                  <div className="flex justify-center p-4 text-muted-foreground text-sm">جاري تحميل الأوقات المتاحة...</div>
+                ) : availableTimes.length === 0 ? (
+                  <div className="flex justify-center p-4 text-muted-foreground text-sm">لا توجد أوقات متاحة في هذا اليوم</div>
+                ) : (
+                  <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4">
+                    {availableTimes.map((t) => {
+                      const isSelected = selectedTime === t
+                      return (
+                        <button
+                          key={t}
+                          onClick={() => setSelectedTime(t)}
+                          className={`relative flex flex-col items-center justify-center gap-0.5 rounded-2xl border py-3.5 text-sm font-medium transition-all ${isSelected
+                                ? 'border-primary bg-primary text-primary-foreground shadow-md shadow-primary/25'
+                                : 'border-border hover:border-primary/60 hover:bg-primary/5'
+                            }`}
+                        >
+                          <span>{formatTime(t)}</span>
+                          {isSelected && <Check className="absolute end-1.5 top-1.5 size-3 text-primary-foreground/70" />}
+                        </button>
+                      )
+                    })}
+                  </div>
                 )}
               </div>
             )}
 
-            {/* Step 3 — Location */}
+            {/* Step 3 — Review */}
             {step === 3 && (
-              <div className="flex flex-col gap-3">
-                {/* City fixed */}
-                <div className="flex items-center gap-3 rounded-2xl border border-border bg-muted/30 px-4 py-3">
-                  <MapPin className="size-4 shrink-0 text-primary" />
-                  <div>
-                    <p className="text-[11px] text-muted-foreground">المدينة</p>
-                    <p className="text-sm font-semibold">العلا</p>
-                  </div>
-                </div>
-
-                {/* Area grid */}
-                <div>
-                  <p className="mb-2 text-xs font-medium text-muted-foreground">الحي / المنطقة</p>
-                  <div className="grid grid-cols-2 gap-2">
-                    {alulaAreas.map((area) => (
-                      <button
-                        key={area}
-                        onClick={() => setSelectedArea(area)}
-                        className={`rounded-xl border px-3 py-2.5 text-start text-sm transition-all ${selectedArea === area
-                            ? 'border-primary bg-primary/8 font-semibold text-primary'
-                            : 'border-border hover:border-primary/50'
-                          }`}
-                      >
-                        {area}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Address detail */}
-                <textarea
-                  rows={3}
-                  value={addressDetail}
-                  onChange={(e) => setAddressDetail(e.target.value)}
-                  placeholder="تفاصيل العنوان (اختياري) — رقم البناية، الطابق..."
-                  className="w-full resize-none rounded-xl border border-border bg-background px-4 py-3 text-sm placeholder:text-muted-foreground focus:border-primary focus:outline-none"
-                />
-
-                <div className="flex items-center gap-2.5 rounded-xl border border-dashed border-primary/30 bg-primary/5 px-4 py-3 text-sm text-primary/70">
-                  <MapPin className="size-4 shrink-0" />
-                  <span>سيتم إضافة خريطة تفاعلية قريباً</span>
-                </div>
-              </div>
-            )}
-
-            {/* Step 4 — Payment */}
-            {step === 4 && (
-              <div className="flex flex-col gap-2.5">
-                {(
-                  [
-                    { id: 'bank', label: 'تحويل بنكي', sub: 'بنك الراجحي', icon: Building2 },
-                    { id: 'mada', label: 'مدى', sub: 'بطاقة مدى', icon: CreditCard },
-                    { id: 'apple', label: 'Apple Pay', sub: 'السداد الفوري', icon: Smartphone },
-                    { id: 'cash', label: 'كاش', sub: 'عند الوصول', icon: Wallet },
-                  ] as const
-                ).map(({ id, label, sub, icon: Icon }) => (
-                  <button
-                    key={id}
-                    onClick={() => setPaymentMethod(id)}
-                    className={`flex items-center gap-3.5 rounded-2xl border px-5 py-4 transition-all ${paymentMethod === id
-                        ? 'border-primary bg-primary/8'
-                        : 'border-border hover:border-primary/40'
-                      }`}
-                  >
-                    <div className={`grid size-10 shrink-0 place-items-center rounded-xl ${paymentMethod === id ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'
-                      }`}>
-                      <Icon className="size-5" />
-                    </div>
-                    <div className="flex-1 text-start">
-                      <p className={`text-sm font-semibold ${paymentMethod === id ? 'text-primary' : ''}`}>{label}</p>
-                      <p className="text-xs text-muted-foreground">{sub}</p>
-                    </div>
-                    <div className={`size-5 rounded-full border-2 transition-colors ${paymentMethod === id ? 'border-primary bg-primary' : 'border-border'
-                      }`}>
-                      {paymentMethod === id && <Check className="size-full p-0.5 text-primary-foreground" />}
-                    </div>
-                  </button>
-                ))}
-
-                {paymentMethod === 'bank' && (
-                  <div className="mt-1 rounded-2xl bg-secondary/60 p-4 text-sm">
-                    <p className="font-semibold">تفاصيل التحويل البنكي</p>
-                    <div className="mt-3 flex flex-col gap-1.5 text-xs text-muted-foreground">
-                      <p>البنك: بنك الراجحي</p>
-                      <p>اسم المستفيد: منصة العلا بيوتي هوم</p>
-                      <p>رقم الحساب: SA12 3456 7890 1234 5678 90</p>
-                      <p className="mt-2 text-sm font-bold text-foreground">المبلغ: {priceDisplay}</p>
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* Step 5 — Review */}
-            {step === 5 && (
               <div>
                 <div className="overflow-hidden rounded-2xl border border-border">
                   {[
@@ -471,9 +409,6 @@ export function BookingModal({ selection, onClose, onDone }: BookingModalProps) 
                     { label: 'الخبيرة', value: selection.providerName },
                     { label: 'التاريخ', value: selectedDate?.label ?? '—' },
                     { label: 'الوقت', value: selectedTime ? formatTime(selectedTime) : '—' },
-                    { label: 'الحي', value: selectedArea },
-                    ...(addressDetail ? [{ label: 'العنوان', value: addressDetail }] : []),
-                    { label: 'طريقة الدفع', value: { bank: 'تحويل بنكي', cash: 'كاش', mada: 'مدى', apple: 'Apple Pay' }[paymentMethod] },
                     { label: 'السعر', value: priceDisplay, highlight: true },
                   ].map(({ label, value, highlight }, i, arr) => (
                     <div
@@ -507,7 +442,7 @@ export function BookingModal({ selection, onClose, onDone }: BookingModalProps) 
               disabled={!canProceed()}
               className="flex-1 rounded-2xl bg-primary py-3.5 text-sm font-semibold text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-lg hover:shadow-primary/25 disabled:cursor-not-allowed disabled:opacity-40"
             >
-              {step === 5 ? 'تأكيد وإرسال الطلب ✨' : 'متابعة'}
+              {step === 3 ? 'تأكيد وإرسال الطلب ✨' : 'متابعة'}
             </button>
           </div>
         </div>

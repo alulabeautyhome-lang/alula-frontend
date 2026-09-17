@@ -1,26 +1,23 @@
 'use client'
 
 import React, { useState } from 'react'
-import { Booking } from '@/lib/mock/types'
+import { Booking } from '@/lib/api/services/bookings/bookings.type'
 import { BookingStatusBadge } from './BookingStatusBadge'
 import {
   X,
   Calendar,
   Clock,
-  MapPin,
-  Phone,
-  CreditCard,
-  CheckCircle2,
-  AlertTriangle,
   User,
-  ShieldCheck,
+  AlertTriangle,
 } from 'lucide-react'
 
 interface BookingDetailsModalProps {
   booking: Booking | null
   onClose: () => void
-  onAccept: (bookingId: string) => void
-  onReject: (bookingId: string, reason?: string) => void
+  onAccept?: (bookingId: string) => void
+  onReject?: (bookingId: string) => void
+  onCancel?: (bookingId: string) => void
+  onComplete?: (bookingId: string) => void
 }
 
 export function BookingDetailsModal({
@@ -28,29 +25,27 @@ export function BookingDetailsModal({
   onClose,
   onAccept,
   onReject,
+  onCancel,
+  onComplete,
 }: BookingDetailsModalProps) {
   const [showRejectConfirm, setShowRejectConfirm] = useState(false)
-  const [rejectReason, setRejectReason] = useState('')
+  const [showCancelConfirm, setShowCancelConfirm] = useState(false)
 
   if (!booking) return null
 
-  const paymentLabels: Record<string, string> = {
-    cash: 'دفع نقدي عند الوصول',
-    card: 'بطاقة مدى / ائتمان',
-    apple_pay: 'Apple Pay',
-    stc_pay: 'STC Pay',
-  }
-
-  const paymentStatusLabels: Record<string, { label: string; color: string }> = {
-    paid: { label: 'مدفوع إلكترونياً', color: 'text-emerald-600 bg-emerald-50 border-emerald-200' },
-    pending: { label: 'بانتظار التحصيل', color: 'text-amber-600 bg-amber-50 border-amber-200' },
-    cash_on_delivery: { label: 'دفع عند الحضور', color: 'text-blue-600 bg-blue-50 border-blue-200' },
-  }
+  const customerName = booking.customer?.name || 'عميلة غير محددة'
+  const serviceName = booking.providerService?.service?.name || 'خدمة غير محددة'
+  const categoryName = booking.providerService?.service?.category?.name || 'غير محدد'
 
   const handleConfirmReject = () => {
-    onReject(booking.id, rejectReason || 'تم الرفض لعدم التوفر')
+    onReject?.(booking.id)
     setShowRejectConfirm(false)
-    setRejectReason('')
+    onClose()
+  }
+  
+  const handleConfirmCancel = () => {
+    onCancel?.(booking.id)
+    setShowCancelConfirm(false)
     onClose()
   }
 
@@ -60,7 +55,7 @@ export function BookingDetailsModal({
         {/* Header */}
         <div className="flex items-center justify-between border-b border-border p-5 bg-muted/30">
           <div>
-            <span className="text-xs font-semibold text-primary">{booking.bookingNumber}</span>
+            <span className="text-xs font-semibold text-primary">{booking.id.slice(0, 8).toUpperCase()}</span>
             <h3 className="font-serif text-xl font-bold">تفاصيل الحجز</h3>
           </div>
           <button
@@ -86,14 +81,7 @@ export function BookingDetailsModal({
               بيانات العميلة
             </h4>
             <div className="flex items-center justify-between">
-              <span className="font-medium text-foreground">{booking.customerName}</span>
-              <a
-                href={`tel:${booking.customerPhone}`}
-                className="inline-flex items-center gap-1 text-xs text-primary font-semibold hover:underline"
-              >
-                <Phone className="size-3.5" />
-                {booking.customerPhone}
-              </a>
+              <span className="font-medium text-foreground">{customerName}</span>
             </div>
           </div>
 
@@ -104,21 +92,21 @@ export function BookingDetailsModal({
             </h4>
             <div className="flex justify-between items-center">
               <div>
-                <p className="font-bold text-foreground text-base">{booking.serviceName}</p>
-                <p className="text-xs text-muted-foreground">القسم: {booking.categoryName}</p>
+                <p className="font-bold text-foreground text-base">{serviceName}</p>
+                <p className="text-xs text-muted-foreground">القسم: {categoryName}</p>
               </div>
               <p className="font-serif text-xl font-bold text-primary">{booking.price} ر.س</p>
             </div>
           </div>
 
-          {/* Date & Time & Location */}
+          {/* Date & Time */}
           <div className="grid grid-cols-2 gap-3">
             <div className="rounded-2xl border border-border p-3.5 space-y-1">
               <span className="text-xs text-muted-foreground flex items-center gap-1">
                 <Calendar className="size-3.5 text-primary" />
                 تاريخ الموعد
               </span>
-              <p className="font-semibold text-xs">{booking.date}</p>
+              <p className="font-semibold text-xs">{new Date(booking.date).toLocaleDateString('ar-SA')}</p>
             </div>
 
             <div className="rounded-2xl border border-border p-3.5 space-y-1">
@@ -126,56 +114,9 @@ export function BookingDetailsModal({
                 <Clock className="size-3.5 text-primary" />
                 الوقت المحدد
               </span>
-              <p className="font-semibold text-xs">{booking.time}</p>
+              <p className="font-semibold text-xs" dir="ltr">{booking.startTime.slice(0, 5)} - {booking.endTime.slice(0, 5)}</p>
             </div>
           </div>
-
-          {/* Location */}
-          <div className="rounded-2xl border border-border p-4 space-y-2">
-            <span className="text-xs font-semibold text-muted-foreground flex items-center gap-1.5">
-              <MapPin className="size-4 text-primary" />
-              موقع تقديم الخدمة (منزل العميلة)
-            </span>
-            <p className="font-medium text-xs text-foreground">{booking.area}، {booking.city}</p>
-            {booking.detailedAddress && (
-              <p className="text-xs text-muted-foreground rounded-xl bg-muted/60 p-2.5">
-                {booking.detailedAddress}
-              </p>
-            )}
-          </div>
-
-          {/* Payment Info */}
-          <div className="rounded-2xl border border-border p-4 space-y-2">
-            <span className="text-xs font-semibold text-muted-foreground flex items-center gap-1.5">
-              <CreditCard className="size-4 text-primary" />
-              طريقة وحالة الدفع
-            </span>
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium">{paymentLabels[booking.paymentMethod] || booking.paymentMethod}</span>
-              <span
-                className={`text-[11px] font-semibold px-2.5 py-1 rounded-full border ${
-                  paymentStatusLabels[booking.paymentStatus]?.color || 'bg-muted text-muted-foreground'
-                }`}
-              >
-                {paymentStatusLabels[booking.paymentStatus]?.label || booking.paymentStatus}
-              </span>
-            </div>
-          </div>
-
-          {/* Notes */}
-          {booking.notes && (
-            <div className="rounded-2xl bg-amber-500/10 border border-amber-500/20 p-4 space-y-1">
-              <span className="text-xs font-semibold text-amber-800 dark:text-amber-300">ملاحظات العميلة:</span>
-              <p className="text-xs text-amber-900 dark:text-amber-200">{booking.notes}</p>
-            </div>
-          )}
-
-          {booking.rejectionReason && (
-            <div className="rounded-2xl bg-rose-500/10 border border-rose-500/20 p-4 space-y-1">
-              <span className="text-xs font-semibold text-rose-800 dark:text-rose-300">سبب الرفض:</span>
-              <p className="text-xs text-rose-900 dark:text-rose-200">{booking.rejectionReason}</p>
-            </div>
-          )}
         </div>
 
         {/* Modal Actions */}
@@ -186,13 +127,6 @@ export function BookingDetailsModal({
                 <AlertTriangle className="size-4" />
                 تأكيد رفض طلب الحجز
               </div>
-              <input
-                type="text"
-                value={rejectReason}
-                onChange={e => setRejectReason(e.target.value)}
-                placeholder="سبب الرفض (اختياري)..."
-                className="w-full rounded-xl border border-border px-3.5 py-2.5 text-xs focus:border-rose-500 focus:outline-none"
-              />
               <div className="flex gap-2">
                 <button
                   onClick={handleConfirmReject}
@@ -208,11 +142,32 @@ export function BookingDetailsModal({
                 </button>
               </div>
             </div>
-          ) : booking.status === 'pending' ? (
+          ) : showCancelConfirm ? (
+            <div className="space-y-3">
+              <div className="flex items-center gap-2 text-xs font-semibold text-rose-600">
+                <AlertTriangle className="size-4" />
+                تأكيد إلغاء الحجز
+              </div>
+              <div className="flex gap-2">
+                <button
+                  onClick={handleConfirmCancel}
+                  className="flex-1 rounded-xl bg-rose-600 py-2.5 text-xs font-semibold text-white hover:bg-rose-700"
+                >
+                  تأكيد الإلغاء
+                </button>
+                <button
+                  onClick={() => setShowCancelConfirm(false)}
+                  className="rounded-xl border border-border px-4 py-2.5 text-xs font-semibold hover:bg-muted"
+                >
+                  تراجع
+                </button>
+              </div>
+            </div>
+          ) : booking.status === 'PENDING' ? (
             <div className="flex gap-3">
               <button
                 onClick={() => {
-                  onAccept(booking.id)
+                  onAccept?.(booking.id)
                   onClose()
                 }}
                 className="flex-1 rounded-2xl bg-emerald-600 py-3 text-sm font-semibold text-white hover:bg-emerald-700 shadow-md"
@@ -224,6 +179,24 @@ export function BookingDetailsModal({
                 className="flex-1 rounded-2xl border border-rose-200 bg-rose-50 dark:bg-rose-950/30 py-3 text-sm font-semibold text-rose-700 dark:text-rose-400 hover:bg-rose-100"
               >
                 رفض الطلب
+              </button>
+            </div>
+          ) : booking.status === 'ACCEPTED' ? (
+            <div className="flex gap-3">
+              <button
+                onClick={() => {
+                  onComplete?.(booking.id)
+                  onClose()
+                }}
+                className="flex-1 rounded-2xl bg-primary py-3 text-sm font-semibold text-primary-foreground hover:bg-primary/90 shadow-md"
+              >
+                إكمال الطلب
+              </button>
+              <button
+                onClick={() => setShowCancelConfirm(true)}
+                className="flex-1 rounded-2xl border border-rose-200 bg-rose-50 dark:bg-rose-950/30 py-3 text-sm font-semibold text-rose-700 dark:text-rose-400 hover:bg-rose-100"
+              >
+                إلغاء الطلب
               </button>
             </div>
           ) : (

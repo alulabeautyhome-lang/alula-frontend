@@ -1,106 +1,411 @@
 'use client'
 
-import React, { useState } from 'react'
-import { useProviderStore } from '@/lib/providers/provider-context'
-import { ServiceCard } from '@/components/provider/ServiceCard'
-import { ServiceFormModal } from '@/components/provider/ServiceFormModal'
-import { EmptyState } from '@/components/provider/UIStateWrapper'
-import { Plus, Sparkles, Clock, AlertCircle } from 'lucide-react'
+import React, { useState, useEffect, useCallback } from 'react'
+import {
+  getMyProviderServices,
+  createProviderService,
+  updateProviderService,
+  activateProviderService,
+  deactivateProviderService,
+} from '@/lib/api/services/provider-services/provider-services.service'
+import { getServices } from '@/lib/api/services/services/services.service'
+import type { ProviderService } from '@/lib/api/services/provider-services/provider-services.type'
+import type { Service } from '@/lib/api/services/services/services.type'
+import {
+  Plus,
+  Loader2,
+  Pencil,
+  Power,
+  PowerOff,
+  X,
+  ChevronDown,
+  Sparkles,
+  Check,
+} from 'lucide-react'
 
-export default function ProviderServicesPage() {
-  const {
-    categories,
-    approvedCatalog,
-    providerServices,
-    updateProviderService,
-    removeProviderService,
-    addProviderService,
-    serviceRequests,
-    requestNewService,
-  } = useProviderStore()
+/* ─── Merged type for display ─────────────────────────── */
+interface DisplayService extends ProviderService {
+  serviceName: string
+  categoryName: string
+  description: string
+}
 
-  const [showAddModal, setShowAddModal] = useState(false)
+/* ─── ServiceCard ─────────────────────────────────────── */
+function ServiceCard({
+  svc,
+  onEdit,
+  onToggle,
+}: {
+  svc: DisplayService
+  onEdit: (svc: DisplayService) => void
+  onToggle: (svc: DisplayService) => void
+}) {
+  return (
+    <div
+      className={`rounded-3xl border bg-card p-5 shadow-sm flex flex-col gap-3 transition-all ${
+        svc.isActive ? 'border-border' : 'border-border/50 opacity-60'
+      }`}
+    >
+      <div className="flex items-start justify-between gap-2">
+        <div className="flex-1 min-w-0">
+          <p className="font-bold text-sm text-foreground truncate">{svc.serviceName}</p>
+          <span className="inline-block mt-0.5 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
+            {svc.categoryName}
+          </span>
+        </div>
+        <span
+          className={`shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+            svc.isActive
+              ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+              : 'bg-muted text-muted-foreground'
+          }`}
+        >
+          {svc.isActive ? 'مفعّل' : 'موقوف'}
+        </span>
+      </div>
 
-  const existingIds = providerServices.map(s => s.serviceId)
+      {svc.description && (
+        <p className="text-xs text-muted-foreground line-clamp-2">{svc.description}</p>
+      )}
+
+      <div className="flex items-center gap-4 text-xs text-muted-foreground border-t border-border pt-3">
+        <span>
+          السعر:{' '}
+          <span className="font-bold text-foreground">
+            {Number(svc.price).toLocaleString('ar-SA')} ر.س
+          </span>
+        </span>
+        <span>
+          المدة:{' '}
+          <span className="font-bold text-foreground">{svc.duration} دقيقة</span>
+        </span>
+      </div>
+
+      <div className="flex items-center gap-2 pt-1">
+        <button
+          onClick={() => onEdit(svc)}
+          className="flex-1 flex items-center justify-center gap-1.5 rounded-xl border border-border py-2 text-xs font-semibold text-muted-foreground hover:border-primary hover:text-primary transition-colors"
+        >
+          <Pencil className="size-3.5" />
+          تعديل
+        </button>
+        <button
+          onClick={() => onToggle(svc)}
+          className={`flex-1 flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-semibold transition-colors ${
+            svc.isActive
+              ? 'border border-rose-300 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30'
+              : 'border border-emerald-300 text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/30'
+          }`}
+        >
+          {svc.isActive ? (
+            <>
+              <PowerOff className="size-3.5" />
+              إيقاف
+            </>
+          ) : (
+            <>
+              <Power className="size-3.5" />
+              تفعيل
+            </>
+          )}
+        </button>
+      </div>
+    </div>
+  )
+}
+
+/* ─── Add / Edit Modal ────────────────────────────────── */
+function ServiceModal({
+  mode,
+  existing,
+  allServices,
+  existingServiceIds,
+  onClose,
+  onSave,
+}: {
+  mode: 'add' | 'edit'
+  existing?: DisplayService
+  allServices: Service[]
+  existingServiceIds: string[]
+  onClose: () => void
+  onSave: (serviceId: string, price: number, duration: number) => Promise<void>
+}) {
+  const [selectedServiceId, setSelectedServiceId] = useState(existing?.serviceId ?? '')
+  const [price, setPrice] = useState(existing ? String(existing.price) : '')
+  const [duration, setDuration] = useState(existing ? String(existing.duration) : '')
+  const [saving, setSaving] = useState(false)
+  const [err, setErr] = useState('')
+
+  const availableServices = mode === 'add'
+    ? allServices.filter(s => s.isActive && !existingServiceIds.includes(s.id))
+    : allServices
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setErr('')
+
+    const priceNum = parseFloat(price)
+    const durNum = parseInt(duration, 10)
+
+    if (!selectedServiceId) { setErr('يرجى اختيار الخدمة'); return }
+    if (isNaN(priceNum) || priceNum <= 0) { setErr('يرجى إدخال سعر صحيح'); return }
+    if (isNaN(durNum) || durNum <= 0) { setErr('يرجى إدخال مدة صحيحة بالدقائق'); return }
+
+    setSaving(true)
+    try {
+      await onSave(selectedServiceId, priceNum, durNum)
+      onClose()
+    } catch {
+      setErr('حدث خطأ أثناء الحفظ، يرجى المحاولة مجدداً')
+    } finally {
+      setSaving(false)
+    }
+  }
 
   return (
-    <div className="space-y-6 animate-fade-in">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+      <div className="w-full max-w-md rounded-3xl border border-border bg-card shadow-2xl animate-in fade-in slide-in-from-bottom-4">
+        {/* Modal Header */}
+        <div className="flex items-center justify-between border-b border-border px-6 py-4">
+          <h2 className="font-bold text-base text-foreground">
+            {mode === 'add' ? 'إضافة خدمة جديدة' : 'تعديل الخدمة'}
+          </h2>
+          <button
+            onClick={onClose}
+            className="rounded-xl p-1.5 text-muted-foreground hover:bg-muted transition-colors"
+          >
+            <X className="size-4" />
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+          {/* Service Select */}
+          {mode === 'add' && (
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-foreground">الخدمة</label>
+              <div className="relative">
+                <select
+                  value={selectedServiceId}
+                  onChange={e => setSelectedServiceId(e.target.value)}
+                  className="w-full appearance-none rounded-xl border border-border bg-background px-4 py-2.5 text-sm focus:border-primary focus:outline-none"
+                >
+                  <option value="">— اختاري الخدمة —</option>
+                  {availableServices.map(s => (
+                    <option key={s.id} value={s.id}>
+                      {s.category?.name} — {s.name}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown className="absolute end-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
+              </div>
+            </div>
+          )}
+
+          {mode === 'edit' && existing && (
+            <div className="rounded-2xl bg-muted/50 px-4 py-3 text-sm font-semibold text-foreground">
+              {existing.serviceName}
+              <span className="ms-2 text-xs font-normal text-muted-foreground">({existing.categoryName})</span>
+            </div>
+          )}
+
+          {/* Price */}
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold text-foreground">السعر (ر.س)</label>
+            <input
+              type="number"
+              min="1"
+              step="0.01"
+              value={price}
+              onChange={e => setPrice(e.target.value)}
+              placeholder="مثال: 350"
+              className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm focus:border-primary focus:outline-none"
+            />
+          </div>
+
+          {/* Duration */}
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold text-foreground">المدة (بالدقائق)</label>
+            <input
+              type="number"
+              min="1"
+              value={duration}
+              onChange={e => setDuration(e.target.value)}
+              placeholder="مثال: 60"
+              className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm focus:border-primary focus:outline-none"
+            />
+          </div>
+
+          {err && (
+            <p className="text-xs text-rose-600 bg-rose-50 dark:bg-rose-950/30 rounded-xl px-3 py-2">
+              {err}
+            </p>
+          )}
+
+          <div className="flex gap-3 pt-1">
+            <button
+              type="button"
+              onClick={onClose}
+              className="flex-1 rounded-2xl border border-border py-2.5 text-xs font-bold text-muted-foreground hover:bg-muted transition-colors"
+            >
+              إلغاء
+            </button>
+            <button
+              type="submit"
+              disabled={saving}
+              className="flex-1 flex items-center justify-center gap-2 rounded-2xl bg-primary py-2.5 text-xs font-bold text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-60"
+            >
+              {saving ? <Loader2 className="size-3.5 animate-spin" /> : <Check className="size-3.5" />}
+              {saving ? 'جاري الحفظ...' : 'حفظ'}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  )
+}
+
+/* ─── Main Page ───────────────────────────────────────── */
+export default function ProviderServicesPage() {
+  const [providerServices, setProviderServices] = useState<ProviderService[]>([])
+  const [allServices, setAllServices] = useState<Service[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [showAdd, setShowAdd] = useState(false)
+  const [editing, setEditing] = useState<DisplayService | null>(null)
+
+  const load = useCallback(async () => {
+    setLoading(true)
+    setError(null)
+    try {
+      const [ps, svc] = await Promise.all([getMyProviderServices(), getServices()])
+      setProviderServices(ps)
+      setAllServices(svc)
+    } catch {
+      setError('تعذّر تحميل الخدمات، يرجى المحاولة مجدداً')
+    } finally {
+      setLoading(false)
+    }
+  }, [])
+
+  useEffect(() => { load() }, [load])
+
+  /* Merge provider services with full service details */
+  const displayServices: DisplayService[] = providerServices.map(ps => {
+    const svc = allServices.find(s => s.id === ps.serviceId)
+    return {
+      ...ps,
+      serviceName: svc?.name ?? 'خدمة غير معروفة',
+      categoryName: svc?.category?.name ?? '—',
+      description: svc?.description ?? '',
+    }
+  })
+
+  const existingServiceIds = providerServices.map(ps => ps.serviceId)
+
+  const handleAdd = async (serviceId: string, price: number, duration: number) => {
+    await createProviderService(serviceId, price, duration)
+    await load()
+  }
+
+  const handleEdit = async (serviceId: string, price: number, duration: number) => {
+    if (!editing) return
+    await updateProviderService(editing.id, price, duration)
+    await load()
+  }
+
+  const handleToggle = async (svc: DisplayService) => {
+    if (svc.isActive) {
+      await deactivateProviderService(svc.id)
+    } else {
+      await activateProviderService(svc.id)
+    }
+    await load()
+  }
+
+  return (
+    <div className="space-y-6 animate-fade-in pb-20">
       {/* Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-border/80 pb-6">
         <div>
-          <h1 className="font-serif text-3xl font-bold text-foreground">خدماتي وأسعار الخبيرة</h1>
+          <h1 className="font-serif text-3xl font-bold text-foreground">خدماتي</h1>
           <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-            إدارة قوائم الخدمات المعروضة للعميلات وتحديد أسعارك والمدة التقريبية
+            إدارة الخدمات المعروضة للعميلات — أضيفي أو عدّلي أو أوقفي أي خدمة
           </p>
         </div>
 
         <button
-          onClick={() => setShowAddModal(true)}
+          onClick={() => setShowAdd(true)}
           className="inline-flex items-center gap-2 rounded-2xl bg-primary px-5 py-3 text-xs font-bold text-primary-foreground hover:bg-primary/90 shadow-md transition-all"
         >
           <Plus className="size-4" />
-          <span>إضافة أو اقتراح خدمة جديدة</span>
+          إضافة خدمة
         </button>
       </div>
 
-      {/* Pending Service Suggestions Alert Box */}
-      {serviceRequests.length > 0 && (
-        <div className="rounded-3xl border border-amber-500/30 bg-amber-500/5 p-5 space-y-3">
-          <div className="flex items-center gap-2 text-xs font-bold text-amber-800 dark:text-amber-300">
-            <AlertCircle className="size-4 text-amber-600" />
-            <span>طلبات الخدمات المقترحة قيد المراجعة لدى الإدارة ({serviceRequests.length})</span>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {serviceRequests.map(req => (
-              <div
-                key={req.id}
-                className="rounded-2xl border border-amber-200 dark:border-amber-900/50 bg-card p-3.5 space-y-1 text-xs"
-              >
-                <div className="flex items-center justify-between font-bold">
-                  <span>{req.serviceName}</span>
-                  <span className="rounded-full bg-amber-100 text-amber-800 px-2 py-0.5 text-[10px]">
-                    بانتظار موافقة الإدارة
-                  </span>
-                </div>
-                <p className="text-muted-foreground text-[11px] line-clamp-1">{req.description}</p>
-              </div>
-            ))}
-          </div>
+      {error && (
+        <div className="rounded-2xl border border-rose-300 bg-rose-50 dark:bg-rose-950/30 px-4 py-3 text-sm text-rose-700 dark:text-rose-400 flex items-center justify-between">
+          <span>{error}</span>
+          <button onClick={load} className="text-xs font-bold underline ms-4">
+            إعادة المحاولة
+          </button>
         </div>
       )}
 
-      {/* Provider Active Services Grid */}
-      {providerServices.length === 0 ? (
-        <EmptyState
-          title="لم تتم إضافة أي خدمة بعد"
-          description="أضيفي من الخدمات المعتمدة من قبل المنصة لكي تتمكني من استقبال الطلبات من عميلات العلا."
-          actionLabel="إضافة خدمة الآن"
-          onAction={() => setShowAddModal(true)}
-          icon={Sparkles}
-        />
+      {loading ? (
+        <div className="flex flex-col items-center justify-center py-24 gap-4">
+          <Loader2 className="size-8 animate-spin text-primary" />
+          <p className="text-sm text-muted-foreground">جاري تحميل الخدمات...</p>
+        </div>
+      ) : displayServices.length === 0 ? (
+        <div className="flex flex-col items-center justify-center py-24 gap-4 text-center">
+          <div className="rounded-3xl bg-primary/10 p-5">
+            <Sparkles className="size-8 text-primary" />
+          </div>
+          <p className="font-bold text-foreground">لم تتم إضافة أي خدمة بعد</p>
+          <p className="text-xs text-muted-foreground max-w-xs">
+            أضيفي من الخدمات المعتمدة لتتمكني من استقبال الطلبات
+          </p>
+          <button
+            onClick={() => setShowAdd(true)}
+            className="inline-flex items-center gap-2 rounded-2xl bg-primary px-5 py-2.5 text-xs font-bold text-primary-foreground hover:bg-primary/90 transition-all"
+          >
+            <Plus className="size-4" />
+            إضافة خدمة الآن
+          </button>
+        </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {providerServices.map(service => (
+          {displayServices.map(svc => (
             <ServiceCard
-              key={service.serviceId}
-              service={service}
-              onUpdate={(id, p, d, en) => updateProviderService(id, p, d, en)}
-              onRemove={id => removeProviderService(id)}
+              key={svc.id}
+              svc={svc}
+              onEdit={setEditing}
+              onToggle={handleToggle}
             />
           ))}
         </div>
       )}
 
-      {/* Modal */}
-      {showAddModal && (
-        <ServiceFormModal
-          categories={categories}
-          approvedCatalog={approvedCatalog}
-          existingServiceIds={existingIds}
-          onClose={() => setShowAddModal(false)}
-          onAddExistingService={(id, p, d) => addProviderService(id, p, d)}
-          onRequestNewService={(n, c, d, dur) => requestNewService(n, c, d, dur)}
+      {/* Add Modal */}
+      {showAdd && (
+        <ServiceModal
+          mode="add"
+          allServices={allServices}
+          existingServiceIds={existingServiceIds}
+          onClose={() => setShowAdd(false)}
+          onSave={handleAdd}
+        />
+      )}
+
+      {/* Edit Modal */}
+      {editing && (
+        <ServiceModal
+          mode="edit"
+          existing={editing}
+          allServices={allServices}
+          existingServiceIds={existingServiceIds}
+          onClose={() => setEditing(null)}
+          onSave={handleEdit}
         />
       )}
     </div>

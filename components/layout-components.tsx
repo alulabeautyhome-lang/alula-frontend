@@ -185,14 +185,16 @@ export function Header() {
                   <span>حسابي</span>
                 </Link>
 
-                <Link
-                  href="/bookings"
-                  onClick={() => setUserDropdownOpen(false)}
-                  className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-muted"
-                >
-                  <Calendar className="size-4 text-primary" />
-                  <span>حجوزاتي</span>
-                </Link>
+                {!isRoleProvider && (
+                  <Link
+                    href="/bookings"
+                    onClick={() => setUserDropdownOpen(false)}
+                    className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-muted"
+                  >
+                    <Calendar className="size-4 text-primary" />
+                    <span>حجوزاتي</span>
+                  </Link>
+                )}
 
                 {isRoleProvider && (
                   <Link
@@ -300,14 +302,16 @@ export function Header() {
                 <span>حسابي</span>
               </Link>
 
-              <Link
-                href="/bookings"
-                onClick={() => setMobileMenu(false)}
-                className="flex items-center gap-2 text-start text-sm font-medium text-foreground"
-              >
-                <Calendar className="size-4 text-primary" />
-                <span>حجوزاتي</span>
-              </Link>
+              {!isRoleProvider && (
+                <Link
+                  href="/bookings"
+                  onClick={() => setMobileMenu(false)}
+                  className="flex items-center gap-2 text-start text-sm font-medium text-foreground"
+                >
+                  <Calendar className="size-4 text-primary" />
+                  <span>حجوزاتي</span>
+                </Link>
+              )}
 
               {isRoleProvider && (
                 <Link
