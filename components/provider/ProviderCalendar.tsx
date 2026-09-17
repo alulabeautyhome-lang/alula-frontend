@@ -32,8 +32,9 @@ export function ProviderCalendar({
     '2026-09-15': ['12:00', '13:00'],
   })
 
-  // Days of week in Arabic starting Sunday
+  // Days of week in Arabic starting Sunday — full names for desktop, abbreviated for mobile
   const daysOfWeek = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت']
+  const daysOfWeekShort = ['أحد', 'اثن', 'ثلا', 'أرب', 'خمي', 'جمع', 'سبت']
   const monthsArabic = [
     'يناير',
     'فبراير',
@@ -176,10 +177,13 @@ export function ProviderCalendar({
             </div>
           </div>
 
-          {/* Days of week header */}
-          <div className="grid grid-cols-7 gap-1 text-center font-semibold text-xs text-muted-foreground pb-2">
-            {daysOfWeek.map(d => (
-              <div key={d} className="py-1">{d}</div>
+          {/* Days of week header — full names on sm+, abbreviated on mobile */}
+          <div className="grid grid-cols-7 gap-1 text-center font-semibold text-muted-foreground pb-2">
+            {daysOfWeek.map((d, i) => (
+              <div key={d} className="py-1 overflow-hidden">
+                <span className="hidden sm:inline text-xs">{d}</span>
+                <span className="sm:hidden text-[10px]">{daysOfWeekShort[i]}</span>
+              </div>
             ))}
           </div>
 
@@ -214,7 +218,7 @@ export function ProviderCalendar({
 
                   <div className="flex flex-wrap gap-1 mt-auto">
                     {isOff ? (
-                      <span className="text-[9px] font-bold text-muted-foreground">إجازة</span>
+                      <span className="hidden sm:inline text-[9px] font-bold text-muted-foreground">إجازة</span>
                     ) : (
                       <>
                         {hasPending && (
@@ -295,7 +299,7 @@ export function ProviderCalendar({
             <p className="text-[11px] text-muted-foreground mb-3">
               اضغطي على أي فترة زمنية لتعطيلها مؤقتاً في هذا اليوم.
             </p>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
               {timeSlots.map(time => {
                 const isBlocked = (blockedSlots[formattedSelectedDate] || []).includes(time)
                 const isBooked = dayBookings.some(b => b.time.includes(time) || time.startsWith(b.time.slice(0, 2)))

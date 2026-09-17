@@ -50,8 +50,12 @@ export function BookingDetailsModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
-      <div className="relative w-full max-w-lg overflow-hidden rounded-3xl border border-border bg-card shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-end justify-center p-0 bg-black/60 backdrop-blur-sm animate-fade-in sm:items-center sm:p-4">
+      <div className="relative w-full max-w-lg overflow-hidden rounded-t-[32px] border border-border bg-card shadow-2xl sm:rounded-3xl">
+        {/* Drag handle for mobile bottom-sheet */}
+        <div className="flex justify-center pt-3 sm:hidden">
+          <div className="h-1 w-10 rounded-full bg-border" />
+        </div>
         {/* Header */}
         <div className="flex items-center justify-between border-b border-border p-5 bg-muted/30">
           <div>

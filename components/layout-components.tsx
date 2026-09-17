@@ -302,6 +302,14 @@ export function Header() {
                 <span>حسابي</span>
               </Link>
 
+              <button
+                className="flex items-center gap-2 text-start text-sm font-medium text-foreground"
+                onClick={() => setMobileMenu(false)}
+              >
+                <Bell className="size-4 text-primary" />
+                <span>الإشعارات</span>
+              </button>
+
               {!isRoleProvider && (
                 <Link
                   href="/bookings"

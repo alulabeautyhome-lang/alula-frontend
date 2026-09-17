@@ -225,7 +225,7 @@ export default function ProviderDetailPage() {
   return (
     <div className="min-h-screen bg-background pb-24 lg:pb-16">
       {/* ─── Top Header Navigation Bar ─── */}
-      <div className="sticky top-0 z-30 border-b border-border/60 bg-background/95 backdrop-blur-md">
+      <div className="sticky top-[85px] lg:top-[100px] z-30 border-b border-border/60 bg-background/95 backdrop-blur-md">
         <div className="mx-auto flex max-w-[1440px] items-center justify-between px-4 py-3 sm:px-6 lg:px-10">
           {/* Breadcrumb / Back */}
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
