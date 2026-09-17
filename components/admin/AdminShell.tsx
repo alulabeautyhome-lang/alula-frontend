@@ -1,13 +1,12 @@
 'use client'
 
 import Link from 'next/link'
+import Image from 'next/image'
 import { usePathname, useRouter } from 'next/navigation'
 import {
-  BarChart3,
   Bell,
   BriefcaseBusiness,
   ChevronLeft,
-  LayoutDashboard,
   LogOut,
   MapPin,
   Menu,
@@ -15,6 +14,7 @@ import {
   Settings,
   ShieldCheck,
   Tag,
+  User,
   Users,
   X,
 } from 'lucide-react'
@@ -23,11 +23,11 @@ import { cn } from '@/lib/utils'
 import { useAuth } from '@/lib/context/auth-context'
 
 const items = [
-  { label: 'نظرة عامة', href: '/admin', icon: LayoutDashboard },
   { label: 'الخبيرات', href: '/admin/providers', icon: Users },
   { label: 'التصنيفات', href: '/admin/categories', icon: Tag },
   { label: 'الخدمات', href: '/admin/services', icon: Scissors },
   { label: 'المدن', href: '/admin/cities', icon: MapPin },
+  { label: 'الملف الشخصي', href: '/admin/profile', icon: User },
 ]
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
@@ -63,9 +63,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     <nav className="flex flex-col gap-1 p-4">
       {items.map((item) => {
         const Icon = item.icon
-        const active =
-          pathname === item.href ||
-          (item.href !== '/admin' && pathname.startsWith(item.href))
+        const active = pathname === item.href || pathname.startsWith(item.href)
         return (
           <Link
             key={item.href}
@@ -109,8 +107,17 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             <Bell className="size-5" />
           </button>
           <div className="flex items-center gap-2 border-s border-border ps-3">
-            <span className="grid size-9 place-items-center rounded-full bg-secondary text-sm font-bold text-primary">
-              {user.name.slice(0, 1)}
+            <span className="relative grid size-9 overflow-hidden place-items-center rounded-full bg-secondary text-sm font-bold text-primary">
+              {user.profileImage ? (
+                <Image
+                  src={user.profileImage.startsWith('http') ? user.profileImage : `http://localhost:3000${user.profileImage}`}
+                  alt={user.name}
+                  fill
+                  className="object-cover"
+                />
+              ) : (
+                user.name.slice(0, 1)
+              )}
             </span>
             <div className="hidden sm:block">
               <p className="text-sm font-semibold">{user.name}</p>

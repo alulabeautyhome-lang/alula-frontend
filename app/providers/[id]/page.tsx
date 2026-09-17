@@ -20,6 +20,7 @@ import {
   CheckCircle2,
   Building2,
   Home,
+  Car,
   ChevronDown,
   ChevronUp,
 } from 'lucide-react'
@@ -55,10 +56,7 @@ function getServiceModeInfo(mode?: ServiceMode | null): { label: string; icon: t
   }
 }
 
-// Dummy Car icon fallback if needed
-function Car(props: any) {
-  return <Home {...props} />
-}
+
 
 function formatWorkingHoursSummary(hours?: ProviderDetails['workingHours']): string {
   if (!hours || hours.length === 0) return 'طوال أيام الأسبوع'
@@ -141,12 +139,13 @@ export default function ProviderDetailPage() {
   const handleSelectService = (item: ProviderServiceItem) => {
     if (!provider) return
     setBooking({
-      serviceId: item.service.id,
+      providerServiceId: item.id,
       serviceName: item.service.name,
       providerId: provider.id,
       providerName: provider.name,
       price: typeof item.price === 'number' ? item.price : Number(item.price) || 0,
       duration: typeof item.duration === 'string' ? item.duration : `${item.duration} دقيقة`,
+      workingHours: provider.workingHours,
     })
   }
 

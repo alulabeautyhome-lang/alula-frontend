@@ -2,7 +2,8 @@
 
 import React from 'react'
 import Link from 'next/link'
-import { usePathname, useRouter } from 'next/navigation'
+import { usePathname } from 'next/navigation'
+import { useAuth } from '@/lib/context/auth-context'
 import {
   LayoutDashboard,
   CalendarDays,
@@ -10,7 +11,6 @@ import {
   Sparkles,
   MapPin,
   UserCheck,
-  Settings,
   LogOut,
   X,
 } from 'lucide-react'
@@ -22,16 +22,15 @@ interface ProviderSidebarProps {
 
 export function ProviderSidebar({ mobileOpen, onCloseMobile }: ProviderSidebarProps) {
   const pathname = usePathname()
-  const router = useRouter()
+  const { logout } = useAuth()
 
   const navItems = [
     { label: 'الرئيسية', href: '/provider/dashboard', icon: LayoutDashboard },
     { label: 'الحجوزات', href: '/provider/bookings', icon: CalendarDays },
-    { label: 'التقويم', href: '/provider/calendar', icon: Calendar },
-    { label: 'خدماتي وأسعاري', href: '/provider/services', icon: Sparkles },
-    { label: 'المناطق التغطية', href: '/provider/areas', icon: MapPin },
+    { label: 'أوقات العمل', href: '/provider/calendar', icon: Calendar },
+    { label: 'خدماتي', href: '/provider/services', icon: Sparkles },
+    { label: 'المدينة ومكان الخدمة', href: '/provider/areas', icon: MapPin },
     { label: 'ملفي الشخصي', href: '/provider/profile', icon: UserCheck },
-    { label: 'الإعدادات', href: '/provider/settings', icon: Settings },
   ]
 
   const isActive = (href: string) => {
@@ -68,7 +67,7 @@ export function ProviderSidebar({ mobileOpen, onCloseMobile }: ProviderSidebarPr
       <button
         onClick={() => {
           onClick?.()
-          router.push('/')
+          logout()
         }}
         className="flex items-center gap-3.5 rounded-2xl px-4 py-3.5 text-sm font-semibold text-rose-600 transition-colors hover:bg-rose-50 dark:hover:bg-rose-950/30"
       >

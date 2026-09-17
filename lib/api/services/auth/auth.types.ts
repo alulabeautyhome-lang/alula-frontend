@@ -51,7 +51,7 @@ export interface ProviderRegisterRequest {
     serviceCityId: string;
 }
 
-export interface ProviderProfile {
+export interface AuthProviderProfile {
     id: string;
     bio: string | null;
     serviceMode: string;
@@ -62,5 +62,5 @@ export interface ProviderProfile {
 
 export interface ProviderRegisterResponse {
     user: RegisterUser;
-    providerProfile: ProviderProfile;
+    providerProfile: AuthProviderProfile;
 }

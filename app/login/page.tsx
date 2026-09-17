@@ -48,7 +48,7 @@ export default function LoginPage() {
       await login(user, accessToken)
 
       if (user?.role?.toUpperCase() === 'ADMIN') {
-        router.push('/admin')
+        router.push('/admin/providers')
       } else {
         router.push('/')
       }

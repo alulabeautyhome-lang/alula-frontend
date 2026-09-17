@@ -15,12 +15,16 @@ function DashboardInnerLayout({ children }: { children: React.ReactNode }) {
   const { toast, clearToast } = useProviderStore()
 
   useEffect(() => {
-    if (!isLoading && user?.role === 'ADMIN') {
-      router.replace('/')
+    if (!isLoading) {
+      if (user?.role === 'ADMIN') {
+        router.replace('/')
+      } else if (user?.role && user.role !== 'PROVIDER') {
+        router.replace('/profile/personal')
+      }
     }
   }, [user, isLoading, router])
 
-  if (!isLoading && user?.role === 'ADMIN') {
+  if (!isLoading && (user?.role === 'ADMIN' || (user?.role && user.role !== 'PROVIDER'))) {
     return null
   }
 
