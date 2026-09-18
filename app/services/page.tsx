@@ -1,10 +1,12 @@
 'use client'
 
-import { useState, useEffect, Suspense } from 'react'
+import { useState, useEffect, useMemo, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { ArrowLeft, Search, RefreshCw, Scissors, Sparkles, X } from 'lucide-react'
 import { getServices } from '@/lib/api/services/services/services.service'
 import type { Service } from '@/lib/api/services/services/services.type'
+import { getCategories } from '@/lib/api/services/categories/categories.service'
+import type { Category } from '@/lib/api/services/categories/categories.type'
 import { PageWrap } from '@/components/shared-components'
 
 function getServiceImage(service: Service): string {
@@ -15,19 +17,43 @@ function getServiceImage(service: Service): string {
 function ServicesContent() {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const categoryFromUrl = searchParams.get('category')
+  const categoryIdFromUrl = searchParams.get('categoryId') || ''
+  const categoryNameFromUrl = searchParams.get('category') || ''
+
   const [servicesList, setServicesList] = useState<Service[]>([])
+  const [categoriesList, setCategoriesList] = useState<Category[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [searchQuery, setSearchQuery] = useState('')
-  const [selectedCategory, setSelectedCategory] = useState<string>(categoryFromUrl || 'ALL')
+  const [selectedCategoryId, setSelectedCategoryId] = useState<string>(categoryIdFromUrl)
 
-  const fetchServicesData = async () => {
+  const fetchInitialData = async () => {
     try {
       setLoading(true)
       setError(null)
-      const data = await getServices()
-      setServicesList(Array.isArray(data) ? data : [])
+      const [servicesData, categoriesData] = await Promise.allSettled([
+        getServices(),
+        getCategories(),
+      ])
+
+      let loadedServices: Service[] = []
+      if (servicesData.status === 'fulfilled' && Array.isArray(servicesData.value)) {
+        loadedServices = servicesData.value.filter((s) => s.isActive !== false)
+        setServicesList(loadedServices)
+      }
+
+      if (categoriesData.status === 'fulfilled' && Array.isArray(categoriesData.value)) {
+        const activeCategories = categoriesData.value.filter((c) => c.isActive !== false)
+        setCategoriesList(activeCategories)
+
+        // If categoryName was passed in URL but not categoryId, resolve it
+        if (!categoryIdFromUrl && categoryNameFromUrl) {
+          const matched = activeCategories.find((c) => c.name === categoryNameFromUrl)
+          if (matched) {
+            setSelectedCategoryId(matched.id)
+          }
+        }
+      }
     } catch (err: any) {
       console.error('Error fetching services:', err)
       setError(
@@ -41,31 +67,31 @@ function ServicesContent() {
   }
 
   useEffect(() => {
-    fetchServicesData()
+    fetchInitialData()
   }, [])
 
-  // Extract unique categories
-  const categories = Array.from(
-    new Set(
-      servicesList
-        .map((s) => s.category?.name)
-        .filter((cat): cat is string => Boolean(cat))
-    )
-  )
-
   // Filter services by search query and category
-  const filteredServices = servicesList.filter((service) => {
-    const matchesSearch =
-      searchQuery.trim() === '' ||
-      service.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (service.description && service.description.toLowerCase().includes(searchQuery.toLowerCase())) ||
-      (service.category?.name && service.category.name.toLowerCase().includes(searchQuery.toLowerCase()))
+  const filteredServices = useMemo(() => {
+    return servicesList.filter((service) => {
+      const matchesSearch =
+        searchQuery.trim() === '' ||
+        service.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (service.description && service.description.toLowerCase().includes(searchQuery.toLowerCase())) ||
+        (service.category?.name && service.category.name.toLowerCase().includes(searchQuery.toLowerCase()))
 
-    const matchesCategory =
-      selectedCategory === 'ALL' || service.category?.name === selectedCategory
+      const matchesCategory =
+        !selectedCategoryId ||
+        service.categoryId === selectedCategoryId ||
+        service.category?.id === selectedCategoryId
 
-    return matchesSearch && matchesCategory
-  })
+      return matchesSearch && matchesCategory
+    })
+  }, [servicesList, searchQuery, selectedCategoryId])
+
+  // Select a service and advance to /providers?serviceId=...
+  const handleSelectService = (service: Service) => {
+    router.push(`/providers?serviceId=${encodeURIComponent(service.id)}`)
+  }
 
   return (
     <PageWrap eyebrow="اكتشفي عالم الجمال" title="اختاري الخدمة المناسبة">
@@ -79,7 +105,7 @@ function ServicesContent() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
-            placeholder="ابحثي باسم الخدمة أو القسم..."
+            placeholder="ابحثي باسم الخدمة أو الوصف..."
           />
           {searchQuery && (
             <button
@@ -94,7 +120,7 @@ function ServicesContent() {
 
         {/* Refresh button */}
         <button
-          onClick={fetchServicesData}
+          onClick={fetchInitialData}
           disabled={loading}
           className="flex items-center justify-center gap-2 rounded-2xl border border-border px-5 py-3 text-xs font-semibold transition-colors hover:bg-muted disabled:opacity-50"
           title="تحديث البيانات"
@@ -105,29 +131,34 @@ function ServicesContent() {
       </div>
 
       {/* Category Pills Filter */}
-      {categories.length > 0 && (
+      {categoriesList.length > 0 && (
         <div className="mt-4 flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
           <button
-            onClick={() => setSelectedCategory('ALL')}
-            className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition-all ${selectedCategory === 'ALL'
+            onClick={() => setSelectedCategoryId('')}
+            className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition-all ${
+              !selectedCategoryId
                 ? 'bg-primary text-primary-foreground shadow-xs'
                 : 'bg-secondary text-muted-foreground hover:bg-secondary/80'
-              }`}
+            }`}
           >
             الكل ({servicesList.length})
           </button>
-          {categories.map((cat) => {
-            const count = servicesList.filter((s) => s.category?.name === cat).length
+          {categoriesList.map((cat) => {
+            const count = servicesList.filter(
+              (s) => s.categoryId === cat.id || s.category?.id === cat.id
+            ).length
+            const isSelected = selectedCategoryId === cat.id
             return (
               <button
-                key={cat}
-                onClick={() => setSelectedCategory(cat)}
-                className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition-all ${selectedCategory === cat
+                key={cat.id}
+                onClick={() => setSelectedCategoryId(cat.id)}
+                className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition-all ${
+                  isSelected
                     ? 'bg-primary text-primary-foreground shadow-xs'
                     : 'bg-secondary text-muted-foreground hover:bg-secondary/80'
-                  }`}
+                }`}
               >
-                {cat} ({count})
+                {cat.name} ({count})
               </button>
             )
           })}
@@ -151,7 +182,7 @@ function ServicesContent() {
         <div className="mt-8 rounded-3xl border border-destructive/20 bg-destructive/10 p-8 text-center text-destructive">
           <p className="text-sm font-semibold">{error}</p>
           <button
-            onClick={fetchServicesData}
+            onClick={fetchInitialData}
             className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-2.5 text-xs font-semibold text-primary-foreground transition-all hover:bg-primary/90"
           >
             <RefreshCw className="size-3.5" /> إعادة المحاولة
@@ -165,15 +196,15 @@ function ServicesContent() {
           <Scissors className="mx-auto size-10 text-muted-foreground" />
           <h3 className="mt-4 font-serif text-lg font-semibold">لم يتم العثور على خدمات</h3>
           <p className="mt-1 text-sm text-muted-foreground">
-            {searchQuery || selectedCategory !== 'ALL'
+            {searchQuery || selectedCategoryId
               ? 'جربي تغيير خيارات البحث أو التصفية.'
               : 'لا تتوفر خدمات في النظام حالياً.'}
           </p>
-          {(searchQuery || selectedCategory !== 'ALL') && (
+          {(searchQuery || selectedCategoryId) && (
             <button
               onClick={() => {
                 setSearchQuery('')
-                setSelectedCategory('ALL')
+                setSelectedCategoryId('')
               }}
               className="mt-5 rounded-full border border-border bg-background px-5 py-2 text-xs font-semibold text-foreground hover:bg-muted"
             >
@@ -192,7 +223,7 @@ function ServicesContent() {
             return (
               <button
                 key={service.id}
-                onClick={() => router.push(`/providers?search=${encodeURIComponent(service.name)}`)}
+                onClick={() => handleSelectService(service)}
                 className="group relative h-[340px] overflow-hidden rounded-[26px] border border-border bg-card text-start shadow-xs transition-all hover:-translate-y-1.5 hover:shadow-lg"
               >
                 {/* Image */}
@@ -228,7 +259,7 @@ function ServicesContent() {
                   </p>
 
                   <div className="mt-4 flex items-center justify-between border-t border-white/20 pt-3">
-                    <span className="text-xs font-semibold text-white/90">عرض الخبيرات المتاحة</span>
+                    <span className="text-xs font-semibold text-white/90">عرض الخبيرات المتاحة لهذه الخدمة</span>
                     <ArrowLeft className="size-4.5 text-white transition-transform duration-300 group-hover:-translate-x-1.5" />
                   </div>
                 </div>
@@ -252,4 +283,3 @@ export default function ServicesPage() {
     </Suspense>
   )
 }
-

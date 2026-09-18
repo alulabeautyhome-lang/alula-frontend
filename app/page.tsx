@@ -61,7 +61,7 @@ export default function HomeView() {
 
       try {
         setLoadingProviders(true)
-        const res: any = await getProviders('', 1, 6)
+        const res: any = await getProviders({ limit: 6 })
         const items: ProviderListItem[] = Array.isArray(res)
           ? res
           : res?.data || res?.items || []
@@ -236,7 +236,7 @@ export default function HomeView() {
                 return (
                   <button
                     key={category.id}
-                    onClick={() => router.push(`/services?category=${encodeURIComponent(category.name)}`)}
+                    onClick={() => router.push(`/services?categoryId=${encodeURIComponent(category.id)}&category=${encodeURIComponent(category.name)}`)}
                     className="group relative h-[320px] w-[260px] shrink-0 snap-center overflow-hidden rounded-[28px] border border-border/50 text-start shadow-[0_8px_22px_rgba(73,51,31,0.03)] transition-all hover:-translate-y-1 hover:shadow-[0_16px_32px_rgba(73,51,31,0.10)] md:w-[300px]"
                   >
                     <div className="absolute inset-0">

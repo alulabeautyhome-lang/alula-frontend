@@ -137,7 +137,7 @@ export default function CategoriesPage() {
             return (
               <button
                 key={category.id}
-                onClick={() => router.push(`/services?category=${encodeURIComponent(category.name)}`)}
+                onClick={() => router.push(`/services?categoryId=${encodeURIComponent(category.id)}&category=${encodeURIComponent(category.name)}`)}
                 className="group relative h-[340px] overflow-hidden rounded-[26px] border border-border bg-card text-start shadow-xs transition-all hover:-translate-y-1.5 hover:shadow-lg"
               >
                 {/* Image */}

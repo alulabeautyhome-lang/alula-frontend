@@ -5,6 +5,17 @@ export type ServiceMode =
     | 'SALON'
     | 'HOME_AND_CLIENT_HOME'
 
+export interface GetProvidersParams {
+    search?: string
+    cityId?: string
+    serviceMode?: ServiceMode
+    serviceId?: string
+    categoryId?: string
+    minPrice?: number
+    maxPrice?: number
+    page?: number
+    limit?: number
+}
 export interface ProviderProfile {
     id: string
     bio: string | null
