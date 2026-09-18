@@ -110,7 +110,7 @@ export function BookingDetailsModal({
                 <Calendar className="size-3.5 text-primary" />
                 تاريخ الموعد
               </span>
-              <p className="font-semibold text-xs">{new Date(booking.date).toLocaleDateString('ar-SA')}</p>
+              <p className="font-semibold text-xs">{new Date(booking.date + 'T00:00:00').toLocaleDateString('ar-SA')}</p>
             </div>
 
             <div className="rounded-2xl border border-border p-3.5 space-y-1">

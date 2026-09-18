@@ -119,7 +119,7 @@ export default function BookingsPage() {
                   </div>
                   <p className="mt-1 text-sm font-medium text-muted-foreground">مع {providerName}</p>
                   <div className="mt-3 flex flex-wrap gap-4 text-xs font-semibold text-muted-foreground">
-                    <span className="flex items-center gap-1.5"><CalendarDays className="size-3.5" />{new Date(b.date).toLocaleDateString('ar-SA')}</span>
+                    <span className="flex items-center gap-1.5"><CalendarDays className="size-3.5" />{new Date(b.date + 'T00:00:00').toLocaleDateString('ar-SA')}</span>
                     <span className="flex items-center gap-1.5"><Clock3 className="size-3.5" />{b.startTime.slice(0, 5)} - {b.endTime.slice(0, 5)}</span>
                     <span className="flex items-center gap-1.5 font-bold text-primary">{b.price} ر.س</span>
                   </div>
@@ -187,7 +187,7 @@ function BookingDetailsModal({
             </div>
             <div className="flex justify-between border-b border-border/50 pb-3">
               <span className="text-sm text-muted-foreground">التاريخ</span>
-              <span className="text-sm font-semibold">{new Date(booking.date).toLocaleDateString('ar-SA')}</span>
+              <span className="text-sm font-semibold">{new Date(booking.date + 'T00:00:00').toLocaleDateString('ar-SA')}</span>
             </div>
             <div className="flex justify-between border-b border-border/50 pb-3">
               <span className="text-sm text-muted-foreground">الوقت</span>

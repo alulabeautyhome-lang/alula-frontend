@@ -171,20 +171,9 @@ export function BookingModal({ selection, onClose, onDone }: BookingModalProps) 
 
   React.useEffect(() => {
     if (selectedDate && !isSelectedDayOff) {
-      setIsLoadingSlots(true)
-      setSelectedTime(null)
-      bookingsService.getAvailableSlots(selection.providerServiceId, selectedDate.iso)
-        .then(res => {
-          setAvailableTimes(res.slots || [])
-        })
-        .catch(err => {
-          console.error('Failed to fetch available slots:', err)
-          setAvailableTimes([])
-        })
-        .finally(() => {
-          setIsLoadingSlots(false)
-        })
+      fetchSlots(selectedDate.iso)
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedDate, isSelectedDayOff, selection.providerServiceId])
 
   const canProceed = () => {
@@ -193,37 +182,66 @@ export function BookingModal({ selection, onClose, onDone }: BookingModalProps) 
     return true
   }
 
+  const [bookingError, setBookingError] = useState<string | null>(null)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+
+  // Fetch slots from the backend. The backend is the single source of truth
+  // for available times — no local generation, no duration/buffer math.
+  const fetchSlots = (date: string) => {
+    setIsLoadingSlots(true)
+    setSelectedTime(null)
+    bookingsService.getAvailableSlots(selection.providerServiceId, date)
+      .then(res => {
+        // Display slots exactly as returned — do not sort, filter, or modify them.
+        setAvailableTimes(res.slots || [])
+      })
+      .catch(err => {
+        console.error('Failed to fetch available slots:', err)
+        setAvailableTimes([])
+      })
+      .finally(() => {
+        setIsLoadingSlots(false)
+      })
+  }
+
   const handleNext = async () => {
     if (step < 3) {
       setStep(s => s + 1)
     } else {
-      // Final step: submit booking via API
+      // Final step: submit booking via API.
+      // Send only the startTime chosen from the backend slots — no client-side computation.
+      if (!selectedDate || !selectedTime) return
       try {
-        if (!selectedDate || !selectedTime) {
-          console.log('يرجى اختيار التاريخ والوقت')
-          return
-        }
+        setBookingError(null)
+        setIsSubmitting(true)
         await bookingsService.createBooking({
           providerServiceId: selection.providerServiceId,
           date: selectedDate.iso,
-          startTime: selectedTime,
+          startTime: selectedTime, // pass the raw slot string as-is from the API
         })
-        console.log('تم إنشاء الحجز بنجاح')
+        // After successful booking, refresh slots so the UI reflects the new booking.
+        fetchSlots(selectedDate.iso)
         setDone(true)
         onDone()
       } catch (err: any) {
         console.error('Booking creation failed:', err)
-        console.log('فشل إنشاء الحجز، يرجى المحاولة مرة أخرى')
+        const msg = err?.response?.data?.message || 'فشل إنشاء الحجز، يرجى المحاولة مرة أخرى'
+        setBookingError(msg)
+      } finally {
+        setIsSubmitting(false)
       }
     }
   }
 
+  // Display the slot time exactly as returned from the backend (HH:mm).
+  // No timezone conversion, no rounding — the backend owns this value.
   const formatTime = (t: string) => {
-    const [hStr] = t.split(':')
-    const h = parseInt(hStr, 10)
+    const parts = t.split(':')
+    const h = parseInt(parts[0], 10)
+    const minutes = parts[1] ?? '00'
     const suffix = h < 12 ? 'صباحاً' : 'مساءً'
     const h12 = h === 0 ? 12 : h > 12 ? h - 12 : h
-    return `${h12}:00 ${suffix}`
+    return `${h12}:${minutes} ${suffix}`
   }
 
   const priceDisplay = `${selection.price} ر.س`
@@ -437,12 +455,15 @@ export function BookingModal({ selection, onClose, onDone }: BookingModalProps) 
                 رجوع
               </button>
             )}
+            {bookingError && step === 3 && (
+              <p className="w-full text-center text-xs font-semibold text-destructive">{bookingError}</p>
+            )}
             <button
               onClick={handleNext}
-              disabled={!canProceed()}
+              disabled={!canProceed() || isSubmitting}
               className="flex-1 rounded-2xl bg-primary py-3.5 text-sm font-semibold text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-lg hover:shadow-primary/25 disabled:cursor-not-allowed disabled:opacity-40"
             >
-              {step === 3 ? 'تأكيد وإرسال الطلب ✨' : 'متابعة'}
+              {isSubmitting ? 'جاري الإرسال...' : step === 3 ? 'تأكيد وإرسال الطلب ✨' : 'متابعة'}
             </button>
           </div>
         </div>
