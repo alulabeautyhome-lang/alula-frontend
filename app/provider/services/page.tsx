@@ -9,8 +9,10 @@ import {
   deactivateProviderService,
 } from '@/lib/api/services/provider-services/provider-services.service'
 import { getServices } from '@/lib/api/services/services/services.service'
+import { getCategories } from '@/lib/api/services/categories/categories.service'
 import type { ProviderService } from '@/lib/api/services/provider-services/provider-services.type'
 import type { Service } from '@/lib/api/services/services/services.type'
+import type { Category } from '@/lib/api/services/categories/categories.type'
 import {
   Plus,
   Loader2,
@@ -114,6 +116,17 @@ function ServiceCard({
   )
 }
 
+/* ─── Duration options ────────────────────────────────── */
+const DURATION_OPTIONS: { label: string; value: number }[] = [
+  { label: '15 دقيقة', value: 15 },
+  { label: '30 دقيقة', value: 30 },
+  { label: '45 دقيقة', value: 45 },
+  { label: 'ساعة (60 دقيقة)', value: 60 },
+  { label: 'ساعة ونصف (90 دقيقة)', value: 90 },
+  { label: 'ساعتان (120 دقيقة)', value: 120 },
+  { label: 'ساعتان ونصف (150 دقيقة)', value: 150 },
+]
+
 /* ─── Add / Edit Modal ────────────────────────────────── */
 function ServiceModal({
   mode,
@@ -130,26 +143,54 @@ function ServiceModal({
   onClose: () => void
   onSave: (serviceId: string, price: number, duration: number) => Promise<void>
 }) {
+  const [categories, setCategories] = useState<Category[]>([])
+  const [selectedCategoryId, setSelectedCategoryId] = useState<string>('')
   const [selectedServiceId, setSelectedServiceId] = useState(existing?.serviceId ?? '')
   const [price, setPrice] = useState(existing ? String(existing.price) : '')
-  const [duration, setDuration] = useState(existing ? String(existing.duration) : '')
+  const [duration, setDuration] = useState<number | ''>(existing ? existing.duration : '')
   const [saving, setSaving] = useState(false)
   const [err, setErr] = useState('')
+  const [catLoading, setCatLoading] = useState(false)
 
-  const availableServices = mode === 'add'
-    ? allServices.filter(s => s.isActive && !existingServiceIds.includes(s.id))
-    : allServices
+  /* Fetch categories on mount */
+  useEffect(() => {
+    if (mode !== 'add') return
+    setCatLoading(true)
+    getCategories()
+      .then(data => setCategories(data.filter(c => c.isActive)))
+      .catch(() => setErr('تعذّر تحميل التصنيفات'))
+      .finally(() => setCatLoading(false))
+  }, [mode])
+
+  /* All active services for the selected category */
+  const categoryServices = selectedCategoryId
+    ? (Array.isArray(allServices) ? allServices : []).filter(
+        s => Boolean(s.isActive) && (s.categoryId === selectedCategoryId || s.category?.id === selectedCategoryId)
+      )
+    : []
+
+  /* Unadded services for the selected category */
+  const filteredServices = categoryServices.filter(
+    s => !existingServiceIds.includes(s.id)
+  )
+
+  /* Reset service when category changes */
+  const handleCategoryChange = (catId: string) => {
+    setSelectedCategoryId(catId)
+    setSelectedServiceId('')
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setErr('')
 
     const priceNum = parseFloat(price)
-    const durNum = parseInt(duration, 10)
+    const durNum = Number(duration)
 
+    if (mode === 'add' && !selectedCategoryId) { setErr('يرجى اختيار التصنيف'); return }
     if (!selectedServiceId) { setErr('يرجى اختيار الخدمة'); return }
     if (isNaN(priceNum) || priceNum <= 0) { setErr('يرجى إدخال سعر صحيح'); return }
-    if (isNaN(durNum) || durNum <= 0) { setErr('يرجى إدخال مدة صحيحة بالدقائق'); return }
+    if (!durNum) { setErr('يرجى اختيار المدة'); return }
 
     setSaving(true)
     try {
@@ -179,28 +220,68 @@ function ServiceModal({
         </div>
 
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
-          {/* Service Select */}
+
+          {/* ── Add mode: category then service ── */}
           {mode === 'add' && (
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-foreground">الخدمة</label>
-              <div className="relative">
-                <select
-                  value={selectedServiceId}
-                  onChange={e => setSelectedServiceId(e.target.value)}
-                  className="w-full appearance-none rounded-xl border border-border bg-background px-4 py-2.5 text-sm focus:border-primary focus:outline-none"
-                >
-                  <option value="">— اختاري الخدمة —</option>
-                  {availableServices.map(s => (
-                    <option key={s.id} value={s.id}>
-                      {s.category?.name} — {s.name}
+            <>
+              {/* Category Select */}
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-foreground">التصنيف</label>
+                <div className="relative">
+                  <select
+                    value={selectedCategoryId}
+                    onChange={e => handleCategoryChange(e.target.value)}
+                    disabled={catLoading}
+                    className="w-full appearance-none rounded-xl border border-border bg-background px-4 py-2.5 text-sm focus:border-primary focus:outline-none disabled:opacity-60"
+                    dir="rtl"
+                  >
+                    <option value="">
+                      {catLoading ? 'جاري التحميل...' : '— اختاري التصنيف —'}
                     </option>
-                  ))}
-                </select>
-                <ChevronDown className="absolute end-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
+                    {categories.map(c => (
+                      <option key={c.id} value={c.id}>{c.name}</option>
+                    ))}
+                  </select>
+                  {catLoading
+                    ? <Loader2 className="absolute end-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground animate-spin pointer-events-none" />
+                    : <ChevronDown className="absolute end-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
+                  }
+                </div>
               </div>
-            </div>
+
+              {/* Service Select — only shown after category is picked */}
+              <div className="space-y-1.5">
+                <label className={`text-xs font-semibold ${selectedCategoryId ? 'text-foreground' : 'text-muted-foreground'}`}>
+                  الخدمة
+                </label>
+                <div className="relative">
+                  <select
+                    value={selectedServiceId}
+                    onChange={e => setSelectedServiceId(e.target.value)}
+                    disabled={!selectedCategoryId}
+                    className="w-full appearance-none rounded-xl border border-border bg-background px-4 py-2.5 text-sm focus:border-primary focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed"
+                    dir="rtl"
+                  >
+                    <option value="">
+                      {!selectedCategoryId
+                        ? '— اختاري التصنيف أولاً —'
+                        : categoryServices.length === 0
+                          ? '— لا توجد خدمات مسجلة في هذا التصنيف —'
+                          : filteredServices.length === 0
+                            ? '— تمت إضافة جميع خدمات هذا التصنيف لملفك مسبقاً —'
+                            : '— اختاري الخدمة —'}
+                    </option>
+                    {filteredServices.map(s => (
+                      <option key={s.id} value={s.id}>{s.name}</option>
+                    ))}
+                  </select>
+                  <ChevronDown className="absolute end-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
+                </div>
+              </div>
+            </>
           )}
 
+          {/* ── Edit mode: show service name as read-only ── */}
           {mode === 'edit' && existing && (
             <div className="rounded-2xl bg-muted/50 px-4 py-3 text-sm font-semibold text-foreground">
               {existing.serviceName}
@@ -222,17 +303,23 @@ function ServiceModal({
             />
           </div>
 
-          {/* Duration */}
+          {/* Duration — dropdown */}
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-foreground">المدة (بالدقائق)</label>
-            <input
-              type="number"
-              min="1"
-              value={duration}
-              onChange={e => setDuration(e.target.value)}
-              placeholder="مثال: 60"
-              className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm focus:border-primary focus:outline-none"
-            />
+            <label className="text-xs font-semibold text-foreground">المدة</label>
+            <div className="relative">
+              <select
+                value={duration}
+                onChange={e => setDuration(e.target.value === '' ? '' : Number(e.target.value))}
+                className="w-full appearance-none rounded-xl border border-border bg-background px-4 py-2.5 text-sm focus:border-primary focus:outline-none"
+                dir="rtl"
+              >
+                <option value="">— اختاري المدة —</option>
+                {DURATION_OPTIONS.map(opt => (
+                  <option key={opt.value} value={opt.value}>{opt.label}</option>
+                ))}
+              </select>
+              <ChevronDown className="absolute end-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
+            </div>
           </div>
 
           {err && (

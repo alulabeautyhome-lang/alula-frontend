@@ -62,7 +62,8 @@ export function ServicesTab() {
     try {
       // getServices returns all services; filter by categoryId client-side
       const services = await getServices()
-      setAllServices(services.filter(s => s.categoryId === categoryId && s.isActive))
+      const list = Array.isArray(services) ? services : []
+      setAllServices(list.filter(s => (s.categoryId === categoryId || s.category?.id === categoryId) && Boolean(s.isActive)))
     } catch (error) {
       console.error('Failed to load services for category', error)
     }
