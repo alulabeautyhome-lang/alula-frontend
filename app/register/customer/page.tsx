@@ -53,7 +53,7 @@ export default function CustomerRegisterPage() {
       errs.name = 'الاسم مطلوب'
     }
 
-    if (!form.phone.trim() || !/^05\d{8}$/.test(form.phone)) {
+    if (form.phone.trim() && !/^05\d{8}$/.test(form.phone.trim())) {
       errs.phone = 'أدخلي رقم جوال سعودي صحيح (05XXXXXXXX)'
     }
 
@@ -210,7 +210,7 @@ export default function CustomerRegisterPage() {
 
           <div>
             <label className="mb-1.5 block text-xs font-semibold text-foreground/80">
-              رقم الجوال
+              رقم الجوال <span className="text-muted-foreground font-normal">(اختياري)</span>
             </label>
 
             <div className="relative">
