@@ -11,6 +11,9 @@ import {
   getMyProviderProfile,
   updateMyProviderProfile,
 } from '@/lib/api/services/providers/providers.service'
+import { certificatesService } from '@/lib/api/services/certificates/certificates.service'
+import type { Certificate } from '@/lib/api/services/certificates/certificates.type'
+import { experienceService } from '@/lib/api/services/experience/experience.service'
 import type { User, UpdateUserProfileData } from '@/lib/api/services/users/users.type'
 import type { ProviderProfile } from '@/lib/api/services/providers/providers.type'
 import { useAuth } from '@/lib/context/auth-context'
@@ -21,16 +24,27 @@ import {
   User as UserIcon,
   Camera,
   Trash2,
+  Award,
+  Briefcase,
+  Plus,
+  FileText,
+  Upload,
+  X,
+  Eye,
+  AlertCircle,
 } from 'lucide-react'
 
 const INPUT_CLS =
   'w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm focus:border-primary focus:outline-none transition-colors'
 
 /* ─── Section wrapper ─────────────────────────────────── */
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({ title, icon: Icon, children }: { title: string; icon?: React.ElementType; children: React.ReactNode }) {
   return (
-    <div className="rounded-3xl border border-border bg-card p-5 sm:p-6 space-y-4">
-      <h3 className="font-bold text-sm text-foreground border-b border-border pb-3">{title}</h3>
+    <div className="rounded-3xl border border-border bg-card p-5 sm:p-6 space-y-4 shadow-xs">
+      <div className="flex items-center gap-2 border-b border-border pb-3">
+        {Icon && <Icon className="size-4 text-primary shrink-0" />}
+        <h3 className="font-bold text-sm text-foreground">{title}</h3>
+      </div>
       {children}
     </div>
   )
@@ -97,7 +111,7 @@ function ProfileImageUploader({ user, onUpdated }: { user: User; onUpdated: (u: 
           type="button"
           onClick={() => fileRef.current?.click()}
           disabled={uploading}
-          className="flex items-center gap-1.5 rounded-xl border border-border px-3 py-2 text-xs font-semibold text-muted-foreground hover:border-primary hover:text-primary transition-colors disabled:opacity-60"
+          className="flex items-center gap-1.5 rounded-xl border border-border px-3.5 py-2 text-xs font-semibold text-muted-foreground hover:border-primary hover:text-primary transition-colors disabled:opacity-60"
         >
           <Camera className="size-3.5" />
           تغيير الصورة
@@ -107,7 +121,7 @@ function ProfileImageUploader({ user, onUpdated }: { user: User; onUpdated: (u: 
             type="button"
             onClick={handleRemove}
             disabled={uploading}
-            className="flex items-center gap-1.5 rounded-xl border border-rose-300 px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors disabled:opacity-60"
+            className="flex items-center gap-1.5 rounded-xl border border-rose-300 px-3.5 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors disabled:opacity-60"
           >
             <Trash2 className="size-3.5" />
             حذف الصورة
@@ -115,6 +129,397 @@ function ProfileImageUploader({ user, onUpdated }: { user: User; onUpdated: (u: 
         )}
       </div>
     </div>
+  )
+}
+
+/* ─── Experience Section ─────────────────────────────── */
+function ExperienceSection() {
+  const [years, setYears] = useState<string>('')
+  const [description, setDescription] = useState<string>('')
+  const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
+  const [deleting, setDeleting] = useState(false)
+  const [saved, setSaved] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const loadExperience = useCallback(async () => {
+    setLoading(true)
+    setError(null)
+    try {
+      const res = await experienceService.getMyExperience()
+      if (res.data) {
+        setYears(res.data.years !== null && res.data.years !== undefined ? String(res.data.years) : '')
+        setDescription(res.data.description ?? '')
+      }
+    } catch {
+      // Experience might not be set yet
+    } finally {
+      setLoading(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    loadExperience()
+  }, [loadExperience])
+
+  const handleSaveExperience = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setSaving(true)
+    setError(null)
+    try {
+      const parsedYears = years !== '' ? Number(years) : undefined
+      await experienceService.upsertMyExperience({
+        years: parsedYears,
+        description: description.trim() || undefined,
+      })
+      setSaved(true)
+      setTimeout(() => setSaved(false), 3000)
+    } catch (err: any) {
+      setError(err.response?.data?.message || 'حدث خطأ أثناء حفظ سنوات الخبرة')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const handleDeleteExperience = async () => {
+    setDeleting(true)
+    setError(null)
+    try {
+      await experienceService.deleteMyExperience()
+      setYears('')
+      setDescription('')
+      setSaved(false)
+    } catch (err: any) {
+      setError(err.response?.data?.message || 'حدث خطأ أثناء حذف بيانات الخبرة')
+    } finally {
+      setDeleting(false)
+    }
+  }
+
+  return (
+    <Section title="سنوات الخبرة والمهارات" icon={Briefcase}>
+      {loading ? (
+        <div className="flex items-center justify-center py-6">
+          <Loader2 className="size-5 animate-spin text-primary" />
+        </div>
+      ) : (
+        <form onSubmit={handleSaveExperience} className="space-y-4">
+          {error && (
+            <div className="rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-300 p-3 text-xs text-rose-700 dark:text-rose-400">
+              {error}
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Field label="عدد سنوات الخبرة" hint="مثال: 5 سنوات">
+              <input
+                type="number"
+                min="0"
+                max="50"
+                value={years}
+                onChange={e => setYears(e.target.value)}
+                placeholder="أدخلي عدد السنوات..."
+                className={INPUT_CLS}
+              />
+            </Field>
+
+            <div className="sm:col-span-2">
+              <Field label="وصف الخبرة المهنية (اختياري)" hint="اكتبي توضيحاً عن الدورات والدور العملي السابق">
+                <textarea
+                  value={description}
+                  onChange={e => setDescription(e.target.value)}
+                  rows={3}
+                  placeholder="مثال: عملت في مجال المكياج والعناية بالبشرة لأكثر من 5 سنوات..."
+                  className={`${INPUT_CLS} resize-none`}
+                />
+              </Field>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between pt-1 gap-3">
+            {(years !== '' || description !== '') ? (
+              <button
+                type="button"
+                onClick={handleDeleteExperience}
+                disabled={deleting || saving}
+                className="inline-flex items-center gap-1.5 rounded-2xl border border-rose-300 px-4 py-2.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors disabled:opacity-60 shrink-0"
+              >
+                {deleting ? <Loader2 className="size-3.5 animate-spin" /> : <Trash2 className="size-3.5" />}
+                {deleting ? 'جاري الحذف...' : 'حذف الخبرة'}
+              </button>
+            ) : <div />}
+
+            <button
+              type="submit"
+              disabled={saving || deleting}
+              className="inline-flex items-center gap-2 rounded-2xl bg-secondary hover:bg-secondary/80 border border-border px-4 py-2.5 text-xs font-bold text-foreground transition-all disabled:opacity-60"
+            >
+              {saving ? <Loader2 className="size-3.5 animate-spin" /> : saved ? <CheckCircle2 className="size-3.5 text-emerald-600" /> : <Save className="size-3.5 text-primary" />}
+              {saving ? 'جاري الحفظ...' : saved ? 'تم حفظ الخبرة ✓' : 'حفظ بيانات الخبرة'}
+            </button>
+          </div>
+        </form>
+      )}
+    </Section>
+  )
+}
+
+/* ─── Certificates Section ────────────────────────────── */
+function CertificatesSection() {
+  const [certificates, setCertificates] = useState<Certificate[]>([])
+  const [loading, setLoading] = useState(true)
+  const [adding, setAdding] = useState(false)
+  const [deletingId, setDeletingId] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
+
+  // New certificate form state
+  const [name, setName] = useState('')
+  const [file, setFile] = useState<File | null>(null)
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null)
+  const [previewCertImage, setPreviewCertImage] = useState<string | null>(null)
+
+  const certFileInputRef = useRef<HTMLInputElement>(null)
+
+  const loadCertificates = useCallback(async () => {
+    setLoading(true)
+    setError(null)
+    try {
+      const res = await certificatesService.getMyCertificates()
+      setCertificates(res.data || [])
+    } catch {
+      setError('تعذّر تحميل الشهادات والاعتمادات')
+    } finally {
+      setLoading(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    loadCertificates()
+  }, [loadCertificates])
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const selected = e.target.files?.[0]
+    if (selected) {
+      setFile(selected)
+      setPreviewUrl(URL.createObjectURL(selected))
+    }
+  }
+
+  const handleAddCertificate = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!name.trim()) {
+      setError('يرجى كتابة اسم الشهادة أولاً')
+      return
+    }
+
+    setAdding(true)
+    setError(null)
+
+    try {
+      const res = await certificatesService.create(name.trim(), file || undefined)
+      setCertificates(prev => [res.data, ...prev])
+      setName('')
+      setFile(null)
+      setPreviewUrl(null)
+      if (certFileInputRef.current) certFileInputRef.current.value = ''
+    } catch (err: any) {
+      setError(err.response?.data?.message || 'حدث خطأ أثناء إضافة الشهادة')
+    } finally {
+      setAdding(false)
+    }
+  }
+
+  const handleDeleteCertificate = async (id: string) => {
+    setDeletingId(id)
+    setError(null)
+    try {
+      await certificatesService.delete(id)
+      setCertificates(prev => prev.filter(c => c.id !== id))
+    } catch {
+      setError('تعذّر حذف الشهادة')
+    } finally {
+      setDeletingId(null)
+    }
+  }
+
+  return (
+    <Section title="الشهادات والاعتمادات" icon={Award}>
+      {error && (
+        <div className="flex items-center gap-2 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-300 p-3 text-xs text-rose-700 dark:text-rose-400">
+          <AlertCircle className="size-4 shrink-0" />
+          <span>{error}</span>
+        </div>
+      )}
+
+      {/* Existing Certificates Grid */}
+      <div className="space-y-3">
+        <label className="text-xs font-semibold text-foreground block">
+          الشهادات الحالية ({certificates.length})
+        </label>
+
+        {loading ? (
+          <div className="flex items-center justify-center py-6">
+            <Loader2 className="size-5 animate-spin text-primary" />
+          </div>
+        ) : certificates.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-border p-6 text-center text-xs text-muted-foreground">
+            لا توجد شهادات مضافة حتى الآن. استخدم النموذج أدناه لإضافة أول شهادة.
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {certificates.map(cert => (
+              <div
+                key={cert.id}
+                className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-background p-3 shadow-xs hover:border-primary/40 transition-all"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <div
+                    onClick={() => cert.imageUrl && setPreviewCertImage(cert.imageUrl)}
+                    className={`relative size-12 shrink-0 rounded-xl border border-border overflow-hidden bg-secondary flex items-center justify-center ${
+                      cert.imageUrl ? 'cursor-pointer hover:opacity-90' : ''
+                    }`}
+                  >
+                    {cert.imageUrl ? (
+                      <img src={cert.imageUrl} alt={cert.name} className="h-full w-full object-cover" />
+                    ) : (
+                      <FileText className="size-6 text-muted-foreground" />
+                    )}
+                  </div>
+
+                  <div className="min-w-0">
+                    <p className="font-bold text-xs text-foreground truncate">{cert.name}</p>
+                    <p className="text-[10px] text-muted-foreground mt-0.5">
+                      {cert.imageUrl ? 'تتضمن صورة إثبات' : 'شهادة موثقة بدون صورة'}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-1 shrink-0">
+                  {cert.imageUrl && (
+                    <button
+                      type="button"
+                      onClick={() => setPreviewCertImage(cert.imageUrl)}
+                      className="rounded-xl p-2 text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors"
+                      title="معاينة الصورة"
+                    >
+                      <Eye className="size-4" />
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteCertificate(cert.id)}
+                    disabled={deletingId === cert.id}
+                    className="rounded-xl p-2 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors disabled:opacity-50"
+                    title="حذف الشهادة"
+                  >
+                    {deletingId === cert.id ? (
+                      <Loader2 className="size-4 animate-spin" />
+                    ) : (
+                      <Trash2 className="size-4" />
+                    )}
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Add New Certificate Form */}
+      <form onSubmit={handleAddCertificate} className="rounded-2xl border border-border bg-secondary/30 p-4 space-y-4 mt-4">
+        <h4 className="font-bold text-xs text-foreground flex items-center gap-1.5">
+          <Plus className="size-4 text-primary" />
+          إضافة شهادة جديدة
+        </h4>
+
+        <div className="space-y-3">
+          <Field label="اسم الشهادة أو الدورة التدريبية">
+            <input
+              type="text"
+              value={name}
+              onChange={e => setName(e.target.value)}
+              placeholder="مثال: شهادة دبلوم المكياج الاحترافي..."
+              className={INPUT_CLS}
+              required
+            />
+          </Field>
+
+          <Field label="صورة الشهادة (اختياري)">
+            <div className="flex items-center gap-3">
+              <input
+                ref={certFileInputRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={handleFileChange}
+              />
+
+              <button
+                type="button"
+                onClick={() => certFileInputRef.current?.click()}
+                className="flex items-center gap-2 rounded-xl border border-border bg-background px-4 py-2.5 text-xs font-semibold text-muted-foreground hover:border-primary hover:text-primary transition-colors shrink-0"
+              >
+                <Upload className="size-4 text-primary" />
+                {file ? 'تغيير صورة الشهادة' : 'اختيار صورة للشهادة'}
+              </button>
+
+              {previewUrl && (
+                <div className="relative size-10 rounded-xl overflow-hidden border border-border shrink-0">
+                  <img src={previewUrl} alt="معاينة" className="h-full w-full object-cover" />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setFile(null)
+                      setPreviewUrl(null)
+                      if (certFileInputRef.current) certFileInputRef.current.value = ''
+                    }}
+                    className="absolute inset-0 bg-black/60 text-white flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity"
+                  >
+                    <X className="size-3.5" />
+                  </button>
+                </div>
+              )}
+            </div>
+          </Field>
+        </div>
+
+        <div className="flex justify-end pt-1">
+          <button
+            type="submit"
+            disabled={adding}
+            className="inline-flex items-center gap-2 rounded-2xl bg-primary px-5 py-2.5 text-xs font-bold text-primary-foreground hover:bg-primary/90 shadow-md transition-all disabled:opacity-60"
+          >
+            {adding ? <Loader2 className="size-4 animate-spin" /> : <Plus className="size-4" />}
+            {adding ? 'جاري الإضافة...' : 'إضافة الشهادة'}
+          </button>
+        </div>
+      </form>
+
+      {/* Certificate Image Preview Modal */}
+      {previewCertImage && (
+        <div
+          onClick={() => setPreviewCertImage(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in"
+        >
+          <div
+            onClick={e => e.stopPropagation()}
+            className="relative max-w-3xl max-h-[85vh] w-full flex flex-col items-center justify-center"
+          >
+            <button
+              onClick={() => setPreviewCertImage(null)}
+              className="absolute -top-10 end-0 text-white hover:text-gray-300"
+            >
+              <X className="size-6" />
+            </button>
+            <img
+              src={previewCertImage}
+              alt="صورة الشهادة"
+              className="max-h-[80vh] w-auto max-w-full rounded-2xl object-contain shadow-2xl"
+            />
+          </div>
+        </div>
+      )}
+    </Section>
   )
 }
 
@@ -200,7 +605,7 @@ export default function ProviderProfilePage() {
         <div>
           <h1 className="font-serif text-3xl font-bold text-foreground">الملف الشخصي</h1>
           <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-            تعديل بياناتك التي تظهر للعميلات في المنصة
+            تعديل بياناتك والخبرات والشهادات التي تظهر للعميلات في المنصة
           </p>
         </div>
 
@@ -275,6 +680,12 @@ export default function ProviderProfilePage() {
               />
             </Field>
           </Section>
+
+          {/* Experience section */}
+          <ExperienceSection />
+
+          {/* Certificates section */}
+          <CertificatesSection />
         </>
       )}
     </div>
