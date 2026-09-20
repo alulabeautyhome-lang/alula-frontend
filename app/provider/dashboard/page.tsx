@@ -2,7 +2,7 @@
 
 import React from 'react'
 import { useAuth } from '@/lib/context/auth-context'
-import { LayoutDashboard, CalendarDays, Briefcase, MapPin, User } from 'lucide-react'
+import { LayoutDashboard, CalendarDays, Briefcase, MapPin, User, Image as ImageIcon } from 'lucide-react'
 import Link from 'next/link'
 
 export default function ProviderDashboardPage() {
@@ -31,10 +31,17 @@ export default function ProviderDashboardPage() {
       color: 'text-rose-600 bg-rose-500/10',
     },
     {
+      href: '/provider/portfolio',
+      icon: ImageIcon,
+      title: 'معرض الأعمال',
+      desc: 'رفع صور ومعرض نماذج أعمالك واستعراضها وحذفها',
+      color: 'text-amber-600 bg-amber-500/10',
+    },
+    {
       href: '/provider/profile',
       icon: User,
       title: 'الملف الشخصي',
-      desc: 'بيانات الخبيرة والمعرض والشهادات',
+      desc: 'بيانات الخبيرة الشخصية والنبذة التعريفية',
       color: 'text-purple-600 bg-purple-500/10',
     },
   ]

@@ -1,12 +1,13 @@
 'use client'
 
-import { useState, useEffect, useMemo, Suspense } from 'react'
+import { useState, useEffect, useMemo, useRef, Suspense } from 'react'
 import { useRouter, useParams, useSearchParams } from 'next/navigation'
 import {
   ArrowRight,
   Calendar,
   Check,
   ChevronLeft,
+  ChevronRight,
   Clock3,
   Heart,
   MapPin,
@@ -21,9 +22,21 @@ import {
   Car,
   ChevronDown,
   ChevronUp,
+  Award,
+  Briefcase,
+  Image as ImageIcon,
+  Eye,
+  FileText,
+  X,
 } from 'lucide-react'
 import { getProviderDetails } from '@/lib/api/services/providers/providers.service'
 import type { ProviderDetails, ServiceMode, ProviderServiceItem } from '@/lib/api/services/providers/providers.type'
+import { portfolioService } from '@/lib/api/services/portfolio/portfolio.service'
+import type { PortfolioItem } from '@/lib/api/services/portfolio/portfolio.type'
+import { experienceService } from '@/lib/api/services/experience/experience.service'
+import type { ProviderExperience } from '@/lib/api/services/experience/experience.type'
+import { certificatesService } from '@/lib/api/services/certificates/certificates.service'
+import type { Certificate } from '@/lib/api/services/certificates/certificates.type'
 import { BookingModal } from '@/components/shared-components'
 import type { BookingSelection } from '@/components/shared-components'
 
@@ -74,6 +87,307 @@ function isProviderActiveToday(hours?: ProviderDetails['workingHours']): boolean
   const today = new Date().getDay()
   const todayHours = hours.find((h) => h.dayOfWeek === today)
   return todayHours ? todayHours.isActive : false
+}
+
+/* ─── 1. Provider Portfolio Slider Component ─────────────────────────── */
+function ProviderPortfolioSlider({ providerId }: { providerId: string }) {
+  const [items, setItems] = useState<PortfolioItem[]>([])
+  const [loading, setLoading] = useState(true)
+  const [previewImage, setPreviewImage] = useState<string | null>(null)
+  const scrollRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    async function fetchPortfolio() {
+      try {
+        setLoading(true)
+        const res = await portfolioService.getProviderPortfolio(providerId)
+        setItems(res.data || [])
+      } catch (err) {
+        console.error('Failed to load provider portfolio:', err)
+      } finally {
+        setLoading(false)
+      }
+    }
+    if (providerId) fetchPortfolio()
+  }, [providerId])
+
+  const handleScroll = (direction: 'next' | 'prev') => {
+    if (!scrollRef.current) return
+    const scrollAmount = direction === 'next' ? -340 : 340
+    scrollRef.current.scrollBy({ left: scrollAmount, behavior: 'smooth' })
+  }
+
+  if (loading) {
+    return (
+      <section className="rounded-3xl border border-border bg-card p-5 sm:p-6 shadow-xs space-y-4">
+        <div className="flex items-center gap-2 border-b border-border/60 pb-3">
+          <ImageIcon className="size-5 text-primary" />
+          <h2 className="font-serif text-lg font-bold text-foreground">معرض أعمال الخبيرة</h2>
+        </div>
+        <div className="flex gap-4 overflow-hidden">
+          {[1, 2, 3, 4].map((i) => (
+            <div key={i} className="size-52 shrink-0 rounded-2xl bg-muted/60 animate-pulse" />
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  if (items.length === 0) return null
+
+  return (
+    <section className="rounded-3xl border border-border bg-card p-5 sm:p-6 shadow-xs space-y-4">
+      <div className="flex items-center justify-between border-b border-border/60 pb-3">
+        <div className="flex items-center gap-2">
+          <ImageIcon className="size-5 text-primary" />
+          <h2 className="font-serif text-lg sm:text-xl font-bold text-foreground">
+            معرض الأعمال والتطبيقات ({items.length})
+          </h2>
+        </div>
+
+        {/* Navigation Controls */}
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => handleScroll('prev')}
+            title="السابق"
+            className="rounded-full border border-border bg-background p-2 text-foreground hover:bg-secondary hover:text-primary transition-colors shadow-xs"
+          >
+            <ChevronRight className="size-4" />
+          </button>
+          <button
+            onClick={() => handleScroll('next')}
+            title="التالي"
+            className="rounded-full border border-border bg-background p-2 text-foreground hover:bg-secondary hover:text-primary transition-colors shadow-xs"
+          >
+            <ChevronLeft className="size-4" />
+          </button>
+        </div>
+      </div>
+
+      {/* Horizontal Scrollable Slider */}
+      <div
+        ref={scrollRef}
+        className="flex gap-4 overflow-x-auto pb-3 pt-1 scrollbar-none snap-x snap-mandatory scroll-smooth"
+      >
+        {items.map((item) => (
+          <div
+            key={item.id}
+            onClick={() => setPreviewImage(item.imageUrl)}
+            className="group relative size-56 sm:size-64 shrink-0 cursor-pointer overflow-hidden rounded-2xl border border-border/80 bg-muted shadow-xs transition-all hover:shadow-xl hover:border-primary/50 snap-start"
+          >
+            <img
+              src={item.imageUrl}
+              alt="عمل الخبيرة"
+              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-3.5">
+              <span className="inline-flex items-center gap-1.5 rounded-xl bg-white/25 backdrop-blur-md px-3.5 py-1.5 text-xs font-bold text-white shadow-xs">
+                <Eye className="size-4" />
+                تكبير الصورة
+              </span>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Full Preview Modal */}
+      {previewImage && (
+        <div
+          onClick={() => setPreviewImage(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md animate-in fade-in"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative max-w-4xl max-h-[90vh] w-full flex flex-col items-center justify-center animate-in zoom-in-95"
+          >
+            <button
+              onClick={() => setPreviewImage(null)}
+              className="absolute -top-12 end-0 rounded-full bg-white/20 text-white p-2.5 hover:bg-white/40 transition-colors shadow-lg"
+            >
+              <X className="size-6" />
+            </button>
+            <img
+              src={previewImage}
+              alt="معاينة نموذج العمل"
+              className="max-h-[82vh] w-auto max-w-full rounded-2xl object-contain shadow-2xl"
+            />
+          </div>
+        </div>
+      )}
+    </section>
+  )
+}
+
+/* ─── 2. Provider Experience Component ───────────────────────────── */
+function ProviderExperienceCard({ providerId }: { providerId: string }) {
+  const [exp, setExp] = useState<ProviderExperience | null>(null)
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    async function fetchExperience() {
+      try {
+        setLoading(true)
+        const res = await experienceService.getProviderExperience(providerId)
+        setExp(res.data || null)
+      } catch (err) {
+        console.error('Failed to load provider experience:', err)
+      } finally {
+        setLoading(false)
+      }
+    }
+    if (providerId) fetchExperience()
+  }, [providerId])
+
+  if (loading) return null
+  if (!exp || (exp.years === null && !exp.description)) return null
+
+  return (
+    <section className="h-full rounded-3xl border border-border bg-card p-5 sm:p-6 shadow-xs space-y-4">
+      <div className="flex items-center gap-2 border-b border-border/60 pb-3">
+        <Briefcase className="size-5 text-primary" />
+        <h2 className="font-serif text-lg font-bold text-foreground">الخبرة والسنوات المهنية</h2>
+      </div>
+
+      <div className="space-y-4">
+        {exp.years !== null && exp.years !== undefined && exp.years > 0 && (
+          <div className="flex items-center gap-3 rounded-2xl bg-primary/10 border border-primary/20 p-4">
+            <div className="grid size-10 place-items-center rounded-xl bg-primary text-primary-foreground font-extrabold text-lg shadow-xs shrink-0">
+              {exp.years}
+            </div>
+            <div>
+              <p className="font-bold text-sm text-foreground">سنوات خبرة عمل معتمدة</p>
+              <p className="text-xs text-muted-foreground mt-0.5">سجل مهني وتجارب متعددة في مجال التجميل</p>
+            </div>
+          </div>
+        )}
+
+        {exp.description && (
+          <div className="rounded-2xl border border-border/80 bg-secondary/30 p-4 space-y-1.5">
+            <p className="text-xs font-bold text-foreground">وصف خبرات الخبيرة:</p>
+            <p className="text-xs sm:text-sm leading-6 text-muted-foreground whitespace-pre-line">
+              {exp.description}
+            </p>
+          </div>
+        )}
+      </div>
+    </section>
+  )
+}
+
+/* ─── 3. Provider Certificates Component (Enhanced High-Quality Cards) ─────────────────────────── */
+function ProviderCertificatesGrid({ providerId }: { providerId: string }) {
+  const [certs, setCerts] = useState<Certificate[]>([])
+  const [loading, setLoading] = useState(true)
+  const [previewCertImage, setPreviewCertImage] = useState<string | null>(null)
+
+  useEffect(() => {
+    async function fetchCertificates() {
+      try {
+        setLoading(true)
+        const res = await certificatesService.getProviderCertificates(providerId)
+        setCerts(res.data || [])
+      } catch (err) {
+        console.error('Failed to load provider certificates:', err)
+      } finally {
+        setLoading(false)
+      }
+    }
+    if (providerId) fetchCertificates()
+  }, [providerId])
+
+  if (loading) return null
+  if (certs.length === 0) return null
+
+  return (
+    <section className="h-full rounded-3xl border border-border bg-card p-5 sm:p-6 shadow-xs space-y-4">
+      <div className="flex items-center gap-2 border-b border-border/60 pb-3">
+        <Award className="size-5 text-primary" />
+        <h2 className="font-serif text-lg font-bold text-foreground">
+          الشهادات والاعتمادات الرسمية ({certs.length})
+        </h2>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {certs.map((cert) => (
+          <div
+            key={cert.id}
+            className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-border bg-background shadow-xs hover:border-primary/50 hover:shadow-md transition-all"
+          >
+            {/* Prominent Image Preview Header */}
+            {cert.imageUrl ? (
+              <div
+                onClick={() => setPreviewCertImage(cert.imageUrl)}
+                className="relative aspect-[4/3] w-full cursor-pointer overflow-hidden bg-muted border-b border-border/60"
+              >
+                <img
+                  src={cert.imageUrl}
+                  alt={cert.name}
+                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                  <span className="inline-flex items-center gap-1.5 rounded-xl bg-white/20 backdrop-blur-md px-3 py-1.5 text-xs font-bold text-white shadow-xs">
+                    <Eye className="size-4" />
+                    معاينة الشهادة
+                  </span>
+                </div>
+              </div>
+            ) : (
+              <div className="flex aspect-[4/3] w-full items-center justify-center bg-secondary/40 border-b border-border/60">
+                <FileText className="size-12 text-primary/60" />
+              </div>
+            )}
+
+            {/* Certificate Details Footer */}
+            <div className="p-3.5 space-y-2">
+              <p className="font-serif font-bold text-sm text-foreground line-clamp-2">{cert.name}</p>
+              <div className="flex items-center justify-between pt-1">
+                <span className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-500/20 px-2.5 py-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-400">
+                  <CheckCircle2 className="size-3.5 text-emerald-500 shrink-0" />
+                  شهادة موثقة
+                </span>
+
+                {cert.imageUrl && (
+                  <button
+                    type="button"
+                    onClick={() => setPreviewCertImage(cert.imageUrl)}
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline"
+                  >
+                    <span>تكبير</span>
+                    <Eye className="size-3" />
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Certificate Image Preview Modal */}
+      {previewCertImage && (
+        <div
+          onClick={() => setPreviewCertImage(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm animate-in fade-in"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative max-w-4xl max-h-[90vh] w-full flex flex-col items-center justify-center animate-in zoom-in-95"
+          >
+            <button
+              onClick={() => setPreviewCertImage(null)}
+              className="absolute -top-12 end-0 rounded-full bg-white/20 text-white p-2.5 hover:bg-white/40 transition-colors shadow-lg"
+            >
+              <X className="size-6" />
+            </button>
+            <img
+              src={previewCertImage}
+              alt="صورة الشهادة"
+              className="max-h-[82vh] w-auto max-w-full rounded-2xl object-contain shadow-2xl border border-white/20"
+            />
+          </div>
+        </div>
+      )}
+    </section>
+  )
 }
 
 function ProviderDetailContent() {
@@ -729,6 +1043,18 @@ function ProviderDetailContent() {
               )}
             </section>
           </aside>
+        </div>
+
+        {/* ─── Bottom Sections: 1. Portfolio Slider, 2. (Experience + Certificates Side-by-Side) ─── */}
+        <div className="space-y-8 pt-8 border-t border-border/60">
+          {/* 1. Portfolio Slider at Bottom */}
+          <ProviderPortfolioSlider providerId={provider.id} />
+
+          {/* 2. Experience & Certificates Side-by-Side Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+            <ProviderExperienceCard providerId={provider.id} />
+            <ProviderCertificatesGrid providerId={provider.id} />
+          </div>
         </div>
       </div>
 

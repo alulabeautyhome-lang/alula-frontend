@@ -11,6 +11,7 @@ import {
   Sparkles,
   MapPin,
   UserCheck,
+  Image as ImageIcon,
   LogOut,
   X,
 } from 'lucide-react'
@@ -30,6 +31,7 @@ export function ProviderSidebar({ mobileOpen, onCloseMobile }: ProviderSidebarPr
     { label: 'أوقات العمل', href: '/provider/calendar', icon: Calendar },
     { label: 'خدماتي', href: '/provider/services', icon: Sparkles },
     { label: 'المدينة ومكان الخدمة', href: '/provider/areas', icon: MapPin },
+    { label: 'معرض الأعمال', href: '/provider/portfolio', icon: ImageIcon },
     { label: 'ملفي الشخصي', href: '/provider/profile', icon: UserCheck },
   ]
 
