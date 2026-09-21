@@ -1,20 +1,25 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
-import { CalendarDays, Clock3, Loader2, X } from 'lucide-react'
+import { CalendarDays, Clock3, Loader2, Star, X } from 'lucide-react'
 import { PageWrap } from '@/components/shared-components'
 import { useAuth } from '@/lib/context/auth-context'
 import { bookingsService } from '@/lib/api/services/bookings/bookings.service'
 import type { Booking } from '@/lib/api/services/bookings/bookings.type'
+import { ratingsReviewsService } from '@/lib/api/services/ratings-review/ratings-reviews.service'
+import type { MyReview } from '@/lib/api/services/ratings-review/ratings-reviews.type'
+import { formatBookingDate } from '@/lib/utils'
 
 export default function BookingsPage() {
   const router = useRouter()
   const { user, isLoading: isAuthLoading } = useAuth()
   const [bookings, setBookings] = useState<Booking[]>([])
+  const [myReviews, setMyReviews] = useState<MyReview[]>([])
   const [loading, setLoading] = useState(true)
   const [filter, setFilter] = useState<'UPCOMING' | 'PAST'>('UPCOMING')
   const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null)
+  const [ratingBooking, setRatingBooking] = useState<Booking | null>(null)
 
   const isProvider = user?.role?.toUpperCase() === 'PROVIDER'
 
@@ -24,22 +29,34 @@ export default function BookingsPage() {
     }
   }, [user, isAuthLoading, isProvider, router])
 
+  const fetchBookingsAndReviews = async () => {
+    try {
+      setLoading(true)
+      const [bRes, rRes] = await Promise.all([
+        bookingsService.getMyBookings(),
+        ratingsReviewsService.getMyReviews().catch(() => []),
+      ])
+      setBookings(bRes.bookings || [])
+      setMyReviews(rRes || [])
+    } catch (error) {
+      console.error('Failed to fetch bookings or reviews', error)
+    } finally {
+      setLoading(false)
+    }
+  }
+
   useEffect(() => {
     if (isAuthLoading || isProvider) return
-
-    const fetchBookings = async () => {
-      try {
-        setLoading(true)
-        const res = await bookingsService.getMyBookings()
-        setBookings(res.bookings || [])
-      } catch (error) {
-        console.error('Failed to fetch bookings', error)
-      } finally {
-        setLoading(false)
-      }
-    }
-    fetchBookings()
+    fetchBookingsAndReviews()
   }, [isAuthLoading, isProvider])
+
+  const myReviewsMap = useMemo(() => {
+    const map: Record<string, MyReview> = {}
+    myReviews.forEach((r) => {
+      if (r.bookingId) map[r.bookingId] = r
+    })
+    return map
+  }, [myReviews])
 
   if (isAuthLoading || isProvider) {
     return (
@@ -119,22 +136,42 @@ export default function BookingsPage() {
                   </div>
                   <p className="mt-1 text-sm font-medium text-muted-foreground">مع {providerName}</p>
                   <div className="mt-3 flex flex-wrap gap-4 text-xs font-semibold text-muted-foreground">
-                    <span className="flex items-center gap-1.5"><CalendarDays className="size-3.5" />{new Date(b.date + 'T00:00:00').toLocaleDateString('ar-SA')}</span>
+                    <span className="flex items-center gap-1.5"><CalendarDays className="size-3.5" />{formatBookingDate(b.date)}</span>
                     <span className="flex items-center gap-1.5"><Clock3 className="size-3.5" />{b.startTime.slice(0, 5)} - {b.endTime.slice(0, 5)}</span>
                     <span className="flex items-center gap-1.5 font-bold text-primary">{b.price} ر.س</span>
                   </div>
                 </div>
-                <button 
-                  onClick={() => setSelectedBooking(b)}
-                  className="rounded-full border border-primary/20 bg-primary/5 px-5 py-2.5 text-xs font-bold text-primary transition-colors hover:bg-primary hover:text-primary-foreground active:scale-95"
-                >
-                  التفاصيل
-                </button>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  {b.status === 'COMPLETED' && (
+                    myReviewsMap[b.id] ? (
+                      <span className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 dark:bg-amber-950/40 px-3.5 py-2 text-xs font-bold text-amber-700 dark:text-amber-400">
+                        <Star className="size-3.5 fill-amber-400 text-amber-400" />
+                        <span>تم التقييم ({myReviewsMap[b.id].rating}⭐)</span>
+                      </span>
+                    ) : (
+                      <button
+                        onClick={() => setRatingBooking(b)}
+                        className="inline-flex items-center gap-1.5 rounded-full bg-amber-500 hover:bg-amber-600 text-white px-4 py-2.5 text-xs font-bold transition-all shadow-sm active:scale-95"
+                      >
+                        <Star className="size-3.5 fill-white text-white" />
+                        <span>تقييم الخدمة</span>
+                      </button>
+                    )
+                  )}
+                  <button 
+                    onClick={() => setSelectedBooking(b)}
+                    className="rounded-full border border-primary/20 bg-primary/5 px-5 py-2.5 text-xs font-bold text-primary transition-colors hover:bg-primary hover:text-primary-foreground active:scale-95"
+                  >
+                    التفاصيل
+                  </button>
+                </div>
               </div>
             )
           })}
         </div>
       )}
+
       {selectedBooking && (
         <BookingDetailsModal 
           booking={selectedBooking} 
@@ -142,7 +179,165 @@ export default function BookingsPage() {
           getStatusDisplay={getStatusDisplay} 
         />
       )}
+
+      {ratingBooking && (
+        <AddReviewModal
+          booking={ratingBooking}
+          onClose={() => setRatingBooking(null)}
+          onSuccess={() => {
+            setRatingBooking(null)
+            fetchBookingsAndReviews()
+          }}
+        />
+      )}
     </PageWrap>
+  )
+}
+
+function AddReviewModal({
+  booking,
+  onClose,
+  onSuccess,
+}: {
+  booking: Booking
+  onClose: () => void
+  onSuccess: () => void
+}) {
+  const [rating, setRating] = useState(5)
+  const [hoverRating, setHoverRating] = useState(0)
+  const [comment, setComment] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const serviceName = booking.providerService?.service?.name || 'الخدمة'
+  const providerName =
+    (booking as any).provider?.name ||
+    (booking as any).providerService?.provider?.name ||
+    'الخبيرة'
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!rating) return
+
+    setIsSubmitting(true)
+    setError(null)
+    try {
+      await ratingsReviewsService.createReview({
+        bookingId: booking.id,
+        rating,
+        comment: comment.trim() || undefined,
+      })
+      onSuccess()
+    } catch (err: any) {
+      console.error('Failed to submit review:', err)
+      setError(
+        err?.response?.data?.message ||
+          err?.message ||
+          'حدث خطأ أثناء إرسال التقييم. يرجى المحاولة مرة أخرى.'
+      )
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  const ratingLabels: Record<number, string> = {
+    1: 'ضعيف جداً',
+    2: 'مقبول',
+    3: 'جيد',
+    4: 'جيد جداً',
+    5: 'ممتاز وفائق الجودة ✨',
+  }
+
+  const activeStars = hoverRating || rating
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 backdrop-blur-md sm:items-center sm:p-5 animate-in fade-in">
+      <div className="w-full max-w-md overflow-hidden rounded-t-[32px] bg-background shadow-2xl sm:rounded-[32px] border border-border">
+        <div className="flex items-center justify-between border-b border-border px-6 py-4">
+          <div className="flex items-center gap-2 text-primary font-bold text-sm">
+            <Star className="size-4 fill-primary text-primary" />
+            <h2 className="font-serif text-lg text-foreground">تقييم الخدمة والخبيرة</h2>
+          </div>
+          <button
+            onClick={onClose}
+            className="rounded-full bg-secondary p-2 text-muted-foreground hover:bg-secondary/80 hover:text-foreground"
+          >
+            <X className="size-4" />
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="p-6 space-y-5">
+          <div className="rounded-2xl border border-primary/20 bg-primary/5 p-4 space-y-1">
+            <p className="text-xs text-muted-foreground">تقييم تجربة حجز:</p>
+            <p className="text-sm font-bold text-foreground">{serviceName}</p>
+            <p className="text-xs font-semibold text-primary">مع {providerName}</p>
+          </div>
+
+          {error && (
+            <div className="rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-300 p-3 text-xs text-rose-700 dark:text-rose-400">
+              {error}
+            </div>
+          )}
+
+          {/* Star Selection */}
+          <div className="space-y-2 text-center">
+            <label className="text-xs font-bold text-foreground block">اختاري التقييم (من 1 إلى 5 نجوم)</label>
+            <div className="flex items-center justify-center gap-2 pt-1">
+              {[1, 2, 3, 4, 5].map((star) => (
+                <button
+                  type="button"
+                  key={star}
+                  onClick={() => setRating(star)}
+                  onMouseEnter={() => setHoverRating(star)}
+                  onMouseLeave={() => setHoverRating(0)}
+                  className="p-1.5 transition-transform hover:scale-125 focus:outline-none"
+                >
+                  <Star
+                    className={`size-8 transition-colors ${
+                      star <= activeStars
+                        ? 'fill-amber-400 text-amber-400'
+                        : 'text-muted-foreground/30'
+                    }`}
+                  />
+                </button>
+              ))}
+            </div>
+            <p className="text-xs font-semibold text-amber-600 h-5">
+              {ratingLabels[activeStars]}
+            </p>
+          </div>
+
+          {/* Comment Textarea */}
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold text-foreground">تعليقك ورأيك (اختياري)</label>
+            <textarea
+              value={comment}
+              onChange={(e) => setComment(e.target.value)}
+              rows={3}
+              placeholder="شاركينا تجربتك ورأيك في الخدمة والتعامل..."
+              className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-xs outline-none focus:border-primary transition-colors resize-none placeholder:text-muted-foreground"
+            />
+          </div>
+
+          <div className="flex items-center gap-3 pt-2">
+            <button
+              type="button"
+              onClick={onClose}
+              className="flex-1 rounded-xl border border-border py-3 text-xs font-bold text-muted-foreground hover:bg-secondary transition-colors"
+            >
+              إلغاء
+            </button>
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="flex-1 rounded-xl bg-primary py-3 text-xs font-bold text-primary-foreground hover:bg-primary/90 transition-all shadow-md disabled:opacity-60"
+            >
+              {isSubmitting ? 'جاري إرسال التقييم...' : 'إرسال التقييم ✨'}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
   )
 }
 
@@ -187,7 +382,7 @@ function BookingDetailsModal({
             </div>
             <div className="flex justify-between border-b border-border/50 pb-3">
               <span className="text-sm text-muted-foreground">التاريخ</span>
-              <span className="text-sm font-semibold">{new Date(booking.date + 'T00:00:00').toLocaleDateString('ar-SA')}</span>
+              <span className="text-sm font-semibold">{formatBookingDate(booking.date)}</span>
             </div>
             <div className="flex justify-between border-b border-border/50 pb-3">
               <span className="text-sm text-muted-foreground">الوقت</span>

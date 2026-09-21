@@ -37,8 +37,11 @@ import { experienceService } from '@/lib/api/services/experience/experience.serv
 import type { ProviderExperience } from '@/lib/api/services/experience/experience.type'
 import { certificatesService } from '@/lib/api/services/certificates/certificates.service'
 import type { Certificate } from '@/lib/api/services/certificates/certificates.type'
+import { ratingsReviewsService } from '@/lib/api/services/ratings-review/ratings-reviews.service'
+import type { ProviderRatingSummary, ProviderReview } from '@/lib/api/services/ratings-review/ratings-reviews.type'
 import { BookingModal } from '@/components/shared-components'
 import type { BookingSelection } from '@/components/shared-components'
+
 
 const DAY_NAMES: Record<number, string> = {
   0: 'الأحد',
@@ -390,6 +393,116 @@ function ProviderCertificatesGrid({ providerId }: { providerId: string }) {
   )
 }
 
+/* ─── 4. Provider Reviews Section Component ───────────────────────────── */
+function ProviderReviewsSection({
+  summary,
+  reviews,
+}: {
+  summary: ProviderRatingSummary | null
+  reviews: ProviderReview[]
+}) {
+  const approvedReviews = reviews.filter((r) => r.commentStatus === 'APPROVED' || !r.commentStatus)
+  const averageRating = summary ? Number(summary.averageRating) || 0 : 0
+  const totalReviews = summary ? summary.totalReviews : 0
+
+  return (
+    <section className="rounded-3xl border border-border bg-card p-5 sm:p-6 shadow-xs space-y-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/60 pb-4">
+        <div className="flex items-center gap-2">
+          <Star className="size-5 text-amber-500 fill-amber-400" />
+          <h2 className="font-serif text-lg sm:text-xl font-bold text-foreground">
+            تقييمات وآراء العميلات ({totalReviews})
+          </h2>
+        </div>
+
+        {totalReviews > 0 && (
+          <div className="flex items-center gap-2 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/50 rounded-2xl px-4 py-2 text-xs font-bold text-amber-700 dark:text-amber-400">
+            <span className="text-base font-extrabold">{averageRating.toFixed(1)}</span>
+            <div className="flex items-center gap-0.5">
+              {[1, 2, 3, 4, 5].map((star) => (
+                <Star
+                  key={star}
+                  className={`size-3.5 ${
+                    star <= Math.round(averageRating)
+                      ? 'fill-amber-400 text-amber-400'
+                      : 'text-muted-foreground/30'
+                  }`}
+                />
+              ))}
+            </div>
+            <span>• بناءً على {totalReviews} تقييم معتمد</span>
+          </div>
+        )}
+      </div>
+
+      {approvedReviews.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-border bg-secondary/20 p-8 text-center text-xs text-muted-foreground">
+          لا توجد آراء أو تعليقات معتمدة معروضة حتى الآن.
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {approvedReviews.map((rev) => {
+            const customerName = rev.customer?.name || 'عميلة'
+            const formattedDate = new Date(rev.createdAt).toLocaleDateString('ar-SA', {
+              year: 'numeric',
+              month: 'long',
+              day: 'numeric',
+            })
+
+            return (
+              <div
+                key={rev.id}
+                className="flex flex-col justify-between rounded-2xl border border-border/80 bg-background p-4 shadow-xs space-y-3"
+              >
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2.5">
+                      <div className="size-9 rounded-full bg-secondary border border-border overflow-hidden shrink-0 flex items-center justify-center font-bold text-xs text-primary">
+                        {rev.customer?.profileImage ? (
+                          <img
+                            src={rev.customer.profileImage}
+                            alt={customerName}
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          customerName.charAt(0)
+                        )}
+                      </div>
+                      <div>
+                        <p className="font-bold text-xs text-foreground">{customerName}</p>
+                        <p className="text-[10px] text-muted-foreground">{formattedDate}</p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-0.5">
+                      {[1, 2, 3, 4, 5].map((star) => (
+                        <Star
+                          key={star}
+                          className={`size-3.5 ${
+                            star <= rev.rating
+                              ? 'fill-amber-400 text-amber-400'
+                              : 'text-muted-foreground/30'
+                          }`}
+                        />
+                      ))}
+                    </div>
+                  </div>
+
+                  {rev.comment && (
+                    <p className="text-xs leading-5 text-muted-foreground bg-secondary/30 rounded-xl p-3">
+                      &ldquo;{rev.comment}&rdquo;
+                    </p>
+                  )}
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      )}
+    </section>
+  )
+}
+
 function ProviderDetailContent() {
   const params = useParams()
   const searchParams = useSearchParams()
@@ -398,6 +511,8 @@ function ProviderDetailContent() {
   const targetServiceId = searchParams.get('serviceId') || ''
 
   const [provider, setProvider] = useState<ProviderDetails | null>(null)
+  const [ratingSummary, setRatingSummary] = useState<ProviderRatingSummary | null>(null)
+  const [reviews, setReviews] = useState<ProviderReview[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [booking, setBooking] = useState<BookingSelection | null>(null)
@@ -411,8 +526,14 @@ function ProviderDetailContent() {
     try {
       setLoading(true)
       setError(null)
-      const data = await getProviderDetails(id)
+      const [data, summaryData, reviewsData] = await Promise.all([
+        getProviderDetails(id),
+        ratingsReviewsService.getProviderRatingSummary(id).catch(() => null),
+        ratingsReviewsService.getProviderReviews(id).catch(() => []),
+      ])
       setProvider(data)
+      setRatingSummary(summaryData)
+      setReviews(reviewsData || [])
     } catch (err: any) {
       console.error('Error fetching provider details:', err)
       setError(
@@ -749,9 +870,17 @@ function ProviderDetailContent() {
                 <div>
                   <div className="flex items-center justify-center gap-1 text-amber-500 font-bold text-sm">
                     <Star className="size-4 fill-amber-400 text-amber-400" />
-                    <span>5.0</span>
+                    <span>
+                      {ratingSummary && ratingSummary.totalReviews > 0
+                        ? Number(ratingSummary.averageRating).toFixed(1)
+                        : '5.0'}
+                    </span>
                   </div>
-                  <p className="mt-1 text-[11px] text-muted-foreground font-medium">التقييم (جديدة)</p>
+                  <p className="mt-1 text-[11px] text-muted-foreground font-medium">
+                    {ratingSummary && ratingSummary.totalReviews > 0
+                      ? `(${ratingSummary.totalReviews} تقييم)`
+                      : 'التقييم (جديدة)'}
+                  </p>
                 </div>
                 <div>
                   <p className="text-sm font-bold text-primary">
@@ -1045,7 +1174,7 @@ function ProviderDetailContent() {
           </aside>
         </div>
 
-        {/* ─── Bottom Sections: 1. Portfolio Slider, 2. (Experience + Certificates Side-by-Side) ─── */}
+        {/* ─── Bottom Sections: 1. Portfolio Slider, 2. Experience + Certificates, 3. Reviews (Last at the bottom) ─── */}
         <div className="space-y-8 pt-8 border-t border-border/60">
           {/* 1. Portfolio Slider at Bottom */}
           <ProviderPortfolioSlider providerId={provider.id} />
@@ -1055,6 +1184,9 @@ function ProviderDetailContent() {
             <ProviderExperienceCard providerId={provider.id} />
             <ProviderCertificatesGrid providerId={provider.id} />
           </div>
+
+          {/* 3. Ratings & Reviews Section (Last Section) */}
+          <ProviderReviewsSection summary={ratingSummary} reviews={reviews} />
         </div>
       </div>
 

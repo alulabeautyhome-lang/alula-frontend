@@ -35,7 +35,10 @@ import { getCategories } from '@/lib/api/services/categories/categories.service'
 import type { Category } from '@/lib/api/services/categories/categories.type'
 import { getServices } from '@/lib/api/services/services/services.service'
 import type { Service } from '@/lib/api/services/services/services.type'
+import { ratingsReviewsService } from '@/lib/api/services/ratings-review/ratings-reviews.service'
+import type { ProviderRatingSummary } from '@/lib/api/services/ratings-review/ratings-reviews.type'
 import { PageWrap } from '@/components/shared-components'
+
 
 const SERVICE_MODES: { value: ServiceMode; label: string; icon: typeof Home }[] = [
   { value: 'HOME', label: 'خدمة منزلية (مقر الخبيرة)', icon: Home },
@@ -91,6 +94,7 @@ function ProvidersContent() {
 
   // Data & Pagination States
   const [providersList, setProvidersList] = useState<ProviderListItem[]>([])
+  const [ratingsSummaries, setRatingsSummaries] = useState<Record<string, ProviderRatingSummary>>({})
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [page, setPage] = useState(1)
@@ -208,6 +212,20 @@ function ProvidersContent() {
           limit: meta.limit ?? limit,
           totalPages: meta.totalPages ?? 1,
         })
+
+        // Fetch rating summaries for providers asynchronously
+        if (items.length > 0) {
+          const summariesMap: Record<string, ProviderRatingSummary> = {}
+          await Promise.allSettled(
+            items.map(async (p) => {
+              try {
+                const s = await ratingsReviewsService.getProviderRatingSummary(p.id)
+                if (s) summariesMap[p.id] = s
+              } catch {}
+            })
+          )
+          setRatingsSummaries((prev) => ({ ...prev, ...summariesMap }))
+        }
       } catch (err: any) {
         console.error('Error fetching providers:', err)
         setError(
@@ -776,10 +794,20 @@ function ProvidersContent() {
                             {provider.providerProfile?.bio || 'خبيرة تجميل معتمدة'}
                           </p>
                         </div>
-                        <span className="flex items-center gap-1 text-xs font-semibold text-amber-500 shrink-0">
-                          <Star className="size-3.5 fill-amber-400 text-amber-400" />
-                          جديدة
-                        </span>
+                        {ratingsSummaries[provider.id] && ratingsSummaries[provider.id].totalReviews > 0 ? (
+                          <span className="flex items-center gap-1 text-xs font-semibold text-amber-500 shrink-0">
+                            <Star className="size-3.5 fill-amber-400 text-amber-400" />
+                            <span>{Number(ratingsSummaries[provider.id].averageRating).toFixed(1)}</span>
+                            <span className="text-[10px] text-muted-foreground font-normal">
+                              ({ratingsSummaries[provider.id].totalReviews})
+                            </span>
+                          </span>
+                        ) : (
+                          <span className="flex items-center gap-1 text-xs font-semibold text-amber-500 shrink-0">
+                            <Star className="size-3.5 fill-amber-400 text-amber-400" />
+                            جديدة
+                          </span>
+                        )}
                       </div>
 
                       <div className="mt-4 flex items-center gap-2 text-xs text-muted-foreground">

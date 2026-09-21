@@ -2,7 +2,7 @@
 
 import React from 'react'
 import { useAuth } from '@/lib/context/auth-context'
-import { LayoutDashboard, CalendarDays, Briefcase, MapPin, User, Image as ImageIcon } from 'lucide-react'
+import { LayoutDashboard, CalendarDays, Briefcase, MapPin, User, Image as ImageIcon, Star } from 'lucide-react'
 import Link from 'next/link'
 
 export default function ProviderDashboardPage() {
@@ -24,6 +24,13 @@ export default function ProviderDashboardPage() {
       color: 'text-emerald-600 bg-emerald-500/10',
     },
     {
+      href: '/provider/reviews',
+      icon: Star,
+      title: 'التقييمات والتعليقات',
+      desc: 'مراجعة التعليقات المعلقة والموافقة أو الرفض عليها',
+      color: 'text-amber-600 bg-amber-500/10',
+    },
+    {
       href: '/provider/areas',
       icon: MapPin,
       title: 'المدينة ومكان الخدمة',
@@ -35,14 +42,14 @@ export default function ProviderDashboardPage() {
       icon: ImageIcon,
       title: 'معرض الأعمال',
       desc: 'رفع صور ومعرض نماذج أعمالك واستعراضها وحذفها',
-      color: 'text-amber-600 bg-amber-500/10',
+      color: 'text-purple-600 bg-purple-500/10',
     },
     {
       href: '/provider/profile',
       icon: User,
       title: 'الملف الشخصي',
       desc: 'بيانات الخبيرة الشخصية والنبذة التعريفية',
-      color: 'text-purple-600 bg-purple-500/10',
+      color: 'text-sky-600 bg-sky-500/10',
     },
   ]
 

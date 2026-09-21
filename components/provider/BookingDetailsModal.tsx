@@ -3,6 +3,7 @@
 import React, { useState } from 'react'
 import { Booking } from '@/lib/api/services/bookings/bookings.type'
 import { BookingStatusBadge } from './BookingStatusBadge'
+import { formatBookingDate } from '@/lib/utils'
 import {
   X,
   Calendar,
@@ -110,7 +111,7 @@ export function BookingDetailsModal({
                 <Calendar className="size-3.5 text-primary" />
                 تاريخ الموعد
               </span>
-              <p className="font-semibold text-xs">{new Date(booking.date + 'T00:00:00').toLocaleDateString('ar-SA')}</p>
+              <p className="font-semibold text-xs">{formatBookingDate(booking.date)}</p>
             </div>
 
             <div className="rounded-2xl border border-border p-3.5 space-y-1">
