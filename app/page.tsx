@@ -18,6 +18,9 @@ import { getCategories } from '@/lib/api/services/categories/categories.service'
 import type { Category } from '@/lib/api/services/categories/categories.type'
 import { getProviders } from '@/lib/api/services/providers/providers.service'
 import type { ProviderListItem, ServiceMode } from '@/lib/api/services/providers/providers.type'
+import { ratingsReviewsService } from '@/lib/api/services/ratings-review/ratings-reviews.service'
+import type { ProviderRatingSummary } from '@/lib/api/services/ratings-review/ratings-reviews.type'
+
 
 function getCategoryImage(category: Category): string {
   return '/serv-def.jpg'
@@ -44,6 +47,7 @@ export default function HomeView() {
 
   const [categoriesList, setCategoriesList] = useState<Category[]>([])
   const [providersList, setProvidersList] = useState<ProviderListItem[]>([])
+  const [ratingsSummaries, setRatingsSummaries] = useState<Record<string, ProviderRatingSummary>>({})
   const [loadingCategories, setLoadingCategories] = useState(true)
   const [loadingProviders, setLoadingProviders] = useState(true)
 
@@ -66,6 +70,19 @@ export default function HomeView() {
           ? res
           : res?.data || res?.items || []
         setProvidersList(items || [])
+
+        if (items && items.length > 0) {
+          const summariesMap: Record<string, ProviderRatingSummary> = {}
+          await Promise.allSettled(
+            items.map(async (p) => {
+              try {
+                const s = await ratingsReviewsService.getProviderRatingSummary(p.id)
+                if (s) summariesMap[p.id] = s
+              } catch {}
+            })
+          )
+          setRatingsSummaries(summariesMap)
+        }
       } catch (err) {
         console.error('Error fetching home providers:', err)
       } finally {
@@ -355,10 +372,20 @@ export default function HomeView() {
                               {provider.providerProfile?.bio || 'خبيرة تجميل معتمدة'}
                             </p>
                           </div>
-                          <span className="flex items-center gap-1 text-xs font-semibold text-amber-500">
+                        {ratingsSummaries[provider.id] && ratingsSummaries[provider.id].totalReviews > 0 ? (
+                          <span className="flex items-center gap-1 text-xs font-semibold text-amber-500 shrink-0">
+                            <Star className="size-3.5 fill-amber-400 text-amber-400" />
+                            <span>{Number(ratingsSummaries[provider.id].averageRating).toFixed(1)}</span>
+                            <span className="text-[10px] text-muted-foreground font-normal">
+                              ({ratingsSummaries[provider.id].totalReviews})
+                            </span>
+                          </span>
+                        ) : (
+                          <span className="flex items-center gap-1 text-xs font-semibold text-amber-500 shrink-0">
                             <Star className="size-3.5 fill-amber-400 text-amber-400" />
                             جديدة
                           </span>
+                        )}
                         </div>
 
                         <div className="mt-4 flex items-center gap-2 text-xs text-muted-foreground">

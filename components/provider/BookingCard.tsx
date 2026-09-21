@@ -4,6 +4,7 @@ import React from 'react'
 import { Booking } from '@/lib/api/services/bookings/bookings.type'
 import { BookingStatusBadge } from './BookingStatusBadge'
 import { Calendar, Clock, MapPin, CreditCard, ChevronLeft, Check, X, Ban, CheckCircle } from 'lucide-react'
+import { formatBookingDate } from '@/lib/utils'
 
 interface BookingCardProps {
   booking: Booking
@@ -45,7 +46,7 @@ export function BookingCard({ booking, onViewDetails, onAccept, onReject, onCanc
           <div className="grid grid-cols-2 gap-2 pt-1 text-muted-foreground">
             <div className="flex items-center gap-1.5">
               <Calendar className="size-3.5 text-primary shrink-0" />
-              <span className="truncate">{new Date(booking.date + 'T00:00:00').toLocaleDateString('ar-SA')}</span>
+              <span className="truncate">{formatBookingDate(booking.date)}</span>
             </div>
             <div className="flex items-center gap-1.5">
               <Clock className="size-3.5 text-primary shrink-0" />

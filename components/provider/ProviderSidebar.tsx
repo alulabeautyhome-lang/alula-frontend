@@ -12,6 +12,7 @@ import {
   MapPin,
   UserCheck,
   Image as ImageIcon,
+  Star,
   LogOut,
   X,
 } from 'lucide-react'
@@ -30,6 +31,7 @@ export function ProviderSidebar({ mobileOpen, onCloseMobile }: ProviderSidebarPr
     { label: 'الحجوزات', href: '/provider/bookings', icon: CalendarDays },
     { label: 'أوقات العمل', href: '/provider/calendar', icon: Calendar },
     { label: 'خدماتي', href: '/provider/services', icon: Sparkles },
+    { label: 'التقييمات والتعليقات', href: '/provider/reviews', icon: Star },
     { label: 'المدينة ومكان الخدمة', href: '/provider/areas', icon: MapPin },
     { label: 'معرض الأعمال', href: '/provider/portfolio', icon: ImageIcon },
     { label: 'ملفي الشخصي', href: '/provider/profile', icon: UserCheck },
