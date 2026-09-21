@@ -21,13 +21,22 @@ export default function BookingsPage() {
   const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null)
   const [ratingBooking, setRatingBooking] = useState<Booking | null>(null)
 
-  const isProvider = user?.role?.toUpperCase() === 'PROVIDER'
+  const role = user?.role?.toUpperCase()
+  const isCustomer = role === 'CUSTOMER'
+  const isProvider = role === 'PROVIDER'
+  const isAdmin = role === 'ADMIN'
 
   useEffect(() => {
-    if (!isAuthLoading && isProvider) {
-      router.replace('/')
+    if (!isAuthLoading) {
+      if (!user) {
+        router.replace('/login')
+      } else if (isAdmin) {
+        router.replace('/admin')
+      } else if (isProvider) {
+        router.replace('/')
+      }
     }
-  }, [user, isAuthLoading, isProvider, router])
+  }, [user, isAuthLoading, isAdmin, isProvider, router])
 
   const fetchBookingsAndReviews = async () => {
     try {
@@ -46,9 +55,25 @@ export default function BookingsPage() {
   }
 
   useEffect(() => {
-    if (isAuthLoading || isProvider) return
+    if (isAuthLoading || !user || !isCustomer) return
     fetchBookingsAndReviews()
-  }, [isAuthLoading, isProvider])
+  }, [isAuthLoading, user, isCustomer])
+
+  if (isAuthLoading || !user || !isCustomer) {
+    return (
+      <PageWrap eyebrow="مساحتك الخاصة" title="حجوزاتي">
+        <div className="flex flex-col items-center justify-center py-20 gap-3">
+          <Loader2 className="size-8 animate-spin text-primary" />
+          {!isAuthLoading && !user && (
+            <p className="text-sm font-medium text-muted-foreground">جاري تحويل الزائر إلى صفحة تسجيل الدخول...</p>
+          )}
+          {!isAuthLoading && isAdmin && (
+            <p className="text-sm font-medium text-muted-foreground">جاري تحويل مدير المنصة إلى لوحة الإدارة...</p>
+          )}
+        </div>
+      </PageWrap>
+    )
+  }
 
   const myReviewsMap = useMemo(() => {
     const map: Record<string, MyReview> = {}
@@ -57,16 +82,6 @@ export default function BookingsPage() {
     })
     return map
   }, [myReviews])
-
-  if (isAuthLoading || isProvider) {
-    return (
-      <PageWrap eyebrow="مساحتك الخاصة" title="حجوزاتي">
-        <div className="flex flex-col items-center justify-center py-20">
-          <Loader2 className="size-8 animate-spin text-primary" />
-        </div>
-      </PageWrap>
-    )
-  }
 
   const filteredBookings = bookings.filter((b) => {
     const isPast = ['COMPLETED', 'CANCELLED', 'REJECTED', 'EXPIRED'].includes(b.status)

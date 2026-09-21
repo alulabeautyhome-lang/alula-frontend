@@ -185,7 +185,7 @@ export function Header() {
                   <span>حسابي</span>
                 </Link>
 
-                {!isRoleProvider && (
+                {!isRoleProvider && !isRoleAdmin && (
                   <Link
                     href="/bookings"
                     onClick={() => setUserDropdownOpen(false)}
@@ -310,7 +310,7 @@ export function Header() {
                 <span>الإشعارات</span>
               </button>
 
-              {!isRoleProvider && (
+              {!isRoleProvider && !isRoleAdmin && (
                 <Link
                   href="/bookings"
                   onClick={() => setMobileMenu(false)}
