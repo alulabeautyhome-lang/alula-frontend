@@ -24,34 +24,65 @@ export default function ProfileLayout({
   const pathname = usePathname()
   const { user, isLoading: isAuthLoading } = useAuth()
 
-  const isProvider = user?.role === 'PROVIDER'
+  const role = user?.role?.toUpperCase()
+  const isProvider = role === 'PROVIDER'
+  const isAdmin = role === 'ADMIN'
 
-  // Redirect ADMIN away from customer/provider profile section
-  // Redirect PROVIDER entirely to their dashboard (per user request: providers shouldn't have personal profile)
+  // Redirect Guest (not logged in) to /login
+  // Redirect ADMIN to /admin
+  // Redirect PROVIDER to /provider/dashboard
   useEffect(() => {
     if (!isAuthLoading) {
-      if (user?.role === 'ADMIN') {
-        router.replace('/')
+      if (!user) {
+        router.replace('/login')
+      } else if (isAdmin) {
+        router.replace('/admin')
       } else if (isProvider) {
         router.replace('/provider/dashboard')
       }
     }
-  }, [user, isAuthLoading, router, isProvider])
+  }, [user, isAuthLoading, router, isAdmin, isProvider])
 
-  if (!isAuthLoading && user?.role === 'ADMIN') {
+  if (isAuthLoading) {
     return (
       <PageWrap eyebrow="التحويل" title="إعادة التوجيه">
         <div className="flex flex-col items-center justify-center py-20 gap-3">
           <Loader2 className="size-8 animate-spin text-primary" />
           <p className="text-sm font-medium text-muted-foreground">
-            جاري تحويل مدير المنصة إلى الصفحة الرئيسية...
+            جاري التحقق من الحساب...
           </p>
         </div>
       </PageWrap>
     )
   }
 
-  if (!isAuthLoading && isProvider) {
+  if (!user) {
+    return (
+      <PageWrap eyebrow="التحويل" title="إعادة التوجيه">
+        <div className="flex flex-col items-center justify-center py-20 gap-3">
+          <Loader2 className="size-8 animate-spin text-primary" />
+          <p className="text-sm font-medium text-muted-foreground">
+            جاري تحويل الزائر إلى صفحة تسجيل الدخول...
+          </p>
+        </div>
+      </PageWrap>
+    )
+  }
+
+  if (isAdmin) {
+    return (
+      <PageWrap eyebrow="التحويل" title="إعادة التوجيه">
+        <div className="flex flex-col items-center justify-center py-20 gap-3">
+          <Loader2 className="size-8 animate-spin text-primary" />
+          <p className="text-sm font-medium text-muted-foreground">
+            جاري تحويل مدير المنصة إلى لوحة الإدارة...
+          </p>
+        </div>
+      </PageWrap>
+    )
+  }
+
+  if (isProvider) {
     return (
       <PageWrap eyebrow="التحويل" title="إعادة التوجيه">
         <div className="flex flex-col items-center justify-center py-20 gap-3">

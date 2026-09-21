@@ -14,18 +14,35 @@ function DashboardInnerLayout({ children }: { children: React.ReactNode }) {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false)
   const { toast, clearToast } = useProviderStore()
 
+  const role = user?.role?.toUpperCase()
+
   useEffect(() => {
     if (!isLoading) {
-      if (user?.role === 'ADMIN') {
-        router.replace('/')
-      } else if (user?.role && user.role !== 'PROVIDER') {
+      if (!user) {
+        router.replace('/login')
+      } else if (role === 'ADMIN') {
+        router.replace('/admin')
+      } else if (role !== 'PROVIDER') {
         router.replace('/profile/personal')
       }
     }
-  }, [user, isLoading, router])
+  }, [user, role, isLoading, router])
 
-  if (!isLoading && (user?.role === 'ADMIN' || (user?.role && user.role !== 'PROVIDER'))) {
-    return null
+  if (isLoading || !user || role !== 'PROVIDER') {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background">
+        <div className="flex flex-col items-center gap-3">
+          <span className="size-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+          <p className="text-sm font-medium text-muted-foreground">
+            {isLoading
+              ? 'جارٍ التحقق من الصلاحيات...'
+              : !user
+              ? 'جاري تحويل الزائر إلى صفحة تسجيل الدخول...'
+              : 'جاري إعادة التوجيه...'}
+          </p>
+        </div>
+      </div>
+    )
   }
 
   return (

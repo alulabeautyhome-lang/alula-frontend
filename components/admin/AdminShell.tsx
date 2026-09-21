@@ -38,8 +38,10 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!isLoading) {
-      if (!user || user.role?.toUpperCase() !== 'ADMIN') {
+      if (!user) {
         router.replace('/login')
+      } else if (user.role?.toUpperCase() !== 'ADMIN') {
+        router.replace('/')
       }
     }
   }, [user, isLoading, router])
@@ -49,7 +51,9 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       <div className="flex min-h-screen items-center justify-center bg-background">
         <div className="flex flex-col items-center gap-3">
           <span className="size-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-          <p className="text-sm font-medium text-muted-foreground">جارٍ التحقق من الصلاحيات...</p>
+          <p className="text-sm font-medium text-muted-foreground">
+            {!user ? 'جاري تحويل الزائر إلى صفحة تسجيل الدخول...' : 'جارٍ التحقق من الصلاحيات...'}
+          </p>
         </div>
       </div>
     )
