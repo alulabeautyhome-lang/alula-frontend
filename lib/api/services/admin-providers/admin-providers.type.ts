@@ -15,6 +15,7 @@ export interface AdminProviderProfile {
     locationLongitude: number | null
     salonName: string | null
     serviceCityId: string
+    rejectionReason?: string | null
     serviceCity: {
         id: string
         name: string
@@ -63,6 +64,7 @@ export interface AdminProvider {
     profileImage: string | null
     role: 'PROVIDER'
     providerStatus: ProviderStatus
+    rejectionReason?: string | null
     isActive: boolean
     createdAt: string
     updatedAt: string

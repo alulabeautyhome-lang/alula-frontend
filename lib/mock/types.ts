@@ -107,6 +107,7 @@ export interface Provider {
   portfolio: string[]
   certificates?: string[]
   status: ProviderStatus
+  rejectionReason?: string
   rating: number
   reviewsCount: number
   createdAt: string

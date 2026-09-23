@@ -16,8 +16,10 @@ export interface GetProvidersParams {
     page?: number
     limit?: number
 }
+
 export interface ProviderProfile {
     id: string
+    userId: string
     bio: string | null
     serviceMode: ServiceMode
     serviceCityId: string
@@ -25,9 +27,12 @@ export interface ProviderProfile {
     locationLatitude: number | string | null
     locationLongitude: number | string | null
     salonName: string | null
+    providerStatus: 'PENDING' | 'APPROVED' | 'REJECTED' | 'SUSPENDED' | null
+    rejectionReason: string | null
     createdAt: string
     updatedAt: string
 }
+
 
 export interface UpdateProviderProfileData {
     bio?: string

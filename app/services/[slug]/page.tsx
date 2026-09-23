@@ -45,7 +45,7 @@ export default function ServiceDetailPage() {
     const info = getProviderServiceInfo(providerId, service.id)
     if (!info) return
     setBooking({
-      serviceId: service.id,
+      providerServiceId: `${providerId}-${service.id}`,
       serviceName: service.name,
       providerId,
       providerName,

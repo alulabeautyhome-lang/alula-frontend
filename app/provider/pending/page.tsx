@@ -26,23 +26,58 @@ export default function ProviderPendingPage() {
       <div className="relative w-full max-w-2xl rounded-3xl border border-border bg-card p-6 sm:p-10 shadow-xl text-center space-y-6">
         {/* Status Icon */}
         <div className="relative mx-auto size-24">
-          <div className="grid size-24 place-items-center rounded-full bg-amber-500/10 text-amber-600 border border-amber-500/20 shadow-inner">
-            <Clock className="size-12 animate-pulse" />
-          </div>
+          {provider.status === 'rejected' ? (
+            <div className="grid size-24 place-items-center rounded-full bg-rose-500/10 text-rose-600 border border-rose-500/20 shadow-inner">
+              <XCircle className="size-12 animate-bounce" />
+            </div>
+          ) : (
+            <div className="grid size-24 place-items-center rounded-full bg-amber-500/10 text-amber-600 border border-amber-500/20 shadow-inner">
+              <Clock className="size-12 animate-pulse" />
+            </div>
+          )}
         </div>
 
         {/* Title */}
         <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/10 border border-amber-500/20 px-3.5 py-1 text-xs font-bold text-amber-700">
-            حالة الطلب: قيد المراجعة
-          </span>
-          <h1 className="mt-3 font-serif text-3xl sm:text-4xl font-bold text-foreground">
-            حسابك قيد المراجعة
-          </h1>
-          <p className="mt-2.5 max-w-md mx-auto text-xs sm:text-sm text-muted-foreground leading-7">
-            تم استلام بياناتك بنجاح، وسيتم مراجعة طلب الانضمام من قبل إدارة المنصة. سيتم تفعيل حسابك بعد الموافقة.
-          </p>
+          {provider.status === 'rejected' ? (
+            <>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-500/10 border border-rose-500/20 px-3.5 py-1 text-xs font-bold text-rose-700">
+                حالة الطلب: مرفوض
+              </span>
+              <h1 className="mt-3 font-serif text-3xl sm:text-4xl font-bold text-foreground">
+                تم رفض طلب الانضمام
+              </h1>
+              <p className="mt-2.5 max-w-md mx-auto text-xs sm:text-sm text-muted-foreground leading-7">
+                تم مراجعة طلبك من قبل إدارة المنصة ولكن تم رفضه للأسباب الموضحة أدناه. يمكنك تعديل البيانات واستكمالها.
+              </p>
+            </>
+          ) : (
+            <>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/10 border border-amber-500/20 px-3.5 py-1 text-xs font-bold text-amber-700">
+                حالة الطلب: قيد المراجعة
+              </span>
+              <h1 className="mt-3 font-serif text-3xl sm:text-4xl font-bold text-foreground">
+                حسابك قيد المراجعة
+              </h1>
+              <p className="mt-2.5 max-w-md mx-auto text-xs sm:text-sm text-muted-foreground leading-7">
+                تم استلام بياناتك بنجاح، وسيتم مراجعة طلب الانضمام من قبل إدارة المنصة. سيتم تفعيل حسابك بعد الموافقة.
+              </p>
+            </>
+          )}
         </div>
+
+        {/* Rejection Reason Card */}
+        {provider.status === 'rejected' && (
+          <div className="rounded-2xl border border-rose-200 bg-rose-50/70 dark:bg-rose-950/30 p-5 text-start space-y-2 shadow-xs">
+            <div className="flex items-center gap-2 text-rose-700 dark:text-rose-400 font-bold text-xs sm:text-sm">
+              <ShieldAlert className="size-5 shrink-0 text-rose-600" />
+              <span>سبب الرفض الصادر من الإدارة:</span>
+            </div>
+            <p className="text-xs sm:text-sm text-rose-700 dark:text-rose-300 font-semibold leading-6 ps-7">
+              {provider.rejectionReason || 'يرجى استكمال بيانات الملف الشخصي وإضافة الخدمات المطلوبة.'}
+            </p>
+          </div>
+        )}
 
         {/* Basic Account Summary Box */}
         <div className="rounded-2xl border border-border bg-muted/30 p-5 text-start space-y-3 text-xs">
@@ -81,15 +116,24 @@ export default function ProviderPendingPage() {
             اختبار نموذج النظام (Demo Controls)
           </p>
           <p className="text-[11px] text-primary/80">
-            يمكنك محاكاة موافقة الإدارة وتفعيل الحساب فوراً للانتقال إلى لوحة تحكم الخبيرة:
+            يمكنك محاكاة موافقة الإدارة أو رفض الطلب مع السبب تجريبياً:
           </p>
-          <button
-            onClick={handleDemoApprove}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-emerald-700 transition-all"
-          >
-            <CheckCircle2 className="size-4" />
-            تفعيل الحساب والانتقال للوحة التحكم (موافقة تجريبية)
-          </button>
+          <div className="flex flex-wrap items-center gap-2 pt-1">
+            <button
+              onClick={handleDemoApprove}
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-emerald-700 transition-all"
+            >
+              <CheckCircle2 className="size-4" />
+              قبول وتفعيل الحساب
+            </button>
+            <button
+              onClick={() => setProviderStatus('rejected', 'يرجى استكمال بيانات الملف الشخصي وإضافة الخدمات المطلوبة.')}
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-rose-600 px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-rose-700 transition-all"
+            >
+              <XCircle className="size-4" />
+              محاكاة الرفض مع سبب الرفض
+            </button>
+          </div>
         </div>
 
         {/* Actions */}

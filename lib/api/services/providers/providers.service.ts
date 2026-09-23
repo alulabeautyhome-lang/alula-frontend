@@ -44,6 +44,14 @@ export async function updateMyProviderProfile(
     return response.data
 }
 
+export async function resubmitProviderApplication(): Promise<ProviderProfile> {
+    const response = await httpClient.patch<ProviderProfile>(
+        '/providers/me/resubmit'
+    )
+
+    return response.data
+}
+
 export async function getMyWorkingHours(): Promise<WorkingHour[]> {
     const response = await httpClient.get<WorkingHour[]>(
         '/providers/me/working-hours'
