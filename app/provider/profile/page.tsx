@@ -10,6 +10,7 @@ import {
 import {
   getMyProviderProfile,
   updateMyProviderProfile,
+  resubmitProviderApplication,
 } from '@/lib/api/services/providers/providers.service'
 import { certificatesService } from '@/lib/api/services/certificates/certificates.service'
 import type { Certificate } from '@/lib/api/services/certificates/certificates.type'
@@ -33,6 +34,11 @@ import {
   X,
   Eye,
   AlertCircle,
+  Clock,
+  XCircle,
+  AlertTriangle,
+  RotateCcw,
+  ShieldAlert,
 } from 'lucide-react'
 
 const INPUT_CLS =
@@ -524,6 +530,153 @@ function CertificatesSection() {
   )
 }
 
+/* ─── Account Status Section ─────────────────────────── */
+function AccountStatusSection({
+  providerProfile,
+  onResubmitted,
+}: {
+  providerProfile: ProviderProfile
+  onResubmitted: (updated: ProviderProfile) => void
+}) {
+  const [submitting, setSubmitting] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [successMsg, setSuccessMsg] = useState<string | null>(null)
+
+  const handleResubmit = async () => {
+    setSubmitting(true)
+    setError(null)
+    setSuccessMsg(null)
+    try {
+      const res = await resubmitProviderApplication()
+      onResubmitted(res)
+      setSuccessMsg('تم إعادة إرسال طلب الانضمام إلى الإدارة بنجاح. الحساب الآن قيد المراجعة.')
+    } catch (err: any) {
+      setError(getErrorMessage(err, 'حدث خطأ أثناء إعادة إرسال الطلب'))
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const status = providerProfile.providerStatus || 'PENDING'
+
+  return (
+    <Section title="حالة الحساب" icon={ShieldAlert}>
+      {successMsg && (
+        <div className="rounded-xl border border-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 p-3.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300 flex items-center gap-2">
+          <CheckCircle2 className="size-4 shrink-0 text-emerald-600" />
+          <span>{successMsg}</span>
+        </div>
+      )}
+
+      {error && (
+        <div className="rounded-xl border border-rose-300 bg-rose-50 dark:bg-rose-950/40 p-3.5 text-xs text-rose-700 dark:text-rose-400 flex items-center gap-2">
+          <AlertCircle className="size-4 shrink-0 text-rose-600" />
+          <span>{error}</span>
+        </div>
+      )}
+
+      {status === 'APPROVED' && (
+        <div className="flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/70 dark:bg-emerald-950/30 p-4">
+          <div className="flex size-10 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-600 shrink-0">
+            <CheckCircle2 className="size-5" />
+          </div>
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="font-bold text-sm text-foreground">الحساب مقبول ومفعّل</span>
+              <span className="rounded-full bg-emerald-100 dark:bg-emerald-900/50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
+                مقبول
+              </span>
+            </div>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              يمكنك استقبال وحجز الطلبات والخدمات على المنصة بشكل طبيعي.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {status === 'PENDING' && (
+        <div className="flex items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50/70 dark:bg-amber-950/30 p-4">
+          <div className="flex size-10 items-center justify-center rounded-xl bg-amber-500/15 text-amber-600 shrink-0">
+            <Clock className="size-5 animate-pulse" />
+          </div>
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="font-bold text-sm text-foreground">الحساب قيد المراجعة</span>
+              <span className="rounded-full bg-amber-100 dark:bg-amber-900/50 px-2.5 py-0.5 text-[11px] font-bold text-amber-700 dark:text-amber-300">
+                قيد الانتظار
+              </span>
+            </div>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              طلبك تحت المراجعة من قبل إدارة المنصة. سيتم إشعارك فور الموافقة والتفعيل.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {status === 'REJECTED' && (
+        <div className="rounded-2xl border border-rose-200 bg-rose-50/80 dark:bg-rose-950/40 p-4 space-y-3">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="flex size-10 items-center justify-center rounded-xl bg-rose-500/15 text-rose-600 shrink-0">
+                <XCircle className="size-5" />
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="font-bold text-sm text-foreground">تم رفض طلب الانضمام</span>
+                  <span className="rounded-full bg-rose-100 dark:bg-rose-900/50 px-2.5 py-0.5 text-[11px] font-bold text-rose-700 dark:text-rose-300">
+                    مرفوض
+                  </span>
+                </div>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  يرجى مراجعة سبب الرفض، وتعديل بياناتك، ثم إعادة إرسال الطلب للإدارة.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="rounded-xl bg-background/80 border border-rose-200 dark:border-rose-900/50 p-3 space-y-1 text-xs">
+            <span className="font-bold text-rose-700 dark:text-rose-400 block">سبب الرفض:</span>
+            <p className="text-foreground leading-6">
+              {providerProfile.rejectionReason || 'يرجى استكمال بيانات الملف الشخصي وإضافة الخدمات المطلوبة.'}
+            </p>
+          </div>
+
+          <div className="flex justify-end pt-1">
+            <button
+              type="button"
+              onClick={handleResubmit}
+              disabled={submitting}
+              className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-primary-foreground hover:bg-primary/90 shadow-xs transition-all disabled:opacity-60"
+            >
+              {submitting ? <Loader2 className="size-4 animate-spin" /> : <RotateCcw className="size-4" />}
+              {submitting ? 'جاري إعادة الإرسال...' : 'إعادة إرسال الطلب للإدارة'}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {status === 'SUSPENDED' && (
+        <div className="flex items-center gap-3 rounded-2xl border border-rose-200 bg-rose-50/70 dark:bg-rose-950/30 p-4">
+          <div className="flex size-10 items-center justify-center rounded-xl bg-rose-500/15 text-rose-600 shrink-0">
+            <AlertTriangle className="size-5" />
+          </div>
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="font-bold text-sm text-foreground">الحساب معلّق</span>
+              <span className="rounded-full bg-rose-100 dark:bg-rose-900/50 px-2.5 py-0.5 text-[11px] font-bold text-rose-700 dark:text-rose-300">
+                معلّق
+              </span>
+            </div>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              تم إيقاف الحساب مؤقتاً. يرجى التواصل مع إدارة المنصة لمزيد من التفاصيل.
+            </p>
+          </div>
+        </div>
+      )}
+    </Section>
+  )
+}
+
 /* ─── Main Page ───────────────────────────────────────── */
 export default function ProviderProfilePage() {
   const { updateUser } = useAuth()
@@ -619,6 +772,23 @@ export default function ProviderProfilePage() {
           {saving ? 'جاري الحفظ...' : saved ? 'تم الحفظ ✓' : 'حفظ التغييرات'}
         </button>
       </div>
+
+      {providerProfile && (
+        <AccountStatusSection
+          providerProfile={providerProfile}
+          onResubmitted={updated => {
+            setProviderProfile(prev =>
+              prev
+                ? {
+                    ...prev,
+                    providerStatus: (updated as any).providerStatus || 'PENDING',
+                    rejectionReason: (updated as any).rejectionReason ?? null,
+                  }
+                : prev
+            )
+          }}
+        />
+      )}
 
       {error && (
         <div className="rounded-2xl border border-rose-300 bg-rose-50 dark:bg-rose-950/30 px-4 py-3 text-sm text-rose-700 dark:text-rose-400">

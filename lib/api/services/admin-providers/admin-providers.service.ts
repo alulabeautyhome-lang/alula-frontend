@@ -21,10 +21,12 @@ export async function approveProvider(
 }
 
 export async function rejectProvider(
-    id: string
+    id: string,
+    reason?: string
 ): Promise<AdminProvider> {
     const response = await httpClient.patch<AdminProvider>(
-        `/providers/${id}/reject`
+        `/providers/${id}/reject`,
+        reason ? { reason } : {}
     )
 
     return response.data

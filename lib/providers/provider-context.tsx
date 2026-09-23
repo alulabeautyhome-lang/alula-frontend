@@ -27,7 +27,7 @@ import { authService } from '@/lib/api/services/auth/auth.service'
 interface ProviderContextType {
   // Current provider state
   provider: Provider
-  setProviderStatus: (status: ProviderStatus) => void
+  setProviderStatus: (status: ProviderStatus, reason?: string) => void
   updateProfile: (data: Partial<Provider>) => void
 
   // Bookings
@@ -199,10 +199,11 @@ export function ProviderProvider({
 
   // ── Provider Actions ─────────────────────────────────────────────
 
-  const setProviderStatus = (status: ProviderStatus) => {
+  const setProviderStatus = (status: ProviderStatus, reason?: string) => {
     setProvider(prev => ({
       ...prev,
       status,
+      rejectionReason: reason ?? prev.rejectionReason,
     }))
 
     const statusTextMap: Record<ProviderStatus, string> = {

@@ -104,41 +104,52 @@ function ProviderRow({
     SUSPENDED: { label: 'موقوفة', color: 'bg-muted text-muted-foreground', dot: 'bg-muted-foreground/50' },
   }
   const statusInfo = statusMap[provider.providerStatus] || { label: provider.providerStatus, color: 'bg-muted text-muted-foreground', dot: 'bg-muted-foreground/50' }
+  const rejectionReason = provider.rejectionReason || provider.providerProfile?.rejectionReason
 
   return (
-    <div className="flex items-center gap-3 rounded-2xl border border-border p-4 transition-all duration-200 hover:border-primary/30 hover:bg-muted/50 hover:shadow-sm">
-      <div className="grid size-11 shrink-0 place-items-center rounded-2xl bg-secondary text-sm font-bold text-primary">
-        {provider.name.slice(0, 1)}
-      </div>
-      <div className="min-w-0 flex-1">
-        <p className="truncate font-semibold">{provider.name}</p>
-        <p className="mt-0.5 truncate text-xs text-muted-foreground">
-          {provider.email} · {formattedDate}
-        </p>
-      </div>
-      {/* Status: dot on mobile, full badge on sm+ */}
-      <span className={`inline-flex sm:hidden size-2.5 rounded-full shrink-0 ${statusInfo.dot}`} title={statusInfo.label} />
-      <span className={`hidden sm:inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold ${statusInfo.color}`}>
-        {statusInfo.label}
-      </span>
-      {provider.providerStatus === 'PENDING' ? (
-        <div className="flex items-center gap-2">
-          <Button size="sm" variant="outline" onClick={onReject} disabled={isActioning} className="h-8 text-rose-600 hover:bg-rose-50 hover:text-rose-700 border-rose-200">رفض</Button>
-          <Button size="sm" onClick={onApprove} disabled={isActioning} className="h-8 bg-emerald-600 hover:bg-emerald-700 text-white">قبول</Button>
+    <div className="flex flex-col sm:flex-row sm:items-center gap-3 rounded-2xl border border-border p-4 transition-all duration-200 hover:border-primary/30 hover:bg-muted/50 hover:shadow-sm">
+      <div className="flex items-center gap-3 min-w-0 flex-1">
+        <div className="grid size-11 shrink-0 place-items-center rounded-2xl bg-secondary text-sm font-bold text-primary">
+          {provider.name.slice(0, 1)}
         </div>
-      ) : (
-        <div className="flex items-center gap-2">
-          <span className="hidden text-xs text-muted-foreground sm:inline">
-            {provider.isActive ? 'حساب نشط' : 'حساب معطل'}
-          </span>
-          <ToggleSwitch
-            checked={provider.isActive}
-            loading={isToggling}
-            onChange={onToggleActive}
-            label={provider.isActive ? 'تعطيل الحساب' : 'تفعيل الحساب'}
-          />
+        <div className="min-w-0 flex-1">
+          <p className="truncate font-semibold">{provider.name}</p>
+          <p className="mt-0.5 truncate text-xs text-muted-foreground">
+            {provider.email} · {formattedDate}
+          </p>
+          {provider.providerStatus === 'REJECTED' && rejectionReason && (
+            <p className="mt-1 text-xs text-rose-600 dark:text-rose-400 font-medium">
+              <span className="font-bold">سبب الرفض: </span>
+              {rejectionReason}
+            </p>
+          )}
         </div>
-      )}
+      </div>
+      <div className="flex items-center justify-between sm:justify-end gap-3 pt-2 sm:pt-0 border-t sm:border-t-0 border-border/50">
+        {/* Status: dot on mobile, full badge on sm+ */}
+        <span className={`inline-flex sm:hidden size-2.5 rounded-full shrink-0 ${statusInfo.dot}`} title={statusInfo.label} />
+        <span className={`hidden sm:inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold ${statusInfo.color}`}>
+          {statusInfo.label}
+        </span>
+        {provider.providerStatus === 'PENDING' ? (
+          <div className="flex items-center gap-2">
+            <Button size="sm" variant="outline" onClick={onReject} disabled={isActioning} className="h-8 text-rose-600 hover:bg-rose-50 hover:text-rose-700 border-rose-200">رفض</Button>
+            <Button size="sm" onClick={onApprove} disabled={isActioning} className="h-8 bg-emerald-600 hover:bg-emerald-700 text-white">قبول</Button>
+          </div>
+        ) : (
+          <div className="flex items-center gap-2">
+            <span className="hidden text-xs text-muted-foreground sm:inline">
+              {provider.isActive ? 'حساب نشط' : 'حساب معطل'}
+            </span>
+            <ToggleSwitch
+              checked={provider.isActive}
+              loading={isToggling}
+              onChange={onToggleActive}
+              label={provider.isActive ? 'تعطيل الحساب' : 'تفعيل الحساب'}
+            />
+          </div>
+        )}
+      </div>
     </div>
   )
 }
@@ -587,6 +598,10 @@ export function AdminManagement({ kind }: { kind: Kind }) {
     } catch (err) { toast.error(getErrorMessage(err, 'فشل إضافة الخدمة')) }
   }
 
+  // ── Reject provider modal state ──
+  const [rejectingProv, setRejectingProv] = useState<AdminProvider | null>(null)
+  const [rejectionReasonInput, setRejectionReasonInput] = useState('يرجى استكمال بيانات الملف الشخصي وإضافة الخدمات المطلوبة.')
+
   /* ── handle provider actions ── */
   const handleApproveProvider = async (id: string) => {
     setProvActionIds((prev) => new Set(prev).add(id))
@@ -598,10 +613,10 @@ export function AdminManagement({ kind }: { kind: Kind }) {
     finally { setProvActionIds((prev) => { const s = new Set(prev); s.delete(id); return s }) }
   }
 
-  const handleRejectProvider = async (id: string) => {
+  const handleRejectProvider = async (id: string, reason?: string) => {
     setProvActionIds((prev) => new Set(prev).add(id))
     try {
-      const updated = await rejectProvider(id)
+      const updated = await rejectProvider(id, reason)
       setProviders((prev) => prev.map((p) => p.id === id ? updated : p))
       toast.success('تم رفض الخبيرة')
     } catch (err) { toast.error(getErrorMessage(err, 'فشل رفض الخبيرة')) }
@@ -728,7 +743,10 @@ export function AdminManagement({ kind }: { kind: Kind }) {
                       key={prov.id}
                       provider={prov}
                       onApprove={() => handleApproveProvider(prov.id)}
-                      onReject={() => handleRejectProvider(prov.id)}
+                      onReject={() => {
+                        setRejectingProv(prov)
+                        setRejectionReasonInput('يرجى استكمال بيانات الملف الشخصي وإضافة الخدمات المطلوبة.')
+                      }}
                       onToggleActive={() => handleToggleProvider(prov.id)}
                       isToggling={provTogglingIds.has(prov.id)}
                       isActioning={provActionIds.has(prov.id)}
@@ -844,6 +862,56 @@ export function AdminManagement({ kind }: { kind: Kind }) {
                 <Button onClick={handleAdd}>
                   <Check data-icon="inline-start" />
                   حفظ
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
+      {/* Reject Provider Modal */}
+      {rejectingProv && (
+        <div className="fixed inset-0 z-50 grid place-items-center bg-foreground/30 p-4 animate-in fade-in">
+          <Card className="w-full max-w-md shadow-2xl">
+            <CardHeader className="flex-row items-center justify-between pb-2">
+              <CardTitle className="text-base font-bold text-rose-600">رفض طلب الخبيرة</CardTitle>
+              <Button variant="ghost" size="icon" onClick={() => setRejectingProv(null)} aria-label="إغلاق">
+                <X />
+              </Button>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-4">
+              <p className="text-xs text-muted-foreground">
+                يرجى تحديد سبب رفض طلب انضمام الخبيرة <strong className="text-foreground font-semibold">{rejectingProv.name}</strong>:
+              </p>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-foreground">سبب الرفض <span className="text-rose-500">*</span></label>
+                <textarea
+                  rows={3}
+                  value={rejectionReasonInput}
+                  onChange={(e) => setRejectionReasonInput(e.target.value)}
+                  placeholder="ادخلي سبب الرفض..."
+                  className="w-full rounded-xl border border-input bg-background p-3 text-xs outline-none focus:border-primary focus:ring-2 focus:ring-primary/30 resize-none"
+                  dir="auto"
+                />
+              </div>
+
+              <div className="flex justify-end gap-2 pt-2">
+                <Button variant="outline" size="sm" onClick={() => setRejectingProv(null)}>إلغاء</Button>
+                <Button
+                  size="sm"
+                  onClick={() => {
+                    const trimmed = rejectionReasonInput.trim()
+                    if (!trimmed) {
+                      toast.error('يرجى كتابة سبب الرفض')
+                      return
+                    }
+                    handleRejectProvider(rejectingProv.id, trimmed)
+                    setRejectingProv(null)
+                  }}
+                  className="bg-rose-600 hover:bg-rose-700 text-white"
+                >
+                  تأكيد الرفض
                 </Button>
               </div>
             </CardContent>
