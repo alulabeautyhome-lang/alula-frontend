@@ -4,7 +4,8 @@ import React, { useEffect, useState } from 'react'
 import { getMyProviderProfile, updateMyProviderProfile } from '@/lib/api/services/providers/providers.service'
 import type { ProviderProfile } from '@/lib/api/services/providers/providers.type'
 import { useAuth } from '@/lib/context/auth-context'
-import { Loader2, CheckCircle2, User, FileText } from 'lucide-react'
+import { Loader2, CheckCircle2, User, FileText, AlertCircle } from 'lucide-react'
+import { getErrorMessage } from '@/lib/utils'
 
 export function ProfileSettingsTab() {
   const { user, updateUser } = useAuth()
@@ -12,6 +13,7 @@ export function ProfileSettingsTab() {
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [successMsg, setSuccessMsg] = useState('')
+  const [errorMsg, setErrorMsg] = useState('')
 
   // Form states
   const [name, setName] = useState(user?.name || '')
@@ -29,6 +31,7 @@ export function ProfileSettingsTab() {
         setServiceMode(data.serviceMode || 'CLIENT_HOME')
       } catch (error) {
         console.error('Failed to load provider profile:', error)
+        setErrorMsg(getErrorMessage(error, 'تعذّر تحميل بيانات الملف الشخصي'))
       } finally {
         setLoading(false)
       }
@@ -40,21 +43,21 @@ export function ProfileSettingsTab() {
     e.preventDefault()
     setSaving(true)
     setSuccessMsg('')
+    setErrorMsg('')
     try {
       await updateMyProviderProfile({
         bio,
         salonName,
         serviceMode
       })
-      // Also update user name in auth context if needed, though profile endpoint only updates provider profile.
-      // Usually user name is updated via users.service, let's just update context for now.
       if (name !== user?.name) {
-        updateUser({ name }) // Ideally requires an API call to update user name
+        updateUser({ name })
       }
       setSuccessMsg('تم حفظ التغييرات بنجاح!')
       setTimeout(() => setSuccessMsg(''), 3000)
     } catch (error) {
       console.error('Failed to update profile:', error)
+      setErrorMsg(getErrorMessage(error, 'فشل حفظ التغييرات'))
     } finally {
       setSaving(false)
     }
@@ -71,6 +74,13 @@ export function ProfileSettingsTab() {
         المعلومات الشخصية
       </h2>
       
+      {errorMsg && (
+        <div className="mb-6 p-4 bg-destructive/10 border border-destructive/20 rounded-xl text-destructive flex items-center gap-3">
+          <AlertCircle className="size-5" />
+          <span className="font-semibold text-sm">{errorMsg}</span>
+        </div>
+      )}
+
       {successMsg && (
         <div className="mb-6 p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-emerald-600 flex items-center gap-3">
           <CheckCircle2 className="size-5" />

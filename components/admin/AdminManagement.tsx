@@ -33,6 +33,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { toast } from 'sonner'
+import { getErrorMessage } from '@/lib/utils'
 
 type Kind = 'providers' | 'categories' | 'services'
 
@@ -493,7 +494,7 @@ export function AdminManagement({ kind }: { kind: Kind }) {
     setProvLoading(true)
     getAllProvidersForAdmin()
       .then(setProviders)
-      .catch(() => setProvError('تعذّر تحميل الخبيرات'))
+      .catch((err) => setProvError(getErrorMessage(err, 'تعذّر تحميل الخبيرات')))
       .finally(() => setProvLoading(false))
   }, [kind])
 
@@ -503,7 +504,7 @@ export function AdminManagement({ kind }: { kind: Kind }) {
     setCatLoading(kind === 'categories')
     getAllCategoriesForAdmin()
       .then(setCategories)
-      .catch(() => { if (kind === 'categories') setCatError('تعذّر تحميل التصنيفات') })
+      .catch((err) => { if (kind === 'categories') setCatError(getErrorMessage(err, 'تعذّر تحميل التصنيفات')) })
       .finally(() => setCatLoading(false))
   }, [kind])
 
@@ -513,7 +514,7 @@ export function AdminManagement({ kind }: { kind: Kind }) {
     setSvcLoading(true)
     getAllServicesForAdmin()
       .then(setServices)
-      .catch(() => setSvcError('تعذّر تحميل الخدمات'))
+      .catch((err) => setSvcError(getErrorMessage(err, 'تعذّر تحميل الخدمات')))
       .finally(() => setSvcLoading(false))
   }, [kind])
 
@@ -571,7 +572,7 @@ export function AdminManagement({ kind }: { kind: Kind }) {
         setCategories((prev) => [created, ...prev])
         toast.success('تمت إضافة التصنيف بنجاح')
         resetAddModal()
-      } catch { toast.error('فشل إضافة التصنيف') }
+      } catch (err) { toast.error(getErrorMessage(err, 'فشل إضافة التصنيف')) }
       return
     }
 
@@ -583,7 +584,7 @@ export function AdminManagement({ kind }: { kind: Kind }) {
       setServices((prev) => [created, ...prev])
       toast.success('تمت إضافة الخدمة بنجاح')
       resetAddModal()
-    } catch { toast.error('فشل إضافة الخدمة') }
+    } catch (err) { toast.error(getErrorMessage(err, 'فشل إضافة الخدمة')) }
   }
 
   /* ── handle provider actions ── */
@@ -593,7 +594,7 @@ export function AdminManagement({ kind }: { kind: Kind }) {
       const updated = await approveProvider(id)
       setProviders((prev) => prev.map((p) => p.id === id ? updated : p))
       toast.success('تم قبول الخبيرة')
-    } catch { toast.error('فشل قبول الخبيرة') }
+    } catch (err) { toast.error(getErrorMessage(err, 'فشل قبول الخبيرة')) }
     finally { setProvActionIds((prev) => { const s = new Set(prev); s.delete(id); return s }) }
   }
 
@@ -603,7 +604,7 @@ export function AdminManagement({ kind }: { kind: Kind }) {
       const updated = await rejectProvider(id)
       setProviders((prev) => prev.map((p) => p.id === id ? updated : p))
       toast.success('تم رفض الخبيرة')
-    } catch { toast.error('فشل رفض الخبيرة') }
+    } catch (err) { toast.error(getErrorMessage(err, 'فشل رفض الخبيرة')) }
     finally { setProvActionIds((prev) => { const s = new Set(prev); s.delete(id); return s }) }
   }
 
@@ -615,7 +616,7 @@ export function AdminManagement({ kind }: { kind: Kind }) {
       const updated = p.isActive ? await deactivateProvider(id) : await activateProvider(id)
       setProviders((prev) => prev.map((prov) => prov.id === id ? updated : prov))
       toast.success(updated.isActive ? 'تم تفعيل الحساب' : 'تم تعطيل الحساب')
-    } catch { toast.error('فشل تحديث حالة الحساب') }
+    } catch (err) { toast.error(getErrorMessage(err, 'فشل تحديث حالة الحساب')) }
     finally { setProvTogglingIds((prev) => { const s = new Set(prev); s.delete(id); return s }) }
   }
 
@@ -626,7 +627,7 @@ export function AdminManagement({ kind }: { kind: Kind }) {
       setCategories((prev) => prev.map((c) => (c.id === id ? updated : c)))
       toast.success('تم تحديث اسم التصنيف')
       setEditingCatId(null)
-    } catch { toast.error('فشل تحديث التصنيف') }
+    } catch (err) { toast.error(getErrorMessage(err, 'فشل تحديث التصنيف')) }
   }
 
   /* ── update service ── */
@@ -636,7 +637,7 @@ export function AdminManagement({ kind }: { kind: Kind }) {
       setServices((prev) => prev.map((s) => (s.id === id ? updated : s)))
       toast.success('تم تحديث الخدمة')
       setEditingSvcId(null)
-    } catch { toast.error('فشل تحديث الخدمة') }
+    } catch (err) { toast.error(getErrorMessage(err, 'فشل تحديث الخدمة')) }
   }
 
   /* ── toggle category ── */
@@ -648,7 +649,7 @@ export function AdminManagement({ kind }: { kind: Kind }) {
       const updated = cat.isActive ? await deactivateCategory(id) : await activateCategory(id)
       setCategories((prev) => prev.map((c) => (c.id === id ? updated : c)))
       toast.success(updated.isActive ? 'تم تفعيل التصنيف' : 'تم إيقاف التصنيف')
-    } catch { toast.error('فشل تحديث حالة التصنيف') }
+    } catch (err) { toast.error(getErrorMessage(err, 'فشل تحديث حالة التصنيف')) }
     finally { setCatTogglingIds((prev) => { const s = new Set(prev); s.delete(id); return s }) }
   }
 
@@ -661,7 +662,7 @@ export function AdminManagement({ kind }: { kind: Kind }) {
       const updated = svc.isActive ? await deactivateService(id) : await activateService(id)
       setServices((prev) => prev.map((s) => (s.id === id ? updated : s)))
       toast.success(updated.isActive ? 'تم تفعيل الخدمة' : 'تم إيقاف الخدمة')
-    } catch { toast.error('فشل تحديث حالة الخدمة') }
+    } catch (err) { toast.error(getErrorMessage(err, 'فشل تحديث حالة الخدمة')) }
     finally { setSvcTogglingIds((prev) => { const s = new Set(prev); s.delete(id); return s }) }
   }
 

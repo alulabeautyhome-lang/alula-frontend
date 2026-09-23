@@ -74,15 +74,30 @@ class HttpClient {
         }
 
         if (!interceptedResponse.ok) {
-            const errorData = data as Partial<HttpErrorResponse>;
+            let errorMessage = '';
+
+            if (data && typeof data === 'object') {
+                const rawMsg = (data as Record<string, unknown>).message ?? (data as Record<string, unknown>).error;
+                if (Array.isArray(rawMsg)) {
+                    errorMessage = rawMsg.filter(Boolean).join(', ');
+                } else if (typeof rawMsg === 'string' && rawMsg.trim()) {
+                    errorMessage = rawMsg.trim();
+                }
+            } else if (typeof data === 'string' && data.trim()) {
+                errorMessage = data.trim();
+            }
+
+            if (!errorMessage) {
+                errorMessage = interceptedResponse.statusText || 'Something went wrong while processing the request';
+            }
+
+            const errorData = (data && typeof data === 'object') ? (data as Record<string, unknown>) : {};
 
             throw new HttpError({
-                message:
-                    errorData.message ||
-                    'Something went wrong while processing the request',
+                message: errorMessage,
                 status: interceptedResponse.status,
-                code: errorData.code,
-                details: errorData.details,
+                code: typeof errorData.code === 'string' ? errorData.code : undefined,
+                details: errorData.details || data,
             });
         }
 

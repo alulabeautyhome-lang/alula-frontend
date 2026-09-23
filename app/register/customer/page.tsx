@@ -15,6 +15,7 @@ import {
   User2,
 } from 'lucide-react'
 import { authService } from '@/lib/api/services/auth/auth.service'
+import { getErrorMessage } from '@/lib/utils'
 
 interface FormData {
   name: string
@@ -101,11 +102,7 @@ export default function CustomerRegisterPage() {
     } catch (error) {
       console.error('Customer registration failed:', error)
 
-      if (error instanceof Error) {
-        setServerError(error.message)
-      } else {
-        setServerError('حدث خطأ أثناء إنشاء الحساب')
-      }
+      setServerError(getErrorMessage(error, 'حدث خطأ أثناء إنشاء الحساب'))
     } finally {
       setLoading(false)
     }
