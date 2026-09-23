@@ -17,6 +17,7 @@ import { experienceService } from '@/lib/api/services/experience/experience.serv
 import type { User, UpdateUserProfileData } from '@/lib/api/services/users/users.type'
 import type { ProviderProfile } from '@/lib/api/services/providers/providers.type'
 import { useAuth } from '@/lib/context/auth-context'
+import { getErrorMessage } from '@/lib/utils'
 import {
   Loader2,
   Save,
@@ -175,7 +176,7 @@ function ExperienceSection() {
       setSaved(true)
       setTimeout(() => setSaved(false), 3000)
     } catch (err: any) {
-      setError(err.response?.data?.message || 'حدث خطأ أثناء حفظ سنوات الخبرة')
+      setError(getErrorMessage(err, 'حدث خطأ أثناء حفظ سنوات الخبرة'))
     } finally {
       setSaving(false)
     }
@@ -190,7 +191,7 @@ function ExperienceSection() {
       setDescription('')
       setSaved(false)
     } catch (err: any) {
-      setError(err.response?.data?.message || 'حدث خطأ أثناء حذف بيانات الخبرة')
+      setError(getErrorMessage(err, 'حدث خطأ أثناء حذف بيانات الخبرة'))
     } finally {
       setDeleting(false)
     }
@@ -286,8 +287,8 @@ function CertificatesSection() {
     try {
       const res = await certificatesService.getMyCertificates()
       setCertificates(res.data || [])
-    } catch {
-      setError('تعذّر تحميل الشهادات والاعتمادات')
+    } catch (err) {
+      setError(getErrorMessage(err, 'تعذّر تحميل الشهادات والاعتمادات'))
     } finally {
       setLoading(false)
     }
@@ -323,7 +324,7 @@ function CertificatesSection() {
       setPreviewUrl(null)
       if (certFileInputRef.current) certFileInputRef.current.value = ''
     } catch (err: any) {
-      setError(err.response?.data?.message || 'حدث خطأ أثناء إضافة الشهادة')
+      setError(getErrorMessage(err, 'حدث خطأ أثناء إضافة الشهادة'))
     } finally {
       setAdding(false)
     }
@@ -335,8 +336,8 @@ function CertificatesSection() {
     try {
       await certificatesService.delete(id)
       setCertificates(prev => prev.filter(c => c.id !== id))
-    } catch {
-      setError('تعذّر حذف الشهادة')
+    } catch (err) {
+      setError(getErrorMessage(err, 'تعذّر حذف الشهادة'))
     } finally {
       setDeletingId(null)
     }
@@ -549,8 +550,8 @@ export default function ProviderProfilePage() {
       setName(u.name)
       setPhone(u.phone ?? '')
       setBio(p.bio ?? '')
-    } catch {
-      setError('تعذّر تحميل بيانات الملف الشخصي')
+    } catch (err) {
+      setError(getErrorMessage(err, 'تعذّر تحميل بيانات الملف الشخصي'))
     } finally {
       setLoading(false)
     }
@@ -582,8 +583,8 @@ export default function ProviderProfilePage() {
 
       setSaved(true)
       setTimeout(() => setSaved(false), 3000)
-    } catch {
-      setError('حدث خطأ أثناء حفظ البيانات')
+    } catch (err) {
+      setError(getErrorMessage(err, 'حدث خطأ أثناء حفظ البيانات'))
     } finally {
       setSaving(false)
     }

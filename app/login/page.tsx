@@ -4,6 +4,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { ArrowRight, Eye, EyeOff, Lock, Mail, Sparkles } from 'lucide-react'
+import { getErrorMessage } from '@/lib/utils'
 import { authService } from '@/lib/api/services/auth/auth.service'
 import { useAuth } from '@/lib/context/auth-context'
 
@@ -56,7 +57,7 @@ export default function LoginPage() {
       console.error('Login failed:', error)
 
       setErrors({
-        email: 'البريد الإلكتروني أو كلمة المرور غير صحيحة',
+        email: getErrorMessage(error, 'البريد الإلكتروني أو كلمة المرور غير صحيحة'),
       })
     } finally {
       setLoading(false)

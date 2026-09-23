@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { toast } from 'sonner'
+import { getErrorMessage } from '@/lib/utils'
 
 /* ══════════════════════════════════════════════
    Toggle Switch
@@ -207,7 +208,7 @@ export function CitiesManagement() {
     setLoading(true)
     getAllCitiesForAdmin()
       .then(setCities)
-      .catch(() => setError('تعذّر تحميل المدن'))
+      .catch((err) => setError(getErrorMessage(err, 'تعذّر تحميل المدن')))
       .finally(() => setLoading(false))
   }, [])
 
@@ -227,7 +228,7 @@ export function CitiesManagement() {
       toast.success('تمت إضافة المدينة بنجاح')
       setNewName('')
       setShowAdd(false)
-    } catch { toast.error('فشل إضافة المدينة') }
+    } catch (err) { toast.error(getErrorMessage(err, 'فشل إضافة المدينة')) }
     finally { setAdding(false) }
   }
 
@@ -238,7 +239,7 @@ export function CitiesManagement() {
       setCities((prev) => prev.map((c) => (c.id === id ? updated : c)))
       toast.success('تم تحديث اسم المدينة')
       setEditingId(null)
-    } catch { toast.error('فشل تحديث المدينة') }
+    } catch (err) { toast.error(getErrorMessage(err, 'فشل تحديث المدينة')) }
   }
 
   /* ── toggle ── */
@@ -250,7 +251,7 @@ export function CitiesManagement() {
       const updated = city.isActive ? await deactivateCity(id) : await activateCity(id)
       setCities((prev) => prev.map((c) => (c.id === id ? updated : c)))
       toast.success(updated.isActive ? 'تم تفعيل المدينة' : 'تم إيقاف المدينة')
-    } catch { toast.error('فشل تحديث حالة المدينة') }
+    } catch (err) { toast.error(getErrorMessage(err, 'فشل تحديث حالة المدينة')) }
     finally { setTogglingIds((prev) => { const s = new Set(prev); s.delete(id); return s }) }
   }
 

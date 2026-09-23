@@ -19,6 +19,7 @@ import { authService } from '@/lib/api/services/auth/auth.service'
 import { getCities } from '@/lib/api/services/cities/cities.service'
 import type { City } from '@/lib/api/services/cities/cities.type'
 import { useProviderStore } from '@/lib/providers/provider-context'
+import { getErrorMessage } from '@/lib/utils'
 
 const STEPS = [
   { step: 1, label: 'معلومات الحساب', icon: Mail },
@@ -57,7 +58,7 @@ export function RegistrationWizard() {
         console.error('Failed to load cities:', error)
 
         setCitiesError(
-          'تعذر تحميل المدن. يرجى المحاولة مرة أخرى.',
+          getErrorMessage(error, 'تعذر تحميل المدن. يرجى المحاولة مرة أخرى.'),
         )
       } finally {
         setCitiesLoading(false)
@@ -168,13 +169,8 @@ export function RegistrationWizard() {
     } catch (error) {
       console.error('Provider registration failed:', error)
 
-      const message =
-        error instanceof Error
-          ? error.message
-          : 'حدث خطأ أثناء إرسال طلب الانضمام. يرجى المحاولة مرة أخرى.'
-
       setErrors({
-        submit: message,
+        submit: getErrorMessage(error, 'حدث خطأ أثناء إرسال طلب الانضمام. يرجى المحاولة مرة أخرى.'),
       })
     } finally {
       setLoading(false)

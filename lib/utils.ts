@@ -58,3 +58,46 @@ export function formatBookingDate(dateInput?: string | null | Date): string {
   }
 }
 
+/**
+ * Safely extracts the error message sent from the backend API or thrown by HTTP client.
+ * Avoids replacing actual backend error messages with generic hardcoded strings.
+ */
+export function getErrorMessage(error: unknown, fallbackMessage: string = 'حدث خطأ غير متوقع'): string {
+  if (!error) return fallbackMessage
+
+  if (typeof error === 'object' && error !== null) {
+    const errObj = error as Record<string, any>
+
+    // 1. Direct message property (HttpError or Error)
+    const msg = errObj.message ?? errObj.error ?? errObj.response?.data?.message
+    if (Array.isArray(msg)) {
+      const filtered = msg.filter(Boolean)
+      if (filtered.length > 0) return filtered.join(', ')
+    }
+    if (typeof msg === 'string' && msg.trim()) {
+      return msg.trim()
+    }
+
+    // 2. NestJS or Axios error structure
+    if (errObj.response?.data) {
+      const data = errObj.response.data
+      if (typeof data === 'string' && data.trim()) return data.trim()
+      if (typeof data === 'object' && data !== null) {
+        const nestedMsg = data.message ?? data.error
+        if (Array.isArray(nestedMsg)) {
+          const filtered = nestedMsg.filter(Boolean)
+          if (filtered.length > 0) return filtered.join(', ')
+        }
+        if (typeof nestedMsg === 'string' && nestedMsg.trim()) {
+          return nestedMsg.trim()
+        }
+      }
+    }
+  }
+
+  if (typeof error === 'string' && error.trim()) {
+    return error.trim()
+  }
+
+  return fallbackMessage
+}

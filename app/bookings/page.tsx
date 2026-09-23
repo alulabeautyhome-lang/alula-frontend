@@ -9,7 +9,7 @@ import { bookingsService } from '@/lib/api/services/bookings/bookings.service'
 import type { Booking } from '@/lib/api/services/bookings/bookings.type'
 import { ratingsReviewsService } from '@/lib/api/services/ratings-review/ratings-reviews.service'
 import type { MyReview } from '@/lib/api/services/ratings-review/ratings-reviews.type'
-import { formatBookingDate } from '@/lib/utils'
+import { formatBookingDate, getErrorMessage } from '@/lib/utils'
 
 export default function BookingsPage() {
   const router = useRouter()
@@ -245,11 +245,7 @@ function AddReviewModal({
       onSuccess()
     } catch (err: any) {
       console.error('Failed to submit review:', err)
-      setError(
-        err?.response?.data?.message ||
-          err?.message ||
-          'حدث خطأ أثناء إرسال التقييم. يرجى المحاولة مرة أخرى.'
-      )
+      setError(getErrorMessage(err, 'حدث خطأ أثناء إرسال التقييم. يرجى المحاولة مرة أخرى.'))
     } finally {
       setIsSubmitting(false)
     }

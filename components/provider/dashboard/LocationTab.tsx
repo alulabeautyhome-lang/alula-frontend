@@ -4,7 +4,8 @@ import React, { useEffect, useState } from 'react'
 import { getMyProviderProfile, updateMyProviderProfile } from '@/lib/api/services/providers/providers.service'
 import { getCities } from '@/lib/api/services/cities/cities.service'
 import type { ProviderProfile } from '@/lib/api/services/providers/providers.type'
-import { Loader2, CheckCircle2, MapPin, Map as MapIcon } from 'lucide-react'
+import { Loader2, CheckCircle2, MapPin, Map as MapIcon, AlertCircle } from 'lucide-react'
+import { getErrorMessage } from '@/lib/utils'
 
 export function LocationTab() {
   const [profile, setProfile] = useState<ProviderProfile | null>(null)
@@ -12,6 +13,7 @@ export function LocationTab() {
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [successMsg, setSuccessMsg] = useState('')
+  const [errorMsg, setErrorMsg] = useState('')
 
   // Form states
   const [serviceCityId, setServiceCityId] = useState('')
@@ -35,6 +37,7 @@ export function LocationTab() {
         setLocationLongitude(profileData.locationLongitude?.toString() || '')
       } catch (error) {
         console.error('Failed to load location data:', error)
+        setErrorMsg(getErrorMessage(error, 'تعذّر تحميل بيانات الموقع'))
       } finally {
         setLoading(false)
       }
@@ -46,6 +49,7 @@ export function LocationTab() {
     e.preventDefault()
     setSaving(true)
     setSuccessMsg('')
+    setErrorMsg('')
     try {
       await updateMyProviderProfile({
         serviceCityId,
@@ -57,6 +61,7 @@ export function LocationTab() {
       setTimeout(() => setSuccessMsg(''), 3000)
     } catch (error) {
       console.error('Failed to update location:', error)
+      setErrorMsg(getErrorMessage(error, 'فشل تحديث بيانات الموقع'))
     } finally {
       setSaving(false)
     }
@@ -88,6 +93,13 @@ export function LocationTab() {
         المدينة وتحديد الموقع
       </h2>
       
+      {errorMsg && (
+        <div className="mb-6 p-4 bg-destructive/10 border border-destructive/20 rounded-xl text-destructive flex items-center gap-3">
+          <AlertCircle className="size-5" />
+          <span className="font-semibold text-sm">{errorMsg}</span>
+        </div>
+      )}
+
       {successMsg && (
         <div className="mb-6 p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-emerald-600 flex items-center gap-3">
           <CheckCircle2 className="size-5" />
