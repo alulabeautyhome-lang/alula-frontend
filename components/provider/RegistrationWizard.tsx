@@ -6,18 +6,23 @@ import { useRouter } from 'next/navigation'
 import {
   ArrowRight,
   Check,
+  ExternalLink,
   Eye,
   EyeOff,
+  FileText,
   Lock,
   Mail,
   MapPin,
   Phone,
+  ShieldCheck,
   User2,
 } from 'lucide-react'
 
 import { authService } from '@/lib/api/services/auth/auth.service'
 import { getCities } from '@/lib/api/services/cities/cities.service'
 import type { City } from '@/lib/api/services/cities/cities.type'
+import { getCurrentTerms } from '@/lib/api/services/terms/terms-service'
+import type { Terms } from '@/lib/api/services/terms/terms-type'
 import { useProviderStore } from '@/lib/providers/provider-context'
 import { getErrorMessage } from '@/lib/utils'
 
@@ -38,6 +43,10 @@ export function RegistrationWizard() {
   const [cities, setCities] = useState<City[]>([])
   const [citiesLoading, setCitiesLoading] = useState(true)
   const [citiesError, setCitiesError] = useState('')
+
+  const [currentTerms, setCurrentTerms] = useState<Terms | null>(null)
+  const [termsLoading, setTermsLoading] = useState(true)
+  const [termsError, setTermsError] = useState('')
 
   const [step, setStep] = useState(1)
   const [showPassword, setShowPassword] = useState(false)
@@ -65,7 +74,25 @@ export function RegistrationWizard() {
       }
     }
 
+    const loadTerms = async () => {
+      try {
+        setTermsLoading(true)
+        setTermsError('')
+
+        const data = await getCurrentTerms()
+
+        setCurrentTerms(data)
+      } catch (error) {
+        console.error('Failed to load current terms:', error)
+
+        setTermsError('تعذر تحميل الشروط والأحكام الحالية.')
+      } finally {
+        setTermsLoading(false)
+      }
+    }
+
     loadCities()
+    loadTerms()
   }, [])
 
   const validateStep = (): boolean => {
@@ -123,6 +150,10 @@ export function RegistrationWizard() {
       if (!registrationData.serviceCityId) {
         errs.city = 'يرجى اختيار مدينة الخدمة'
       }
+
+      if (!registrationData.termsAccepted) {
+        errs.terms = 'يجب الموافقة على الشروط والأحكام للإكمال'
+      }
     }
 
     setErrors(errs)
@@ -149,6 +180,13 @@ export function RegistrationWizard() {
       return
     }
 
+    if (!registrationData.termsAccepted) {
+      setErrors({
+        submit: 'يرجى الموافقة على الشروط والأحكام قبل إرسال الطلب.',
+      })
+      return
+    }
+
     setLoading(true)
     setErrors({})
 
@@ -163,6 +201,7 @@ export function RegistrationWizard() {
         bio: registrationData.bio.trim(),
         serviceMode: 'HOME',
         serviceCityId,
+        acceptedTerms: true,
       })
 
       router.push('/')
@@ -561,6 +600,42 @@ export function RegistrationWizard() {
               )}
             </div>
 
+            {/* Terms and Conditions agreement checkbox */}
+            <div className="mt-6 pt-6 border-t border-border space-y-3">
+              <label className="flex items-start gap-3 rounded-2xl border border-border bg-muted/20 p-4 cursor-pointer hover:bg-muted/40 transition-colors">
+                <input
+                  type="checkbox"
+                  checked={registrationData.termsAccepted}
+                  onChange={(e) =>
+                    updateRegistrationData({
+                      termsAccepted: e.target.checked,
+                    })
+                  }
+                  className="mt-0.5 size-4 accent-primary rounded cursor-pointer shrink-0"
+                />
+                <div className="flex-1 text-xs leading-5 text-foreground font-medium">
+                  أقر وأوافق على جميع الشروط والأحكام الخاصة بتقديم الخدمات عبر منصة العلا بيوتي هوم {currentTerms ? `(الإصدار ${currentTerms.version})` : ''}.
+                  {currentTerms?.pdfUrl && (
+                    <a
+                      href={currentTerms.pdfUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={(e) => e.stopPropagation()}
+                      className="ms-2 inline-flex items-center gap-1 font-bold text-primary hover:underline underline-offset-4"
+                    >
+                      <FileText className="size-3.5" />
+                      <span>عرض الشروط والأحكام (PDF)</span>
+                      <ExternalLink className="size-3" />
+                    </a>
+                  )}
+                </div>
+              </label>
+
+              {errors.terms && (
+                <p className="text-xs text-rose-500 font-semibold">{errors.terms}</p>
+              )}
+            </div>
+
             {errors.submit && (
               <div className="rounded-2xl border border-destructive/20 bg-destructive/5 px-4 py-3 text-sm text-destructive">
                 {errors.submit}
@@ -593,8 +668,8 @@ export function RegistrationWizard() {
         <button
           type="button"
           onClick={handleNext}
-          disabled={loading}
-          className="ms-auto flex items-center gap-2 rounded-2xl bg-primary px-8 py-3.5 text-xs font-bold text-primary-foreground shadow-md transition-all hover:bg-primary/90 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-70"
+          disabled={loading || (step === STEPS.length && !registrationData.termsAccepted)}
+          className="ms-auto flex items-center gap-2 rounded-2xl bg-primary px-8 py-3.5 text-xs font-bold text-primary-foreground shadow-md transition-all hover:bg-primary/90 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-muted disabled:text-muted-foreground disabled:shadow-none"
         >
           <span>
             {loading

@@ -7,6 +7,7 @@ import {
   Bell,
   BriefcaseBusiness,
   ChevronLeft,
+  FileText,
   LogOut,
   MapPin,
   Menu,
@@ -27,6 +28,7 @@ const items = [
   { label: 'التصنيفات', href: '/admin/categories', icon: Tag },
   { label: 'الخدمات', href: '/admin/services', icon: Scissors },
   { label: 'المدن', href: '/admin/cities', icon: MapPin },
+  { label: 'الشروط والأحكام', href: '/admin/terms', icon: FileText },
   { label: 'الملف الشخصي', href: '/admin/profile', icon: User },
 ]
 

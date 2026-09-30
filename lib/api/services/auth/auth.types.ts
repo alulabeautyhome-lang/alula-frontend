@@ -49,6 +49,7 @@ export interface ProviderRegisterRequest {
     bio?: string;
     serviceMode: string;
     serviceCityId: string;
+    acceptedTerms: boolean;
 }
 
 export interface AuthProviderProfile {
