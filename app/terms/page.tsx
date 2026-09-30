@@ -1,7 +1,29 @@
+'use client'
+
+import React, { useEffect, useState } from 'react'
 import { PageWrap } from '@/components/shared-components'
-import { FileText, ShieldCheck, Scale, Info } from 'lucide-react'
+import { FileText, ShieldCheck, Scale, Info, ExternalLink, Download } from 'lucide-react'
+import { getCurrentTerms } from '@/lib/api/services/terms/terms-service'
+import type { Terms } from '@/lib/api/services/terms/terms-type'
 
 export default function TermsPage() {
+  const [currentTerms, setCurrentTerms] = useState<Terms | null>(null)
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    const fetchCurrent = async () => {
+      try {
+        const data = await getCurrentTerms()
+        setCurrentTerms(data)
+      } catch (error) {
+        console.error('Failed to fetch terms:', error)
+      } finally {
+        setLoading(false)
+      }
+    }
+    fetchCurrent()
+  }, [])
+
   const sections = [
     {
       icon: Info,
@@ -29,9 +51,31 @@ export default function TermsPage() {
     <PageWrap eyebrow="السياسات" title="الشروط والأحكام">
       <div className="mx-auto max-w-4xl">
         <div className="rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-10">
-          <p className="mb-10 text-sm leading-7 text-muted-foreground">
-            تاريخ آخر تحديث: 1 أكتوبر 2024. يرجى قراءة الشروط والأحكام بعناية قبل استخدام المنصة.
-          </p>
+          <div className="mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-6">
+            <div>
+              <p className="text-sm font-semibold text-foreground">
+                الشروط والأحكام الرسمية لاستخدام المنصة
+              </p>
+              <p className="text-xs text-muted-foreground mt-1">
+                {currentTerms
+                  ? `آخر تحديث: ${new Date(currentTerms.updatedAt || currentTerms.createdAt).toLocaleDateString('ar-SA')} (الإصدار v${currentTerms.version})`
+                  : 'يرجى قراءة الشروط والأحكام بعناية قبل استخدام المنصة.'}
+              </p>
+            </div>
+
+            {currentTerms?.pdfUrl && (
+              <a
+                href={currentTerms.pdfUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-2xl bg-primary/10 px-4 py-2.5 text-xs font-bold text-primary transition-all hover:bg-primary/20 shrink-0"
+              >
+                <FileText className="size-4" />
+                <span>تحميل وثيقة PDF (v{currentTerms.version})</span>
+                <ExternalLink className="size-3.5" />
+              </a>
+            )}
+          </div>
 
           <div className="space-y-8">
             {sections.map((section, idx) => (

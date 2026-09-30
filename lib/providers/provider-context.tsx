@@ -516,6 +516,7 @@ export function ProviderProvider({
           serviceMode: 'HOME',
           serviceCityId:
             registrationData.serviceCityId,
+          acceptedTerms: true,
         })
 
       const registeredUser = response.data.user

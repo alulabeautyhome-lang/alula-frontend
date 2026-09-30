@@ -16,6 +16,8 @@ export * from './services/services.service';
 export * from './services/services.type';
 export * from './ratings-review/ratings-reviews.service';
 export * from './ratings-review/ratings-reviews.type';
+export * from './terms/terms-service';
+export * from './terms/terms-type';
 export * from './users/users.service';
 export * from './users/users.type';
 
