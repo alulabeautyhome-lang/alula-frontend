@@ -20,5 +20,8 @@ export * from './terms/terms-service';
 export * from './terms/terms-type';
 export * from './users/users.service';
 export * from './users/users.type';
+export * from './contracts/contracts-service';
+export * from './contracts/contracts.type';
+
 
 

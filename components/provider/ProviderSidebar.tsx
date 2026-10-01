@@ -15,6 +15,7 @@ import {
   Star,
   LogOut,
   X,
+  FileText,
 } from 'lucide-react'
 
 interface ProviderSidebarProps {
@@ -34,6 +35,7 @@ export function ProviderSidebar({ mobileOpen, onCloseMobile }: ProviderSidebarPr
     { label: 'التقييمات والتعليقات', href: '/provider/reviews', icon: Star },
     { label: 'المدينة ومكان الخدمة', href: '/provider/areas', icon: MapPin },
     { label: 'معرض الأعمال', href: '/provider/portfolio', icon: ImageIcon },
+    { label: 'العقود والاتفاقيات', href: '/provider/contracts', icon: FileText },
     { label: 'ملفي الشخصي', href: '/provider/profile', icon: UserCheck },
   ]
 

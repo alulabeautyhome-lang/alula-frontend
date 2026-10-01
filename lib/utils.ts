@@ -69,7 +69,7 @@ export function getErrorMessage(error: unknown, fallbackMessage: string = 'حد�
     const errObj = error as Record<string, any>
 
     // 1. Direct message property (HttpError or Error)
-    const msg = errObj.message ?? errObj.error ?? errObj.response?.data?.message
+    const msg = errObj.message ?? errObj.error ?? errObj.response?.data?.message ?? errObj.data?.message
     if (Array.isArray(msg)) {
       const filtered = msg.filter(Boolean)
       if (filtered.length > 0) return filtered.join(', ')
@@ -93,6 +93,22 @@ export function getErrorMessage(error: unknown, fallbackMessage: string = 'حد�
         }
       }
     }
+
+    // 3. Details or custom error payload
+    if (errObj.details) {
+      const details = errObj.details
+      if (typeof details === 'string' && details.trim()) return details.trim()
+      if (typeof details === 'object' && details !== null) {
+        const nestedMsg = (details as any).message ?? (details as any).error
+        if (Array.isArray(nestedMsg)) {
+          const filtered = nestedMsg.filter(Boolean)
+          if (filtered.length > 0) return filtered.join(', ')
+        }
+        if (typeof nestedMsg === 'string' && nestedMsg.trim()) {
+          return nestedMsg.trim()
+        }
+      }
+    }
   }
 
   if (typeof error === 'string' && error.trim()) {
@@ -101,3 +117,17 @@ export function getErrorMessage(error: unknown, fallbackMessage: string = 'حد�
 
   return fallbackMessage
 }
+
+/**
+ * Normalizes document/PDF file URLs for viewing/downloading
+ */
+export function getFileUrl(url: string | null | undefined): string {
+  if (!url) return '#'
+  if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('blob:')) {
+    return url
+  }
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL || ''
+  const origin = apiUrl ? apiUrl.replace(/\/api\/?$/, '') : (typeof window !== 'undefined' ? window.location.origin : '')
+  return `${origin}${url.startsWith('/') ? '' : '/'}${url}`
+}
+
