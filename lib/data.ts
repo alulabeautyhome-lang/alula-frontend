@@ -289,7 +289,11 @@ export function getMockDates(): { label: string; iso: string; dayOfWeek: number;
   for (let i = 1; i <= 10; i++) {
     const d = new Date()
     d.setDate(d.getDate() + i)
-    const iso = d.toISOString().slice(0, 10)
+    // Use local date parts to avoid UTC offset shifting the date (e.g., UTC+3 at midnight)
+    const year = d.getFullYear()
+    const month = String(d.getMonth() + 1).padStart(2, '0')
+    const day = String(d.getDate()).padStart(2, '0')
+    const iso = `${year}-${month}-${day}`
     const dayOfWeek = d.getDay()
     const dayName = days[dayOfWeek]
     const label = `${dayName}، ${d.getDate()} ${months[d.getMonth()]}`
