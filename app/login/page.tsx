@@ -129,6 +129,7 @@ export default function LoginPage() {
 
                 <button
                   type="button"
+                  onClick={() => router.push('/forgot-password')}
                   className="text-xs font-medium text-primary underline-offset-2 hover:underline"
                 >
                   نسيتِ كلمة المرور؟

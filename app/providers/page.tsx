@@ -86,6 +86,14 @@ function ProvidersContent() {
   const [isAdvancedFiltersOpen, setIsAdvancedFiltersOpen] = useState(
     Boolean(initialCity || initialMode || initialMinPrice || initialMaxPrice)
   )
+  const [page, setPage] = useState(1)
+
+  // Sync search query from URL (e.g. when navigating from Header search bar)
+  useEffect(() => {
+    const newSearch = searchParams.get('search') || ''
+    setSearchQuery(newSearch)
+    setPage(1)
+  }, [searchParams])
 
   // Options states
   const [cities, setCities] = useState<City[]>([])
@@ -97,7 +105,6 @@ function ProvidersContent() {
   const [ratingsSummaries, setRatingsSummaries] = useState<Record<string, ProviderRatingSummary>>({})
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [page, setPage] = useState(1)
   const limit = 9
   const [paginationMeta, setPaginationMeta] = useState({
     total: 0,

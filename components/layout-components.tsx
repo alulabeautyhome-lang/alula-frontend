@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import {
   Calendar,
   ChevronDown,
@@ -18,10 +18,27 @@ import {
 import { useAuth } from '@/lib/context/auth-context'
 
 export function Header() {
+  const router = useRouter()
   const [mobileMenu, setMobileMenu] = useState(false)
   const [userDropdownOpen, setUserDropdownOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false)
+
+  const handleSearch = (e?: React.FormEvent) => {
+    e?.preventDefault()
+    const q = searchQuery.trim()
+    if (q) {
+      router.push(`/providers?search=${encodeURIComponent(q)}`)
+      setMobileSearchOpen(false)
+      setMobileMenu(false)
+    } else {
+      router.push('/providers')
+    }
+  }
+
+  const handleSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') handleSearch()
+  }
   const dropdownRef = useRef<HTMLDivElement>(null)
   const pathname = usePathname()
   const { user, logout } = useAuth()
@@ -101,17 +118,29 @@ export function Header() {
     <div className="flex items-center gap-3">
 
       {/* Desktop Search Bar */}
-      <div className="relative hidden md:flex items-center">
-        <Search className="pointer-events-none absolute end-3 size-4 text-muted-foreground" />
-        <input
-          type="search"
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder="ابحثي عن خدمة أو خبيرة..."
-          className="h-10 w-[220px] lg:w-[280px] rounded-full border border-border/80 bg-background/60 pe-9 ps-4 text-sm text-foreground placeholder:text-muted-foreground shadow-sm backdrop-blur-md transition-all duration-300 focus:w-[300px] lg:focus:w-[340px] focus:border-primary/50 focus:bg-background focus:outline-none focus:ring-2 focus:ring-primary/15"
-          aria-label="البحث"
-        />
-      </div>
+      <form onSubmit={handleSearch} className="hidden md:flex items-center">
+        <div className="relative flex h-11 w-[280px] lg:w-[340px] items-center rounded-full border border-border/80 bg-background/60 shadow-sm backdrop-blur-md transition-all duration-300 focus-within:border-primary/50 focus-within:bg-background focus-within:ring-2 focus-within:ring-primary/15 focus-within:w-[320px] lg:focus-within:w-[380px]">
+          <Search className="pointer-events-none absolute start-4 size-4 shrink-0 text-muted-foreground/60" />
+          <input
+            type="search"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            onKeyDown={handleSearchKeyDown}
+            placeholder="ابحثي عن خبيرة..."
+            className="h-full flex-1 bg-transparent ps-10 pe-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
+            aria-label="البحث عن خبيرة"
+          />
+          <button
+            type="submit"
+            aria-label="بحث"
+            className="group relative me-1.5 flex h-8 shrink-0 items-center gap-1.5 overflow-hidden rounded-full bg-gradient-to-l from-primary to-primary/85 px-3.5 text-[12.5px] font-semibold text-primary-foreground shadow-sm shadow-primary/25 transition-all duration-300 hover:shadow-md hover:shadow-primary/35 hover:from-primary/90 hover:to-primary active:scale-95"
+          >
+            <Search className="size-3 transition-transform duration-300 group-hover:scale-110" />
+            <span>بحث</span>
+            <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-500 group-hover:translate-x-full" />
+          </button>
+        </div>
+      </form>
 
       {/* Mobile Search Toggle */}
       <button
@@ -373,19 +402,31 @@ export function Header() {
 
     {/* Mobile Search Bar (slide-in panel) */}
     {mobileSearchOpen && (
-      <div className="border-t border-border/60 bg-background/95 px-4 py-3 md:hidden backdrop-blur-xl">
-        <div className="relative flex items-center">
-          <Search className="pointer-events-none absolute end-3 size-4 text-muted-foreground" />
-          <input
-            type="search"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="ابحثي عن خدمة أو خبيرة..."
-            autoFocus
-            className="h-10 w-full rounded-full border border-border/80 bg-background pe-9 ps-4 text-sm text-foreground placeholder:text-muted-foreground shadow-sm focus:border-primary/50 focus:outline-none focus:ring-2 focus:ring-primary/15"
-            aria-label="البحث"
-          />
-        </div>
+      <div className="border-t border-border/60 bg-gradient-to-b from-background to-background/95 px-4 py-4 md:hidden backdrop-blur-xl animate-in slide-in-from-top-2 duration-200">
+        <form onSubmit={handleSearch} className="flex flex-col gap-3">
+          <div className="relative flex h-12 w-full items-center rounded-full border border-border/80 bg-background shadow-sm focus-within:border-primary/50 focus-within:ring-2 focus-within:ring-primary/15 transition-all duration-300">
+            <Search className="pointer-events-none absolute start-4 size-4 shrink-0 text-muted-foreground/60" />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              onKeyDown={handleSearchKeyDown}
+              placeholder="ابحثي عن خبيرة..."
+              autoFocus
+              className="h-full flex-1 bg-transparent ps-11 pe-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
+              aria-label="البحث عن خبيرة"
+            />
+            <button
+              type="submit"
+              aria-label="بحث"
+              className="group relative me-1.5 flex h-9 shrink-0 items-center gap-1.5 overflow-hidden rounded-full bg-gradient-to-l from-primary to-primary/85 px-4 text-[13px] font-semibold text-primary-foreground shadow-sm shadow-primary/25 transition-all duration-200 hover:shadow-md hover:shadow-primary/35 active:scale-95"
+            >
+              <Search className="size-3.5 transition-transform duration-300 group-hover:scale-110" />
+              <span>بحث</span>
+              <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-500 group-hover:translate-x-full" />
+            </button>
+          </div>
+        </form>
       </div>
     )}
   </header>
