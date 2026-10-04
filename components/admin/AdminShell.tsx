@@ -4,7 +4,6 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { usePathname, useRouter } from 'next/navigation'
 import {
-  Bell,
   BriefcaseBusiness,
   ChevronLeft,
   FileText,
@@ -111,9 +110,6 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         </div>
 
         <div className="flex items-center gap-2">
-          <button className="rounded-xl p-2.5 text-muted-foreground hover:bg-muted" aria-label="الإشعارات">
-            <Bell className="size-5" />
-          </button>
           <div className="flex items-center gap-2 border-s border-border ps-3">
             <span className="relative grid size-9 overflow-hidden place-items-center rounded-full bg-secondary text-sm font-bold text-primary">
               {user.profileImage ? (

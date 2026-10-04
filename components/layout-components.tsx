@@ -5,7 +5,6 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { usePathname } from 'next/navigation'
 import {
-  Bell,
   Calendar,
   ChevronDown,
   LayoutDashboard,
@@ -21,6 +20,8 @@ import { useAuth } from '@/lib/context/auth-context'
 export function Header() {
   const [mobileMenu, setMobileMenu] = useState(false)
   const [userDropdownOpen, setUserDropdownOpen] = useState(false)
+  const [searchQuery, setSearchQuery] = useState('')
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
   const pathname = usePathname()
   const { user, logout } = useAuth()
@@ -98,19 +99,29 @@ export function Header() {
   </div>
 
     <div className="flex items-center gap-3">
+
+      {/* Desktop Search Bar */}
+      <div className="relative hidden md:flex items-center">
+        <Search className="pointer-events-none absolute end-3 size-4 text-muted-foreground" />
+        <input
+          type="search"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          placeholder="ابحثي عن خدمة أو خبيرة..."
+          className="h-10 w-[220px] lg:w-[280px] rounded-full border border-border/80 bg-background/60 pe-9 ps-4 text-sm text-foreground placeholder:text-muted-foreground shadow-sm backdrop-blur-md transition-all duration-300 focus:w-[300px] lg:focus:w-[340px] focus:border-primary/50 focus:bg-background focus:outline-none focus:ring-2 focus:ring-primary/15"
+          aria-label="البحث"
+        />
+      </div>
+
+      {/* Mobile Search Toggle */}
       <button
-        className="hidden rounded-full border border-border/80 bg-background/50 p-2.5 text-muted-foreground shadow-sm backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/30 hover:bg-secondary hover:text-primary hover:shadow-md sm:block"
+        className="flex md:hidden rounded-full border border-border/80 bg-background/50 p-2.5 text-muted-foreground shadow-sm backdrop-blur-md transition-all duration-300 hover:border-primary/30 hover:bg-secondary hover:text-primary"
         aria-label="البحث"
+        onClick={() => setMobileSearchOpen(v => !v)}
       >
         <Search className="size-[18px]" />
       </button>
 
-      <button
-        className="hidden rounded-full border border-border/80 bg-background/50 p-2.5 text-muted-foreground shadow-sm backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/30 hover:bg-secondary hover:text-primary hover:shadow-md sm:block"
-        aria-label="الإشعارات"
-      >
-        <Bell className="size-[18px]" />
-      </button>
 
       {user ? (
         <div className="relative hidden md:block" ref={dropdownRef}>
@@ -302,13 +313,6 @@ export function Header() {
                 <span>حسابي</span>
               </Link>
 
-              <button
-                className="flex items-center gap-2 text-start text-sm font-medium text-foreground"
-                onClick={() => setMobileMenu(false)}
-              >
-                <Bell className="size-4 text-primary" />
-                <span>الإشعارات</span>
-              </button>
 
               {!isRoleProvider && !isRoleAdmin && (
                 <Link
@@ -363,6 +367,24 @@ export function Header() {
               تسجيل / انضمام
             </Link>
           )}
+        </div>
+      </div>
+    )}
+
+    {/* Mobile Search Bar (slide-in panel) */}
+    {mobileSearchOpen && (
+      <div className="border-t border-border/60 bg-background/95 px-4 py-3 md:hidden backdrop-blur-xl">
+        <div className="relative flex items-center">
+          <Search className="pointer-events-none absolute end-3 size-4 text-muted-foreground" />
+          <input
+            type="search"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="ابحثي عن خدمة أو خبيرة..."
+            autoFocus
+            className="h-10 w-full rounded-full border border-border/80 bg-background pe-9 ps-4 text-sm text-foreground placeholder:text-muted-foreground shadow-sm focus:border-primary/50 focus:outline-none focus:ring-2 focus:ring-primary/15"
+            aria-label="البحث"
+          />
         </div>
       </div>
     )}

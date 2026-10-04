@@ -5,7 +5,6 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { useAuth } from '@/lib/context/auth-context'
 import {
-  Bell,
   ChevronDown,
   LogOut,
   User,
@@ -36,7 +35,6 @@ export function ProviderHeader({ onToggleMobileSidebar }: ProviderHeaderProps) {
   const { user, logout } = useAuth()
 
   const [menuOpen, setMenuOpen] = useState(false)
-  const [notificationsOpen, setNotificationsOpen] = useState(false)
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/80 bg-background/95 shadow-sm backdrop-blur-xl">
@@ -67,33 +65,13 @@ export function ProviderHeader({ onToggleMobileSidebar }: ProviderHeaderProps) {
           </Link>
         </div>
 
-        {/* Right: Notifications + Account */}
+        {/* Right: Account */}
         <div className="flex items-center gap-3">
-
-          {/* Notifications */}
-          <div className="relative">
-            <button
-              onClick={() => { setNotificationsOpen(o => !o); setMenuOpen(false) }}
-              className="relative rounded-full border border-border/80 p-2.5 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-              aria-label="الإشعارات"
-            >
-              <Bell className="size-4" />
-            </button>
-
-            {notificationsOpen && (
-              <div className="absolute end-0 mt-2 w-72 sm:w-80 rounded-2xl border border-border bg-card p-4 shadow-xl z-50 text-xs">
-                <div className="flex items-center justify-between border-b border-border pb-2.5">
-                  <span className="font-bold text-foreground">الإشعارات</span>
-                </div>
-                <p className="mt-4 text-center text-muted-foreground">لا توجد إشعارات جديدة</p>
-              </div>
-            )}
-          </div>
 
           {/* Account Dropdown */}
           <div className="relative">
             <button
-              onClick={() => { setMenuOpen(o => !o); setNotificationsOpen(false) }}
+              onClick={() => { setMenuOpen(o => !o) }}
               className="flex items-center gap-2.5 rounded-full border border-border/80 p-1.5 pe-3 transition-colors hover:bg-secondary"
             >
               <div className="relative grid size-8 place-items-center overflow-hidden rounded-full bg-secondary">
