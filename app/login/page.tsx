@@ -45,8 +45,8 @@ export default function LoginPage() {
         password,
       })
 
-      const { accessToken, user } = response.data
-      await login(user, accessToken)
+      const { user } = response.data
+      await login(user)
 
       if (user?.role?.toUpperCase() === 'ADMIN') {
         router.push('/admin/providers')

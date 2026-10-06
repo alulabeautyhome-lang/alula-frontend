@@ -7,11 +7,7 @@ import type {
     HttpResponse,
 } from './http.types';
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
-
-if (!API_URL) {
-    throw new Error('NEXT_PUBLIC_API_URL is not configured');
-}
+const API_URL = '/api/backend';
 
 class HttpClient {
     private readonly baseURL: string;
@@ -24,7 +20,10 @@ class HttpClient {
         endpoint: string,
         params?: HttpRequestConfig['params'],
     ): string {
-        const url = new URL(`${this.baseURL}${endpoint}`);
+        const origin = typeof window === 'undefined'
+            ? 'http://localhost'
+            : window.location.origin;
+        const url = new URL(`${this.baseURL}${endpoint}`, origin);
 
         if (params) {
             Object.entries(params).forEach(([key, value]) => {
@@ -57,11 +56,12 @@ class HttpClient {
                 method,
                 headers: interceptedConfig.headers,
                 signal: interceptedConfig.signal,
+                credentials: 'same-origin',
                 body: isFormData ? (body as FormData) : (body !== undefined ? JSON.stringify(body) : undefined),
             },
         );
 
-        const interceptedResponse = await responseInterceptor(response);
+        const interceptedResponse = await responseInterceptor(response, endpoint);
 
         const contentType = interceptedResponse.headers.get('content-type');
 

@@ -75,18 +75,23 @@ function LocationPicker({
   const DEFAULT_LNG = 37.9222
 
   useEffect(() => {
+    let isMounted = true
+
     if (!containerRef.current) return
 
-    // Guard: if Leaflet already initialised this exact DOM node, destroy it first
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    if ((containerRef.current as any)._leaflet_id) {
-      mapRef.current?.remove()
-      mapRef.current = null
-      markerRef.current = null
-    }
-
     import('leaflet').then(L => {
-      if (!containerRef.current) return
+      if (!isMounted || !containerRef.current) return
+
+      // Guard: if Leaflet already initialised this exact DOM node or mapRef exists
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      if ((containerRef.current as any)._leaflet_id) {
+        if (mapRef.current) {
+          mapRef.current.remove()
+          mapRef.current = null
+        }
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        delete (containerRef.current as any)._leaflet_id
+      }
 
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       delete (L.Icon.Default.prototype as any)._getIconUrl
@@ -122,9 +127,12 @@ function LocationPicker({
     })
 
     return () => {
-      mapRef.current?.remove()
-      mapRef.current = null
-      markerRef.current = null
+      isMounted = false
+      if (mapRef.current) {
+        mapRef.current.remove()
+        mapRef.current = null
+        markerRef.current = null
+      }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []) // only on mount/unmount

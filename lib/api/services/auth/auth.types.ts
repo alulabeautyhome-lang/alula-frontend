@@ -17,7 +17,6 @@ export interface LoginUser {
 }
 
 export interface LoginResponse {
-    accessToken: string;
     user: LoginUser;
 }
 
