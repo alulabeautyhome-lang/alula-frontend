@@ -59,6 +59,14 @@ export default function BookingsPage() {
     fetchBookingsAndReviews()
   }, [isAuthLoading, user, isCustomer])
 
+  const myReviewsMap = useMemo(() => {
+    const map: Record<string, MyReview> = {}
+    myReviews.forEach((r) => {
+      if (r.bookingId) map[r.bookingId] = r
+    })
+    return map
+  }, [myReviews])
+
   if (isAuthLoading || !user || !isCustomer) {
     return (
       <PageWrap eyebrow="مساحتك الخاصة" title="حجوزاتي">
@@ -75,13 +83,6 @@ export default function BookingsPage() {
     )
   }
 
-  const myReviewsMap = useMemo(() => {
-    const map: Record<string, MyReview> = {}
-    myReviews.forEach((r) => {
-      if (r.bookingId) map[r.bookingId] = r
-    })
-    return map
-  }, [myReviews])
 
   const filteredBookings = bookings.filter((b) => {
     const isPast = ['COMPLETED', 'CANCELLED', 'REJECTED', 'EXPIRED'].includes(b.status)
@@ -104,13 +105,13 @@ export default function BookingsPage() {
   return (
     <PageWrap eyebrow="مساحتك الخاصة" title="حجوزاتي">
       <div className="flex gap-2 border-b border-border pb-3">
-        <button 
+        <button
           onClick={() => setFilter('UPCOMING')}
           className={`border-b-2 px-3 pb-3 text-sm font-semibold transition-colors ${filter === 'UPCOMING' ? 'border-primary text-primary' : 'border-transparent text-muted-foreground'}`}
         >
           القادمة
         </button>
-        <button 
+        <button
           onClick={() => setFilter('PAST')}
           className={`border-b-2 px-3 pb-3 text-sm font-semibold transition-colors ${filter === 'PAST' ? 'border-primary text-primary' : 'border-transparent text-muted-foreground'}`}
         >
@@ -174,7 +175,7 @@ export default function BookingsPage() {
                       </button>
                     )
                   )}
-                  <button 
+                  <button
                     onClick={() => setSelectedBooking(b)}
                     className="rounded-full border border-primary/20 bg-primary/5 px-5 py-2.5 text-xs font-bold text-primary transition-colors hover:bg-primary hover:text-primary-foreground active:scale-95"
                   >
@@ -188,10 +189,10 @@ export default function BookingsPage() {
       )}
 
       {selectedBooking && (
-        <BookingDetailsModal 
-          booking={selectedBooking} 
-          onClose={() => setSelectedBooking(null)} 
-          getStatusDisplay={getStatusDisplay} 
+        <BookingDetailsModal
+          booking={selectedBooking}
+          onClose={() => setSelectedBooking(null)}
+          getStatusDisplay={getStatusDisplay}
         />
       )}
 
@@ -304,11 +305,10 @@ function AddReviewModal({
                   className="p-1.5 transition-transform hover:scale-125 focus:outline-none"
                 >
                   <Star
-                    className={`size-8 transition-colors ${
-                      star <= activeStars
+                    className={`size-8 transition-colors ${star <= activeStars
                         ? 'fill-amber-400 text-amber-400'
                         : 'text-muted-foreground/30'
-                    }`}
+                      }`}
                   />
                 </button>
               ))}
@@ -352,14 +352,14 @@ function AddReviewModal({
   )
 }
 
-function BookingDetailsModal({ 
-  booking, 
-  onClose, 
-  getStatusDisplay 
-}: { 
-  booking: Booking, 
-  onClose: () => void, 
-  getStatusDisplay: (status: string) => { text: string, color: string } 
+function BookingDetailsModal({
+  booking,
+  onClose,
+  getStatusDisplay
+}: {
+  booking: Booking,
+  onClose: () => void,
+  getStatusDisplay: (status: string) => { text: string, color: string }
 }) {
   const statusInfo = getStatusDisplay(booking.status)
   const serviceName = booking.providerService?.service?.name || 'خدمة غير محددة'
