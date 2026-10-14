@@ -20,6 +20,8 @@ import { getProviders } from '@/lib/api/services/providers/providers.service'
 import type { ProviderListItem, ServiceMode } from '@/lib/api/services/providers/providers.type'
 import { ratingsReviewsService } from '@/lib/api/services/ratings-review/ratings-reviews.service'
 import type { ProviderRatingSummary } from '@/lib/api/services/ratings-review/ratings-reviews.type'
+import { statsService } from '@/lib/api/services/stats/stats.service'
+import type { PublicStats } from '@/lib/api/services/stats/stats.type'
 
 
 function getCategoryImage(category: Category): string {
@@ -50,9 +52,17 @@ export default function HomeView() {
   const [ratingsSummaries, setRatingsSummaries] = useState<Record<string, ProviderRatingSummary>>({})
   const [loadingCategories, setLoadingCategories] = useState(true)
   const [loadingProviders, setLoadingProviders] = useState(true)
+  const [publicStats, setPublicStats] = useState<PublicStats | null>(null)
+  const [loadingPublicStats, setLoadingPublicStats] = useState(true)
 
   useEffect(() => {
     async function fetchHomeData() {
+      // Public stats — independent, non-blocking
+      statsService.getPublicStats()
+        .then((data) => setPublicStats(data))
+        .catch((err) => console.error('Error fetching public stats:', err))
+        .finally(() => setLoadingPublicStats(false))
+
       try {
         setLoadingCategories(true)
         const data = await getCategories()
@@ -172,21 +182,40 @@ export default function HomeView() {
               </button>
             </div>
 
-            <div className="mt-14 flex items-center gap-8 border-t border-primary/15 pt-6">
-              <div>
-                <p className="font-serif text-2xl font-semibold">+١٢٠</p>
-                <p className="mt-1 text-xs text-muted-foreground">خبيرة موثوقة</p>
-              </div>
-              <div className="h-8 w-px bg-primary/20" />
-              <div>
-                <p className="font-serif text-2xl font-semibold">٤.٩/٥</p>
-                <p className="mt-1 text-xs text-muted-foreground">متوسط التقييم</p>
-              </div>
-              <div className="h-8 w-px bg-primary/20" />
-              <div>
-                <p className="font-serif text-2xl font-semibold">العلا</p>
-                <p className="mt-1 text-xs text-muted-foreground">وجهتنا الأولى</p>
-              </div>
+            <div className="mt-14 flex flex-wrap items-center gap-6 border-t border-primary/15 pt-6">
+              {loadingPublicStats ? (
+                <>
+                  {[1, 2, 3].map((i) => (
+                    <div key={i} className="flex flex-col gap-1.5">
+                      <div className="h-7 w-16 animate-pulse rounded-md bg-muted" />
+                      <div className="h-3 w-20 animate-pulse rounded-md bg-muted" />
+                    </div>
+                  ))}
+                </>
+              ) : publicStats ? (
+                <>
+                  <div>
+                    <p className="font-serif text-2xl font-semibold">
+                      +{publicStats.providers.toLocaleString('en-US')}
+                    </p>
+                    <p className="mt-1 text-xs text-muted-foreground">خبيرة موثوقة</p>
+                  </div>
+                  <div className="h-8 w-px bg-primary/20" />
+                  <div>
+                    <p className="font-serif text-2xl font-semibold">
+                      +{publicStats.customers.toLocaleString('en-US')}
+                    </p>
+                    <p className="mt-1 text-xs text-muted-foreground">عميلة راضية</p>
+                  </div>
+                  <div className="h-8 w-px bg-primary/20" />
+                  <div>
+                    <p className="font-serif text-2xl font-semibold">
+                      {publicStats.categories.toLocaleString('en-US')}
+                    </p>
+                    <p className="mt-1 text-xs text-muted-foreground">تصنيف من الخدمات</p>
+                  </div>
+                </>
+              ) : null}
             </div>
           </div>
         </div>

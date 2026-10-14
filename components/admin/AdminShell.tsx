@@ -8,6 +8,7 @@ import {
   ChevronLeft,
   FileText,
   FileCheck,
+  LayoutDashboard,
   LogOut,
   MapPin,
   Menu,
@@ -24,6 +25,7 @@ import { cn } from '@/lib/utils'
 import { useAuth } from '@/lib/context/auth-context'
 
 const items = [
+  { label: 'الرئيسية', href: '/admin', icon: LayoutDashboard },
   { label: 'الخبيرات', href: '/admin/providers', icon: Users },
   { label: 'التصنيفات', href: '/admin/categories', icon: Tag },
   { label: 'الخدمات', href: '/admin/services', icon: Scissors },
@@ -32,6 +34,7 @@ const items = [
   { label: 'الشروط والأحكام', href: '/admin/terms', icon: FileText },
   { label: 'الملف الشخصي', href: '/admin/profile', icon: User },
 ]
+
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
@@ -70,7 +73,9 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     <nav className="flex flex-col gap-1 p-4">
       {items.map((item) => {
         const Icon = item.icon
-        const active = pathname === item.href || pathname.startsWith(item.href)
+        const active = item.href === '/admin'
+            ? pathname === '/admin'
+            : pathname === item.href || pathname.startsWith(item.href + '/')
         return (
           <Link
             key={item.href}
