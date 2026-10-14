@@ -1,6 +1,5 @@
-import { redirect } from 'next/navigation'
+﻿import { AdminDashboardStats } from '@/components/admin/AdminDashboardStats'
 
 export default function AdminDashboardPage() {
-  redirect('/admin/providers')
+  return <AdminDashboardStats />
 }
-

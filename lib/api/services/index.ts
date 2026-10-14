@@ -22,6 +22,7 @@ export * from './users/users.service';
 export * from './users/users.type';
 export * from './contracts/contracts-service';
 export * from './contracts/contracts.type';
-
+export * from './stats/stats.service';
+export * from './stats/stats.type';
 
 

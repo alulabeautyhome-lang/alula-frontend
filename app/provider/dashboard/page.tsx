@@ -1,99 +1,265 @@
 'use client'
 
-import React from 'react'
+import React, { useEffect, useState, useCallback } from 'react'
 import { useAuth } from '@/lib/context/auth-context'
-import { LayoutDashboard, CalendarDays, Briefcase, MapPin, User, Image as ImageIcon, Star } from 'lucide-react'
-import Link from 'next/link'
+import {
+  LayoutDashboard,
+  CalendarDays,
+  CalendarClock,
+  Clock,
+  CheckCircle2,
+  XCircle,
+  Ban,
+  Timer,
+  Star,
+  TrendingUp,
+  Briefcase,
+  AlertCircle,
+  RefreshCw,
+  CalendarCheck2,
+} from 'lucide-react'
+import { statsService } from '@/lib/api/services/stats/stats.service'
+import type { ProviderDashboardStats } from '@/lib/api/services/stats/stats.type'
 
+/* ── Stat Card ─────────────────────────────── */
+interface StatCardProps {
+  icon: React.ElementType
+  label: string
+  value: number | string
+  accent: string   // bg + text color pair e.g. 'bg-sky-50 text-sky-600'
+  border: string   // border color e.g. 'border-sky-200'
+  large?: boolean
+}
+
+function StatCard({ icon: Icon, label, value, accent, border, large }: StatCardProps) {
+  return (
+    <div className={`relative flex flex-col gap-3 overflow-hidden rounded-2xl border ${border} bg-card p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md`}>
+      <div className={`inline-flex size-10 items-center justify-center rounded-xl ${accent} shrink-0`}>
+        <Icon className="size-5" />
+      </div>
+      <div>
+        <p className={`font-bold leading-none ${large ? 'text-4xl' : 'text-3xl'} text-foreground`}>
+          {value}
+        </p>
+        <p className="mt-1.5 text-xs font-medium text-muted-foreground">{label}</p>
+      </div>
+    </div>
+  )
+}
+
+/* ── Skeleton ──────────────────────────────── */
+function SkeletonCard() {
+  return (
+    <div className="animate-pulse flex flex-col gap-3 rounded-2xl border border-border bg-card p-5">
+      <div className="size-10 rounded-xl bg-muted" />
+      <div className="space-y-2">
+        <div className="h-8 w-16 rounded-lg bg-muted" />
+        <div className="h-3 w-24 rounded bg-muted" />
+      </div>
+    </div>
+  )
+}
+
+/* ── Section Header ────────────────────────── */
+function SectionLabel({ children }: { children: React.ReactNode }) {
+  return (
+    <p className="mb-3 text-[10px] font-bold tracking-[0.18em] text-primary/70 uppercase">
+      {children}
+    </p>
+  )
+}
+
+/* ── Main Page ─────────────────────────────── */
 export default function ProviderDashboardPage() {
   const { user } = useAuth()
+  const [stats, setStats] = useState<ProviderDashboardStats | null>(null)
+  const [loadingStats, setLoadingStats] = useState(true)
+  const [statsError, setStatsError] = useState<string | null>(null)
 
-  const quickLinks = [
-    {
-      href: '/provider/calendar',
-      icon: CalendarDays,
-      title: 'أوقات العمل',
-      desc: 'إدارة أيام وساعات العمل الأسبوعية',
-      color: 'text-blue-600 bg-blue-500/10',
-    },
-    {
-      href: '/provider/services',
-      icon: Briefcase,
-      title: 'خدماتي',
-      desc: 'إضافة وتعديل وتفعيل خدماتي',
-      color: 'text-emerald-600 bg-emerald-500/10',
-    },
-    {
-      href: '/provider/reviews',
-      icon: Star,
-      title: 'التقييمات والتعليقات',
-      desc: 'مراجعة التعليقات المعلقة والموافقة أو الرفض عليها',
-      color: 'text-amber-600 bg-amber-500/10',
-    },
-    {
-      href: '/provider/areas',
-      icon: MapPin,
-      title: 'المدينة ومكان الخدمة',
-      desc: 'تحديد المدينة وطريقة تقديم الخدمة',
-      color: 'text-rose-600 bg-rose-500/10',
-    },
-    {
-      href: '/provider/portfolio',
-      icon: ImageIcon,
-      title: 'معرض الأعمال',
-      desc: 'رفع صور ومعرض نماذج أعمالك واستعراضها وحذفها',
-      color: 'text-purple-600 bg-purple-500/10',
-    },
-    {
-      href: '/provider/profile',
-      icon: User,
-      title: 'الملف الشخصي',
-      desc: 'بيانات الخبيرة الشخصية والنبذة التعريفية',
-      color: 'text-sky-600 bg-sky-500/10',
-    },
-  ]
+  const fetchStats = useCallback(async () => {
+    setLoadingStats(true)
+    setStatsError(null)
+    try {
+      const data = await statsService.getProviderDashboardStats()
+      setStats(data)
+    } catch (err) {
+      setStatsError(err instanceof Error ? err.message : 'تعذّر تحميل الإحصائيات')
+    } finally {
+      setLoadingStats(false)
+    }
+  }, [])
+
+  useEffect(() => { fetchStats() }, [fetchStats])
 
   return (
-    <div className="space-y-8 animate-fade-in pb-20">
-      {/* Welcome Banner */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-border/80 pb-6">
+    <div className="space-y-8 pb-20">
+
+      {/* ── Header ── */}
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-border/70 pb-6">
         <div>
-          <span className="text-xs font-bold text-primary tracking-widest uppercase flex items-center gap-2">
-            <LayoutDashboard className="size-4" />
+          <span className="inline-flex items-center gap-1.5 text-[10px] font-bold tracking-widest text-primary/80 uppercase">
+            <LayoutDashboard className="size-3.5" />
             لوحة تحكم الخبيرة
           </span>
           <h1 className="font-serif text-3xl sm:text-4xl font-bold text-foreground mt-1">
-            أهلاً بك، {user?.name} 👋
+            أهلاً، {user?.name} 👋
           </h1>
-          <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-            من هنا يمكنك إدارة كافة تفاصيل حسابك وخدماتك وأوقات عملك.
+          <p className="text-xs text-muted-foreground mt-1">
+            إليك نظرة شاملة على نشاطك وحجوزاتك.
           </p>
         </div>
+        <button
+          onClick={fetchStats}
+          disabled={loadingStats}
+          className="flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-xs font-semibold text-muted-foreground shadow-sm transition-colors hover:bg-muted disabled:opacity-50"
+        >
+          <RefreshCw className={`size-3.5 ${loadingStats ? 'animate-spin' : ''}`} />
+          تحديث
+        </button>
       </div>
 
-      {/* Quick Navigation Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        {quickLinks.map(link => {
-          const Icon = link.icon
-          return (
-            <Link
-              key={link.href}
-              href={link.href}
-              className="flex items-start gap-4 rounded-3xl border border-border bg-card p-5 shadow-sm hover:border-primary/40 hover:shadow-md transition-all group"
-            >
-              <div className={`rounded-2xl p-3 shrink-0 ${link.color}`}>
-                <Icon className="size-5" />
+      {/* ── Error ── */}
+      {statsError && (
+        <div className="flex flex-col items-center gap-3 rounded-2xl border border-destructive/30 bg-destructive/5 p-6 text-center">
+          <AlertCircle className="size-7 text-destructive" />
+          <p className="text-sm font-medium text-destructive">{statsError}</p>
+          <button
+            onClick={fetchStats}
+            className="flex items-center gap-2 rounded-full border border-destructive/30 px-4 py-2 text-xs font-semibold text-destructive hover:bg-destructive/10"
+          >
+            <RefreshCw className="size-3.5" />
+            إعادة المحاولة
+          </button>
+        </div>
+      )}
+
+      {loadingStats ? (
+        <>
+          {/* Skeleton hero row */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+            {Array.from({ length: 3 }).map((_, i) => <SkeletonCard key={i} />)}
+          </div>
+          {/* Skeleton bookings */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+            {Array.from({ length: 6 }).map((_, i) => <SkeletonCard key={i} />)}
+          </div>
+          {/* Skeleton review */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            {Array.from({ length: 2 }).map((_, i) => <SkeletonCard key={i} />)}
+          </div>
+        </>
+      ) : stats ? (
+        <>
+          {/* ── Group 1: Today & upcoming highlight ── */}
+          <div>
+            <SectionLabel>الحجوزات</SectionLabel>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+              <StatCard
+                icon={CalendarDays}
+                label="حجوزات اليوم"
+                value={stats.todayBookings.toLocaleString('en-US')}
+                accent="bg-primary/10 text-primary"
+                border="border-primary/25"
+                large
+              />
+              <StatCard
+                icon={CalendarClock}
+                label="الحجوزات القادمة"
+                value={stats.upcomingBookings.toLocaleString('en-US')}
+                accent="bg-sky-50 text-sky-600"
+                border="border-sky-200"
+              />
+              <StatCard
+                icon={Clock}
+                label="معلّقة بالموافقة"
+                value={stats.pendingBookings.toLocaleString('en-US')}
+                accent="bg-amber-50 text-amber-600"
+                border="border-amber-200"
+              />
+              <StatCard
+                icon={CalendarCheck2}
+                label="مقبولة"
+                value={stats.acceptedBookings.toLocaleString('en-US')}
+                accent="bg-emerald-50 text-emerald-600"
+                border="border-emerald-200"
+              />
+              <StatCard
+                icon={CheckCircle2}
+                label="مكتملة"
+                value={stats.completedBookings.toLocaleString('en-US')}
+                accent="bg-teal-50 text-teal-600"
+                border="border-teal-200"
+              />
+            </div>
+          </div>
+
+          {/* ── Group 2: Cancelled / Rejected / Expired ── */}
+          <div>
+            <SectionLabel>الحجوزات غير المكتملة</SectionLabel>
+            <div className="grid grid-cols-3 gap-4">
+              <StatCard
+                icon={Ban}
+                label="ملغاة"
+                value={stats.cancelledBookings.toLocaleString('en-US')}
+                accent="bg-rose-50 text-rose-600"
+                border="border-rose-200"
+              />
+              <StatCard
+                icon={XCircle}
+                label="مرفوضة"
+                value={stats.rejectedBookings.toLocaleString('en-US')}
+                accent="bg-red-50 text-red-600"
+                border="border-red-200"
+              />
+              <StatCard
+                icon={Timer}
+                label="منتهية (منقضية)"
+                value={stats.expiredBookings.toLocaleString('en-US')}
+                accent="bg-slate-100 text-slate-500"
+                border="border-slate-200"
+              />
+            </div>
+          </div>
+
+          {/* ── Group 3: Rating & Services ── */}
+          <div>
+            <SectionLabel>التقييمات والخدمات</SectionLabel>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              {/* Big rating card */}
+              <div className="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-yellow-200 bg-gradient-to-br from-yellow-50 to-amber-50 p-5 shadow-sm col-span-1 sm:col-span-1">
+                <div className="inline-flex size-10 items-center justify-center rounded-xl bg-yellow-100 text-yellow-600">
+                  <Star className="size-5 fill-yellow-400" />
+                </div>
+                <div className="mt-3">
+                  <p className="text-4xl font-bold text-foreground leading-none">
+                    {stats.averageRating > 0
+                      ? Number(stats.averageRating).toFixed(1)
+                      : '—'}
+                  </p>
+                  <p className="mt-0.5 text-xs font-medium text-yellow-700">من 5.0</p>
+                  <p className="mt-1.5 text-xs text-muted-foreground">متوسط التقييم</p>
+                </div>
               </div>
-              <div>
-                <p className="font-bold text-sm text-foreground group-hover:text-primary transition-colors">
-                  {link.title}
-                </p>
-                <p className="text-xs text-muted-foreground mt-0.5">{link.desc}</p>
-              </div>
-            </Link>
-          )
-        })}
-      </div>
+
+              <StatCard
+                icon={TrendingUp}
+                label="إجمالي التقييمات"
+                value={stats.reviews.toLocaleString('en-US')}
+                accent="bg-orange-50 text-orange-600"
+                border="border-orange-200"
+              />
+
+              <StatCard
+                icon={Briefcase}
+                label="الخدمات النشطة"
+                value={stats.activeServices.toLocaleString('en-US')}
+                accent="bg-purple-50 text-purple-600"
+                border="border-purple-200"
+              />
+            </div>
+          </div>
+        </>
+      ) : null}
     </div>
   )
 }
