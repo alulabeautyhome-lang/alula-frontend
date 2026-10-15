@@ -13,6 +13,8 @@ import {
   Scissors,
   Heart,
   Loader2,
+  ShieldCheck,
+  LayoutGrid,
 } from 'lucide-react'
 import { getCategories } from '@/lib/api/services/categories/categories.service'
 import type { Category } from '@/lib/api/services/categories/categories.type'
@@ -128,8 +130,8 @@ export default function HomeView() {
           <div className="absolute inset-x-0 bottom-0 hidden sm:block h-24 bg-gradient-to-t from-secondary/45 to-transparent" />
         </div>
 
-        {/* ── Mobile: only CTA buttons at the bottom ── */}
-        <div className="relative z-10 flex min-h-[560px] flex-col justify-end px-5 pb-10 sm:hidden">
+        {/* ── Mobile: CTA buttons & stats ── */}
+        <div className="relative z-10 flex min-h-[560px] flex-col justify-end px-5 pb-8 sm:hidden">
           <div className="flex flex-col gap-3 w-full">
             <button
               onClick={() => router.push('/services')}
@@ -144,6 +146,50 @@ export default function HomeView() {
             >
               احجزي الآن
             </button>
+
+            {/* Mobile Stats Bar */}
+            {loadingPublicStats ? (
+              <div className="mt-2 grid grid-cols-3 divide-x divide-x-reverse divide-primary/15 rounded-2xl border border-primary/15 bg-background/85 p-2.5 backdrop-blur-md shadow-sm">
+                {[1, 2, 3].map((i) => (
+                  <div key={i} className="flex flex-col items-center gap-1 px-1">
+                    <div className="h-4 w-10 animate-pulse rounded bg-muted" />
+                    <div className="h-2.5 w-14 animate-pulse rounded bg-muted" />
+                  </div>
+                ))}
+              </div>
+            ) : publicStats ? (
+              <div className="mt-2 grid grid-cols-3 divide-x divide-x-reverse divide-primary/15 rounded-2xl border border-primary/15 bg-background/85 p-2.5 backdrop-blur-md shadow-sm">
+                <div className="flex flex-col items-center text-center px-1">
+                  <div className="mb-1 flex size-6 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                    <ShieldCheck className="size-3.5" />
+                  </div>
+                  <span className="font-serif text-base font-bold text-foreground">
+                    +{publicStats.providers.toLocaleString('en-US')}
+                  </span>
+                  <span className="text-[10px] font-medium text-muted-foreground">خبيرة موثوقة</span>
+                </div>
+
+                <div className="flex flex-col items-center text-center px-1">
+                  <div className="mb-1 flex size-6 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                    <Heart className="size-3.5" />
+                  </div>
+                  <span className="font-serif text-base font-bold text-foreground">
+                    +{publicStats.customers.toLocaleString('en-US')}
+                  </span>
+                  <span className="text-[10px] font-medium text-muted-foreground">عميلة راضية</span>
+                </div>
+
+                <div className="flex flex-col items-center text-center px-1">
+                  <div className="mb-1 flex size-6 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                    <LayoutGrid className="size-3.5" />
+                  </div>
+                  <span className="font-serif text-base font-bold text-foreground">
+                    {publicStats.categories.toLocaleString('en-US')}
+                  </span>
+                  <span className="text-[10px] font-medium text-muted-foreground">تصنيفات متنوعة</span>
+                </div>
+              </div>
+            ) : null}
           </div>
         </div>
 
@@ -182,39 +228,67 @@ export default function HomeView() {
               </button>
             </div>
 
-            <div className="mt-14 flex flex-wrap items-center gap-6 border-t border-primary/15 pt-6">
+            {/* ── Desktop Stats Bar ── */}
+            <div className="mt-12 w-full max-w-xl rounded-2xl border border-primary/15 bg-background/70 p-3 sm:p-4 backdrop-blur-md shadow-[0_4px_24px_rgba(73,51,31,0.05)]">
               {loadingPublicStats ? (
-                <>
+                <div className="grid grid-cols-3 divide-x divide-x-reverse divide-primary/15">
                   {[1, 2, 3].map((i) => (
-                    <div key={i} className="flex flex-col gap-1.5">
-                      <div className="h-7 w-16 animate-pulse rounded-md bg-muted" />
-                      <div className="h-3 w-20 animate-pulse rounded-md bg-muted" />
+                    <div key={i} className="flex items-center gap-3 px-3 py-1">
+                      <div className="size-10 shrink-0 animate-pulse rounded-xl bg-primary/10" />
+                      <div className="flex flex-col gap-1.5">
+                        <div className="h-6 w-12 animate-pulse rounded bg-muted" />
+                        <div className="h-3 w-16 animate-pulse rounded bg-muted" />
+                      </div>
                     </div>
                   ))}
-                </>
+                </div>
               ) : publicStats ? (
-                <>
-                  <div>
-                    <p className="font-serif text-2xl font-semibold">
-                      +{publicStats.providers.toLocaleString('en-US')}
-                    </p>
-                    <p className="mt-1 text-xs text-muted-foreground">خبيرة موثوقة</p>
+                <div className="grid grid-cols-3 divide-x divide-x-reverse divide-primary/15">
+                  {/* Provider Stat */}
+                  <div className="group flex items-center gap-3 px-2 sm:px-3 py-1 transition-transform duration-200 hover:-translate-y-0.5">
+                    <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary transition-all duration-300 group-hover:bg-primary group-hover:text-primary-foreground group-hover:shadow-sm">
+                      <ShieldCheck className="size-5" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="font-serif text-2xl lg:text-3xl font-bold tracking-tight text-foreground">
+                        +{publicStats.providers.toLocaleString('en-US')}
+                      </p>
+                      <p className="truncate text-xs font-medium text-muted-foreground">
+                        خبيرة موثوقة
+                      </p>
+                    </div>
                   </div>
-                  <div className="h-8 w-px bg-primary/20" />
-                  <div>
-                    <p className="font-serif text-2xl font-semibold">
-                      +{publicStats.customers.toLocaleString('en-US')}
-                    </p>
-                    <p className="mt-1 text-xs text-muted-foreground">عميلة راضية</p>
+
+                  {/* Customer Stat */}
+                  <div className="group flex items-center gap-3 px-2 sm:px-3 py-1 transition-transform duration-200 hover:-translate-y-0.5">
+                    <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary transition-all duration-300 group-hover:bg-primary group-hover:text-primary-foreground group-hover:shadow-sm">
+                      <Heart className="size-5" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="font-serif text-2xl lg:text-3xl font-bold tracking-tight text-foreground">
+                        +{publicStats.customers.toLocaleString('en-US')}
+                      </p>
+                      <p className="truncate text-xs font-medium text-muted-foreground">
+                        عميلة راضية
+                      </p>
+                    </div>
                   </div>
-                  <div className="h-8 w-px bg-primary/20" />
-                  <div>
-                    <p className="font-serif text-2xl font-semibold">
-                      {publicStats.categories.toLocaleString('en-US')}
-                    </p>
-                    <p className="mt-1 text-xs text-muted-foreground">تصنيف من الخدمات</p>
+
+                  {/* Categories Stat */}
+                  <div className="group flex items-center gap-3 px-2 sm:px-3 py-1 transition-transform duration-200 hover:-translate-y-0.5">
+                    <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary transition-all duration-300 group-hover:bg-primary group-hover:text-primary-foreground group-hover:shadow-sm">
+                      <LayoutGrid className="size-5" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="font-serif text-2xl lg:text-3xl font-bold tracking-tight text-foreground">
+                        {publicStats.categories.toLocaleString('en-US')}
+                      </p>
+                      <p className="truncate text-xs font-medium text-muted-foreground">
+                        تصنيفات متنوعة
+                      </p>
+                    </div>
                   </div>
-                </>
+                </div>
               ) : null}
             </div>
           </div>
