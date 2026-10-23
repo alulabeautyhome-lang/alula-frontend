@@ -6,7 +6,8 @@ import { BookingDetailsModal } from '@/components/provider/BookingDetailsModal'
 import { EmptyState } from '@/components/provider/UIStateWrapper'
 import { Booking, BookingStatus } from '@/lib/api/services/bookings/bookings.type'
 import { bookingsService } from '@/lib/api/services/bookings/bookings.service'
-import { Search, Loader2 } from 'lucide-react'
+import { getErrorMessage } from '@/lib/utils'
+import { Search, Loader2, AlertCircle, X } from 'lucide-react'
 
 export default function ProviderBookingsPage() {
   const [bookings, setBookings] = useState<Booking[]>([])
@@ -14,6 +15,7 @@ export default function ProviderBookingsPage() {
   const [activeFilter, setActiveFilter] = useState<string>('ALL')
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null)
+  const [actionError, setActionError] = useState<string | null>(null)
   
   const fetchBookings = async () => {
     try {
@@ -33,37 +35,45 @@ export default function ProviderBookingsPage() {
 
   const handleAccept = async (id: string) => {
     try {
+      setActionError(null)
       await bookingsService.acceptBooking(id)
       fetchBookings()
     } catch (error) {
       console.error('Failed to accept booking', error)
+      setActionError(getErrorMessage(error, 'تعذر قبول الحجز، يرجى المحاولة مرة أخرى'))
     }
   }
 
   const handleReject = async (id: string) => {
     try {
+      setActionError(null)
       await bookingsService.rejectBooking(id)
       fetchBookings()
     } catch (error) {
       console.error('Failed to reject booking', error)
+      setActionError(getErrorMessage(error, 'تعذر رفض الحجز، يرجى المحاولة مرة أخرى'))
     }
   }
 
   const handleCancel = async (id: string) => {
     try {
+      setActionError(null)
       await bookingsService.cancelBooking(id)
       fetchBookings()
     } catch (error) {
       console.error('Failed to cancel booking', error)
+      setActionError(getErrorMessage(error, 'تعذر إلغاء الحجز، يرجى المحاولة مرة أخرى'))
     }
   }
 
   const handleComplete = async (id: string) => {
     try {
+      setActionError(null)
       await bookingsService.completeBooking(id)
       fetchBookings()
     } catch (error) {
       console.error('Failed to complete booking', error)
+      setActionError(getErrorMessage(error, 'تعذر إكمال الحجز، يرجى المحاولة مرة أخرى'))
     }
   }
 
@@ -133,6 +143,22 @@ export default function ProviderBookingsPage() {
           </button>
         ))}
       </div>
+
+      {/* Action Error Alert */}
+      {actionError && (
+        <div className="flex items-center justify-between rounded-2xl border border-destructive/20 bg-destructive/10 p-4 text-xs font-semibold text-destructive animate-fade-in">
+          <div className="flex items-center gap-2">
+            <AlertCircle className="size-4 shrink-0" />
+            <span>{actionError}</span>
+          </div>
+          <button
+            onClick={() => setActionError(null)}
+            className="rounded-full p-1 hover:bg-destructive/10 transition-colors"
+          >
+            <X className="size-3.5" />
+          </button>
+        </div>
+      )}
 
       {/* Bookings List / Grid */}
       {loading ? (

@@ -8,7 +8,6 @@ import {
   ChevronLeft,
   Clock3,
   CreditCard,
-  Heart,
   MapPin,
   Moon,
   Send,
@@ -20,6 +19,7 @@ import {
 import { providers, alulaAreas, getMockDates } from '@/lib/data'
 import { bookingsService } from '@/lib/api/services/bookings/bookings.service'
 import type { WorkingHour } from '@/lib/api/services/providers/providers.type'
+import { getErrorMessage } from '@/lib/utils'
 
 
 // ─── PageWrap ───────────────────────────────────────────────────────────────
@@ -73,12 +73,6 @@ export function ProviderCard({
           }}
           className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
         />
-        <button
-          className="absolute end-4 top-4 z-10 rounded-full bg-background/80 p-2.5 text-primary backdrop-blur-md transition-colors hover:bg-background"
-          aria-label="إضافة للمفضلة"
-        >
-          <Heart className="size-4" />
-        </button>
       </div>
       <div className="p-5">
         <div className="flex items-start justify-between">
@@ -183,6 +177,7 @@ export function BookingModal({ selection, onClose, onDone }: BookingModalProps) 
   }
 
   const [bookingError, setBookingError] = useState<string | null>(null)
+  const [slotsError, setSlotsError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   // Fetch slots from the backend. The backend is the single source of truth
@@ -190,6 +185,7 @@ export function BookingModal({ selection, onClose, onDone }: BookingModalProps) 
   const fetchSlots = (date: string) => {
     setIsLoadingSlots(true)
     setSelectedTime(null)
+    setSlotsError(null)
     bookingsService.getAvailableSlots(selection.providerServiceId, date)
       .then(res => {
         // Display slots exactly as returned — do not sort, filter, or modify them.
@@ -198,6 +194,7 @@ export function BookingModal({ selection, onClose, onDone }: BookingModalProps) 
       .catch(err => {
         console.error('Failed to fetch available slots:', err)
         setAvailableTimes([])
+        setSlotsError(getErrorMessage(err, 'تعذر تحميل الأوقات المتاحة لهذا اليوم'))
       })
       .finally(() => {
         setIsLoadingSlots(false)
@@ -206,6 +203,7 @@ export function BookingModal({ selection, onClose, onDone }: BookingModalProps) 
 
   const handleNext = async () => {
     if (step < 3) {
+      setBookingError(null)
       setStep(s => s + 1)
     } else {
       // Final step: submit booking via API.
@@ -225,7 +223,7 @@ export function BookingModal({ selection, onClose, onDone }: BookingModalProps) 
         onDone()
       } catch (err: any) {
         console.error('Booking creation failed:', err)
-        const msg = err?.response?.data?.message || 'فشل إنشاء الحجز، يرجى المحاولة مرة أخرى'
+        const msg = getErrorMessage(err, 'فشل إنشاء الحجز، يرجى المحاولة مرة أخرى')
         setBookingError(msg)
       } finally {
         setIsSubmitting(false)
@@ -393,6 +391,10 @@ export function BookingModal({ selection, onClose, onDone }: BookingModalProps) 
                 </p>
                 {isLoadingSlots ? (
                   <div className="flex justify-center p-4 text-muted-foreground text-sm">جاري تحميل الأوقات المتاحة...</div>
+                ) : slotsError ? (
+                  <div className="rounded-2xl border border-destructive/20 bg-destructive/5 p-4 text-center text-xs font-semibold text-destructive">
+                    {slotsError}
+                  </div>
                 ) : availableTimes.length === 0 ? (
                   <div className="flex justify-center p-4 text-muted-foreground text-sm">لا توجد أوقات متاحة في هذا اليوم</div>
                 ) : (

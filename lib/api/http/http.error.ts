@@ -14,4 +14,19 @@ export class HttpError extends Error {
         this.code = error.code;
         this.details = error.details;
     }
+
+    /**
+     * Backward-compatibility getter for Axios-style error handlers
+     * that access `err.response?.data?.message`.
+     */
+    get response(): { status: number; data: unknown } {
+        return {
+            status: this.status,
+            data:
+                typeof this.details === 'object' && this.details !== null
+                    ? this.details
+                    : { message: this.message },
+        };
+    }
 }
+

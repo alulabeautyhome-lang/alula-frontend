@@ -450,13 +450,19 @@ export function Footer() {
       <div className="mx-auto grid max-w-[1440px] gap-10 md:grid-cols-[1.3fr_1fr] md:items-end">
         <div>
           <div className="flex items-center">
-            <Image
-              src="/logo3.jpg"
-              alt="العلا بيوتي هوم"
-              width={260}
-              height={140}
-              className="h-auto w-[200px] object-contain brightness-0 invert lg:w-[240px]"
-            />
+            <Link
+              href="/"
+              className="inline-block transition-opacity hover:opacity-85"
+              aria-label="الصفحة الرئيسية - العلا بيوتي هوم"
+            >
+              <Image
+                src="/logo3.jpg"
+                alt="العلا بيوتي هوم"
+                width={260}
+                height={140}
+                className="h-auto w-[200px] object-contain brightness-0 invert lg:w-[240px]"
+              />
+            </Link>
           </div>
 
           <p className="mt-4 max-w-sm text-sm leading-7 text-background/70">
@@ -465,20 +471,27 @@ export function Footer() {
         </div>
 
         <div className="grid grid-cols-2 gap-x-8 gap-y-4 text-sm text-background/70 sm:flex sm:flex-wrap sm:justify-end sm:gap-x-10">
-          <button className="text-start transition-colors hover:text-background">
+          <Link
+            href="/about"
+            className="text-start transition-colors hover:text-background"
+          >
             عن المنصة
-          </button>
-
-          <button className="text-start transition-colors hover:text-background">
-            كيف تعمل؟
-          </button>
+          </Link>
 
           <Link
-            href="/terms"
+            href="/how-it-works"
+            className="text-start transition-colors hover:text-background"
+          >
+            كيف تعمل؟
+          </Link>
+
+          <a
+            href="/terms.pdf"
+            download="الشروط_والاحكام_العلا_بيوتي_هوم.pdf"
             className="text-start transition-colors hover:text-background"
           >
             الشروط والأحكام
-          </Link>
+          </a>
         </div>
 
         <p className="border-t border-background/15 pt-5 text-xs text-background/45 md:col-span-2">
