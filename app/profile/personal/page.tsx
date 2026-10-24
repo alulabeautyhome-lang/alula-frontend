@@ -199,8 +199,7 @@ export default function PersonalProfilePage() {
                 <div className="size-24 sm:size-28 rounded-full overflow-hidden border-2 border-border/50 bg-muted flex items-center justify-center relative">
                   {user?.profileImage ? (
                     <Image
-                      src={user.profileImage.startsWith('http') ? user.profileImage : `http://localhost:3000${user.profileImage}`}
-                      alt="Profile"
+                      src={user.profileImage} alt="Profile"
                       fill
                       className="object-cover"
                     />

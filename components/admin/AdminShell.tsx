@@ -74,8 +74,8 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       {items.map((item) => {
         const Icon = item.icon
         const active = item.href === '/admin'
-            ? pathname === '/admin'
-            : pathname === item.href || pathname.startsWith(item.href + '/')
+          ? pathname === '/admin'
+          : pathname === item.href || pathname.startsWith(item.href + '/')
         return (
           <Link
             key={item.href}
@@ -119,8 +119,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             <span className="relative grid size-9 overflow-hidden place-items-center rounded-full bg-secondary text-sm font-bold text-primary">
               {user.profileImage ? (
                 <Image
-                  src={user.profileImage.startsWith('http') ? user.profileImage : `http://localhost:3000${user.profileImage}`}
-                  alt={user.name}
+                  src={user.profileImage} alt={user.name}
                   fill
                   className="object-cover"
                 />
