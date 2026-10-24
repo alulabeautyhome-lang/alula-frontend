@@ -286,7 +286,7 @@ export function getMockDates(): { label: string; iso: string; dayOfWeek: number;
   const days = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت']
   const months = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر']
   const out: { label: string; iso: string; dayOfWeek: number; dayName: string }[] = []
-  for (let i = 1; i <= 10; i++) {
+  for (let i = 0; i < 10; i++) {
     const d = new Date()
     d.setDate(d.getDate() + i)
     // Use local date parts to avoid UTC offset shifting the date (e.g., UTC+3 at midnight)
