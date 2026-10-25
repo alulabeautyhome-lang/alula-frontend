@@ -11,10 +11,7 @@ import {
   Star,
   MapPin,
   Scissors,
-  Heart,
   Loader2,
-  ShieldCheck,
-  LayoutGrid,
 } from 'lucide-react'
 import { getCategories } from '@/lib/api/services/categories/categories.service'
 import type { Category } from '@/lib/api/services/categories/categories.type'
@@ -24,6 +21,7 @@ import { ratingsReviewsService } from '@/lib/api/services/ratings-review/ratings
 import type { ProviderRatingSummary } from '@/lib/api/services/ratings-review/ratings-reviews.type'
 import { statsService } from '@/lib/api/services/stats/stats.service'
 import type { PublicStats } from '@/lib/api/services/stats/stats.type'
+import { InteractiveHeroStats } from '@/components/home/InteractiveHeroStats'
 
 
 function getCategoryImage(category: Category): string {
@@ -90,7 +88,7 @@ export default function HomeView() {
               try {
                 const s = await ratingsReviewsService.getProviderRatingSummary(p.id)
                 if (s) summariesMap[p.id] = s
-              } catch {}
+              } catch { }
             })
           )
           setRatingsSummaries(summariesMap)
@@ -147,49 +145,6 @@ export default function HomeView() {
               احجزي الآن
             </button>
 
-            {/* Mobile Stats Bar */}
-            {loadingPublicStats ? (
-              <div className="mt-2 grid grid-cols-3 divide-x divide-x-reverse divide-primary/15 rounded-2xl border border-primary/15 bg-background/85 p-2.5 backdrop-blur-md shadow-sm">
-                {[1, 2, 3].map((i) => (
-                  <div key={i} className="flex flex-col items-center gap-1 px-1">
-                    <div className="h-4 w-10 animate-pulse rounded bg-muted" />
-                    <div className="h-2.5 w-14 animate-pulse rounded bg-muted" />
-                  </div>
-                ))}
-              </div>
-            ) : publicStats ? (
-              <div className="mt-2 grid grid-cols-3 divide-x divide-x-reverse divide-primary/15 rounded-2xl border border-primary/15 bg-background/85 p-2.5 backdrop-blur-md shadow-sm">
-                <div className="flex flex-col items-center text-center px-1">
-                  <div className="mb-1 flex size-6 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                    <ShieldCheck className="size-3.5" />
-                  </div>
-                  <span className="font-serif text-base font-bold text-foreground">
-                    +{publicStats.providers.toLocaleString('en-US')}
-                  </span>
-                  <span className="text-[10px] font-medium text-muted-foreground">خبيرة موثوقة</span>
-                </div>
-
-                <div className="flex flex-col items-center text-center px-1">
-                  <div className="mb-1 flex size-6 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                    <Heart className="size-3.5" />
-                  </div>
-                  <span className="font-serif text-base font-bold text-foreground">
-                    +{publicStats.customers.toLocaleString('en-US')}
-                  </span>
-                  <span className="text-[10px] font-medium text-muted-foreground">عميلة راضية</span>
-                </div>
-
-                <div className="flex flex-col items-center text-center px-1">
-                  <div className="mb-1 flex size-6 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                    <LayoutGrid className="size-3.5" />
-                  </div>
-                  <span className="font-serif text-base font-bold text-foreground">
-                    {publicStats.categories.toLocaleString('en-US')}
-                  </span>
-                  <span className="text-[10px] font-medium text-muted-foreground">تصنيفات متنوعة</span>
-                </div>
-              </div>
-            ) : null}
           </div>
         </div>
 
@@ -228,75 +183,17 @@ export default function HomeView() {
               </button>
             </div>
 
-            {/* ── Desktop Stats Bar ── */}
-            <div className="mt-12 w-full max-w-xl rounded-2xl border border-primary/15 bg-background/70 p-3 sm:p-4 backdrop-blur-md shadow-[0_4px_24px_rgba(73,51,31,0.05)]">
-              {loadingPublicStats ? (
-                <div className="grid grid-cols-3 divide-x divide-x-reverse divide-primary/15">
-                  {[1, 2, 3].map((i) => (
-                    <div key={i} className="flex items-center gap-3 px-3 py-1">
-                      <div className="size-10 shrink-0 animate-pulse rounded-xl bg-primary/10" />
-                      <div className="flex flex-col gap-1.5">
-                        <div className="h-6 w-12 animate-pulse rounded bg-muted" />
-                        <div className="h-3 w-16 animate-pulse rounded bg-muted" />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              ) : publicStats ? (
-                <div className="grid grid-cols-3 divide-x divide-x-reverse divide-primary/15">
-                  {/* Provider Stat */}
-                  <div className="group flex items-center gap-3 px-2 sm:px-3 py-1 transition-transform duration-200 hover:-translate-y-0.5">
-                    <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary transition-all duration-300 group-hover:bg-primary group-hover:text-primary-foreground group-hover:shadow-sm">
-                      <ShieldCheck className="size-5" />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="font-serif text-2xl lg:text-3xl font-bold tracking-tight text-foreground">
-                        +{publicStats.providers.toLocaleString('en-US')}
-                      </p>
-                      <p className="truncate text-xs font-medium text-muted-foreground">
-                        خبيرة موثوقة
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Customer Stat */}
-                  <div className="group flex items-center gap-3 px-2 sm:px-3 py-1 transition-transform duration-200 hover:-translate-y-0.5">
-                    <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary transition-all duration-300 group-hover:bg-primary group-hover:text-primary-foreground group-hover:shadow-sm">
-                      <Heart className="size-5" />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="font-serif text-2xl lg:text-3xl font-bold tracking-tight text-foreground">
-                        +{publicStats.customers.toLocaleString('en-US')}
-                      </p>
-                      <p className="truncate text-xs font-medium text-muted-foreground">
-                        عميلة راضية
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Categories Stat */}
-                  <div className="group flex items-center gap-3 px-2 sm:px-3 py-1 transition-transform duration-200 hover:-translate-y-0.5">
-                    <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary transition-all duration-300 group-hover:bg-primary group-hover:text-primary-foreground group-hover:shadow-sm">
-                      <LayoutGrid className="size-5" />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="font-serif text-2xl lg:text-3xl font-bold tracking-tight text-foreground">
-                        {publicStats.categories.toLocaleString('en-US')}
-                      </p>
-                      <p className="truncate text-xs font-medium text-muted-foreground">
-                        تصنيفات متنوعة
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              ) : null}
-            </div>
+            {/* ── Desktop Stats: Modern, simple, interactive luxury floating pill ── */}
+            <InteractiveHeroStats
+              stats={publicStats}
+              loading={loadingPublicStats}
+            />
           </div>
         </div>
       </section>
 
       {/* ── Services Section: كل ما تحتاجينه، في مكان واحد ───────────────────────── */}
-      <section className="mx-auto max-w-[1440px] px-5 py-20 lg:px-10 lg:py-24">
+      <section id="categories" className="mx-auto max-w-[1440px] px-5 py-20 lg:px-10 lg:py-24">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="section-eyebrow">تجربة مصممة لك</p>
@@ -391,7 +288,7 @@ export default function HomeView() {
       </section>
 
       {/* ── Providers Section: خبيرات يثق بهن أهل العلا ───────────────────────────── */}
-      <section className="soft-surface px-5 py-20 lg:px-10 lg:py-24">
+      <section id="providers" className="soft-surface px-5 py-20 lg:px-10 lg:py-24">
         <div className="mx-auto max-w-[1440px]">
           <div className="flex items-end justify-between">
             <div>
@@ -475,20 +372,20 @@ export default function HomeView() {
                               {provider.providerProfile?.bio || 'خبيرة تجميل معتمدة'}
                             </p>
                           </div>
-                        {ratingsSummaries[provider.id] && ratingsSummaries[provider.id].totalReviews > 0 ? (
-                          <span className="flex items-center gap-1 text-xs font-semibold text-amber-500 shrink-0">
-                            <Star className="size-3.5 fill-amber-400 text-amber-400" />
-                            <span>{Number(ratingsSummaries[provider.id].averageRating).toFixed(1)}</span>
-                            <span className="text-[10px] text-muted-foreground font-normal">
-                              ({ratingsSummaries[provider.id].totalReviews})
+                          {ratingsSummaries[provider.id] && ratingsSummaries[provider.id].totalReviews > 0 ? (
+                            <span className="flex items-center gap-1 text-xs font-semibold text-amber-500 shrink-0">
+                              <Star className="size-3.5 fill-amber-400 text-amber-400" />
+                              <span>{Number(ratingsSummaries[provider.id].averageRating).toFixed(1)}</span>
+                              <span className="text-[10px] text-muted-foreground font-normal">
+                                ({ratingsSummaries[provider.id].totalReviews})
+                              </span>
                             </span>
-                          </span>
-                        ) : (
-                          <span className="flex items-center gap-1 text-xs font-semibold text-amber-500 shrink-0">
-                            <Star className="size-3.5 fill-amber-400 text-amber-400" />
-                            جديدة
-                          </span>
-                        )}
+                          ) : (
+                            <span className="flex items-center gap-1 text-xs font-semibold text-amber-500 shrink-0">
+                              <Star className="size-3.5 fill-amber-400 text-amber-400" />
+                              جديدة
+                            </span>
+                          )}
                         </div>
 
                         <div className="mt-4 flex items-center gap-2 text-xs text-muted-foreground">
