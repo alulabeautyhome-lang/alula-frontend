@@ -14,9 +14,11 @@ import { formatBookingDate, getErrorMessage } from '@/lib/utils'
 export default function BookingsPage() {
   const router = useRouter()
   const { user, isLoading: isAuthLoading } = useAuth()
+
   const [bookings, setBookings] = useState<Booking[]>([])
   const [myReviews, setMyReviews] = useState<MyReview[]>([])
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState(false)
   const [filter, setFilter] = useState<'UPCOMING' | 'PAST'>('UPCOMING')
   const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null)
   const [ratingBooking, setRatingBooking] = useState<Booking | null>(null)
@@ -41,14 +43,18 @@ export default function BookingsPage() {
   const fetchBookingsAndReviews = async () => {
     try {
       setLoading(true)
+      setLoadError(false)
+
       const [bRes, rRes] = await Promise.all([
         bookingsService.getMyBookings(),
         ratingsReviewsService.getMyReviews().catch(() => []),
       ])
+
       setBookings(bRes.bookings || [])
       setMyReviews(rRes || [])
     } catch (error) {
-      console.error('Failed to fetch bookings or reviews', error)
+      console.error('Failed to fetch bookings', error)
+      setLoadError(true)
     } finally {
       setLoading(false)
     }
@@ -61,8 +67,8 @@ export default function BookingsPage() {
 
   const myReviewsMap = useMemo(() => {
     const map: Record<string, MyReview> = {}
-    myReviews.forEach((r) => {
-      if (r.bookingId) map[r.bookingId] = r
+    myReviews.forEach((review) => {
+      if (review.bookingId) map[review.bookingId] = review
     })
     return map
   }, [myReviews])
@@ -70,35 +76,48 @@ export default function BookingsPage() {
   if (isAuthLoading || !user || !isCustomer) {
     return (
       <PageWrap eyebrow="مساحتك الخاصة" title="حجوزاتي">
-        <div className="flex flex-col items-center justify-center py-20 gap-3">
+        <div className="flex flex-col items-center justify-center gap-3 py-20">
           <Loader2 className="size-8 animate-spin text-primary" />
           {!isAuthLoading && !user && (
-            <p className="text-sm font-medium text-muted-foreground">جاري تحويل الزائر إلى صفحة تسجيل الدخول...</p>
+            <p className="text-sm font-medium text-muted-foreground">
+              جاري تحويل الزائر إلى صفحة تسجيل الدخول...
+            </p>
           )}
           {!isAuthLoading && isAdmin && (
-            <p className="text-sm font-medium text-muted-foreground">جاري تحويل مدير المنصة إلى لوحة الإدارة...</p>
+            <p className="text-sm font-medium text-muted-foreground">
+              جاري تحويل مدير المنصة إلى لوحة الإدارة...
+            </p>
           )}
         </div>
       </PageWrap>
     )
   }
 
+  const filteredBookings = bookings.filter((booking) => {
+    const isPast = ['COMPLETED', 'CANCELLED', 'REJECTED', 'EXPIRED'].includes(
+      booking.status,
+    )
 
-  const filteredBookings = bookings.filter((b) => {
-    const isPast = ['COMPLETED', 'CANCELLED', 'REJECTED', 'EXPIRED'].includes(b.status)
     if (filter === 'PAST') return isPast
     return !isPast
   })
 
   const getStatusDisplay = (status: string) => {
     switch (status) {
-      case 'PENDING': return { text: 'قيد الانتظار', color: 'bg-amber-100 text-amber-700 border-amber-200' }
-      case 'ACCEPTED': return { text: 'مؤكد', color: 'bg-emerald-100 text-emerald-700 border-emerald-200' }
-      case 'COMPLETED': return { text: 'مكتمل', color: 'bg-blue-100 text-blue-700 border-blue-200' }
-      case 'CANCELLED': return { text: 'ملغي', color: 'bg-rose-100 text-rose-700 border-rose-200' }
-      case 'REJECTED': return { text: 'مرفوض', color: 'bg-rose-100 text-rose-700 border-rose-200' }
-      case 'EXPIRED': return { text: 'منتهي', color: 'bg-gray-100 text-gray-700 border-gray-200' }
-      default: return { text: status, color: 'bg-secondary text-primary' }
+      case 'PENDING':
+        return { text: 'قيد الانتظار', color: 'bg-amber-100 text-amber-700 border-amber-200' }
+      case 'ACCEPTED':
+        return { text: 'مؤكد', color: 'bg-emerald-100 text-emerald-700 border-emerald-200' }
+      case 'COMPLETED':
+        return { text: 'مكتمل', color: 'bg-blue-100 text-blue-700 border-blue-200' }
+      case 'CANCELLED':
+        return { text: 'ملغي', color: 'bg-rose-100 text-rose-700 border-rose-200' }
+      case 'REJECTED':
+        return { text: 'مرفوض', color: 'bg-rose-100 text-rose-700 border-rose-200' }
+      case 'EXPIRED':
+        return { text: 'منتهي', color: 'bg-gray-100 text-gray-700 border-gray-200' }
+      default:
+        return { text: status, color: 'bg-secondary text-primary' }
     }
   }
 
@@ -107,13 +126,19 @@ export default function BookingsPage() {
       <div className="flex gap-2 border-b border-border pb-3">
         <button
           onClick={() => setFilter('UPCOMING')}
-          className={`border-b-2 px-3 pb-3 text-sm font-semibold transition-colors ${filter === 'UPCOMING' ? 'border-primary text-primary' : 'border-transparent text-muted-foreground'}`}
+          className={`border-b-2 px-3 pb-3 text-sm font-semibold transition-colors ${filter === 'UPCOMING'
+              ? 'border-primary text-primary'
+              : 'border-transparent text-muted-foreground'
+            }`}
         >
           القادمة
         </button>
         <button
           onClick={() => setFilter('PAST')}
-          className={`border-b-2 px-3 pb-3 text-sm font-semibold transition-colors ${filter === 'PAST' ? 'border-primary text-primary' : 'border-transparent text-muted-foreground'}`}
+          className={`border-b-2 px-3 pb-3 text-sm font-semibold transition-colors ${filter === 'PAST'
+              ? 'border-primary text-primary'
+              : 'border-transparent text-muted-foreground'
+            }`}
         >
           السابقة
         </button>
@@ -122,61 +147,105 @@ export default function BookingsPage() {
       {loading ? (
         <div className="flex flex-col items-center justify-center py-20">
           <Loader2 className="size-8 animate-spin text-primary" />
-          <p className="mt-4 text-sm text-muted-foreground">جاري تحميل الحجوزات...</p>
+          <p className="mt-4 text-sm text-muted-foreground">
+            جاري تحميل الحجوزات...
+          </p>
+        </div>
+      ) : loadError ? (
+        <div className="flex flex-col items-center justify-center py-20 text-center">
+          <p className="mb-4 text-sm text-red-600">
+            تعذر تحميل الحجوزات. يرجى المحاولة مرة أخرى.
+          </p>
+          <button
+            type="button"
+            onClick={fetchBookingsAndReviews}
+            className="rounded-lg bg-primary px-5 py-2 text-primary-foreground"
+          >
+            إعادة المحاولة
+          </button>
         </div>
       ) : filteredBookings.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 text-center">
           <CalendarDays className="size-12 text-muted-foreground/30" />
-          <p className="mt-4 text-base font-semibold text-foreground">لا توجد حجوزات</p>
-          <p className="mt-1 text-sm text-muted-foreground">لم تقم بأي حجوزات {filter === 'PAST' ? 'سابقة' : 'قادمة'} بعد.</p>
+          <p className="mt-4 text-base font-semibold text-foreground">
+            لا توجد حجوزات
+          </p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            لم تقم بأي حجوزات {filter === 'PAST' ? 'سابقة' : 'قادمة'} بعد.
+          </p>
         </div>
       ) : (
         <div className="mt-6 grid max-w-3xl gap-4">
-          {filteredBookings.map((b) => {
-            const statusInfo = getStatusDisplay(b.status)
-            const serviceName = b.providerService?.service?.name || 'خدمة غير محددة'
-            // Attempt to get provider name if the API sent it under a hidden field or default
-            const providerName = (b as any).provider?.name || (b as any).providerService?.provider?.name || 'خبيرة غير محددة'
+          {filteredBookings.map((booking) => {
+            const statusInfo = getStatusDisplay(booking.status)
+            const serviceName =
+              booking.providerService?.service?.name || 'خدمة غير محددة'
+            const providerName =
+              (booking as any).provider?.name ||
+              (booking as any).providerService?.provider?.name ||
+              'خبيرة غير محددة'
 
             return (
-              <div key={b.id} className="flex flex-col gap-5 rounded-[24px] border border-border bg-card p-5 sm:flex-row sm:items-center transition-all hover:shadow-md hover:border-primary/30">
+              <div
+                key={booking.id}
+                className="flex flex-col gap-5 rounded-[24px] border border-border bg-card p-5 transition-all hover:border-primary/30 hover:shadow-md sm:flex-row sm:items-center"
+              >
                 <div className="grid size-14 shrink-0 place-items-center rounded-2xl bg-secondary text-primary">
                   <CalendarDays className="size-6" />
                 </div>
+
                 <div className="flex-1">
                   <div className="flex flex-wrap items-center gap-3">
-                    <h3 className="font-serif text-lg font-semibold">{serviceName}</h3>
-                    <span className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold ${statusInfo.color}`}>
+                    <h3 className="font-serif text-lg font-semibold">
+                      {serviceName}
+                    </h3>
+                    <span
+                      className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold ${statusInfo.color}`}
+                    >
                       {statusInfo.text}
                     </span>
                   </div>
-                  <p className="mt-1 text-sm font-medium text-muted-foreground">مع {providerName}</p>
+
+                  <p className="mt-1 text-sm font-medium text-muted-foreground">
+                    مع {providerName}
+                  </p>
+
                   <div className="mt-3 flex flex-wrap gap-4 text-xs font-semibold text-muted-foreground">
-                    <span className="flex items-center gap-1.5"><CalendarDays className="size-3.5" />{formatBookingDate(b.date)}</span>
-                    <span className="flex items-center gap-1.5"><Clock3 className="size-3.5" />{b.startTime.slice(0, 5)} - {b.endTime.slice(0, 5)}</span>
-                    <span className="flex items-center gap-1.5 font-bold text-primary">{b.price} ر.س</span>
+                    <span className="flex items-center gap-1.5">
+                      <CalendarDays className="size-3.5" />
+                      {formatBookingDate(booking.date)}
+                    </span>
+                    <span className="flex items-center gap-1.5">
+                      <Clock3 className="size-3.5" />
+                      {booking.startTime.slice(0, 5)} - {booking.endTime.slice(0, 5)}
+                    </span>
+                    <span className="flex items-center gap-1.5 font-bold text-primary">
+                      {booking.price} ر.س
+                    </span>
                   </div>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-                  {b.status === 'COMPLETED' && (
-                    myReviewsMap[b.id] ? (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 dark:bg-amber-950/40 px-3.5 py-2 text-xs font-bold text-amber-700 dark:text-amber-400">
+                  {booking.status === 'COMPLETED' &&
+                    (myReviewsMap[booking.id] ? (
+                      <span className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-3.5 py-2 text-xs font-bold text-amber-700 dark:bg-amber-950/40 dark:text-amber-400">
                         <Star className="size-3.5 fill-amber-400 text-amber-400" />
-                        <span>تم التقييم ({myReviewsMap[b.id].rating}⭐)</span>
+                        <span>
+                          تم التقييم ({myReviewsMap[booking.id].rating}⭐)
+                        </span>
                       </span>
                     ) : (
                       <button
-                        onClick={() => setRatingBooking(b)}
-                        className="inline-flex items-center gap-1.5 rounded-full bg-amber-500 hover:bg-amber-600 text-white px-4 py-2.5 text-xs font-bold transition-all shadow-sm active:scale-95"
+                        onClick={() => setRatingBooking(booking)}
+                        className="inline-flex items-center gap-1.5 rounded-full bg-amber-500 px-4 py-2.5 text-xs font-bold text-white shadow-sm transition-all hover:bg-amber-600 active:scale-95"
                       >
                         <Star className="size-3.5 fill-white text-white" />
                         <span>تقييم الخدمة</span>
                       </button>
-                    )
-                  )}
+                    ))}
+
                   <button
-                    onClick={() => setSelectedBooking(b)}
+                    onClick={() => setSelectedBooking(booking)}
                     className="rounded-full border border-primary/20 bg-primary/5 px-5 py-2.5 text-xs font-bold text-primary transition-colors hover:bg-primary hover:text-primary-foreground active:scale-95"
                   >
                     التفاصيل
@@ -202,7 +271,7 @@ export default function BookingsPage() {
           onClose={() => setRatingBooking(null)}
           onSuccess={() => {
             setRatingBooking(null)
-            fetchBookingsAndReviews()
+            void fetchBookingsAndReviews()
           }}
         />
       )}
@@ -237,6 +306,7 @@ function AddReviewModal({
 
     setIsSubmitting(true)
     setError(null)
+
     try {
       await ratingsReviewsService.createReview({
         bookingId: booking.id,
@@ -246,7 +316,12 @@ function AddReviewModal({
       onSuccess()
     } catch (err: any) {
       console.error('Failed to submit review:', err)
-      setError(getErrorMessage(err, 'حدث خطأ أثناء إرسال التقييم. يرجى المحاولة مرة أخرى.'))
+      setError(
+        getErrorMessage(
+          err,
+          'حدث خطأ أثناء إرسال التقييم. يرجى المحاولة مرة أخرى.',
+        ),
+      )
     } finally {
       setIsSubmitting(false)
     }
@@ -263,12 +338,14 @@ function AddReviewModal({
   const activeStars = hoverRating || rating
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 backdrop-blur-md sm:items-center sm:p-5 animate-in fade-in">
-      <div className="w-full max-w-md overflow-hidden rounded-t-[32px] bg-background shadow-2xl sm:rounded-[32px] border border-border">
+    <div className="fixed inset-0 z-50 flex animate-in items-end justify-center bg-black/50 p-0 backdrop-blur-md fade-in sm:items-center sm:p-5">
+      <div className="w-full max-w-md overflow-hidden rounded-t-[32px] border border-border bg-background shadow-2xl sm:rounded-[32px]">
         <div className="flex items-center justify-between border-b border-border px-6 py-4">
-          <div className="flex items-center gap-2 text-primary font-bold text-sm">
+          <div className="flex items-center gap-2 text-sm font-bold text-primary">
             <Star className="size-4 fill-primary text-primary" />
-            <h2 className="font-serif text-lg text-foreground">تقييم الخدمة والخبيرة</h2>
+            <h2 className="font-serif text-lg text-foreground">
+              تقييم الخدمة والخبيرة
+            </h2>
           </div>
           <button
             onClick={onClose}
@@ -278,22 +355,27 @@ function AddReviewModal({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-5">
-          <div className="rounded-2xl border border-primary/20 bg-primary/5 p-4 space-y-1">
-            <p className="text-xs text-muted-foreground">تقييم تجربة حجز:</p>
+        <form onSubmit={handleSubmit} className="space-y-5 p-6">
+          <div className="space-y-1 rounded-2xl border border-primary/20 bg-primary/5 p-4">
+            <p className="text-xs text-muted-foreground">
+              تقييم تجربة حجز:
+            </p>
             <p className="text-sm font-bold text-foreground">{serviceName}</p>
-            <p className="text-xs font-semibold text-primary">مع {providerName}</p>
+            <p className="text-xs font-semibold text-primary">
+              مع {providerName}
+            </p>
           </div>
 
           {error && (
-            <div className="rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-300 p-3 text-xs text-rose-700 dark:text-rose-400">
+            <div className="rounded-xl border border-rose-300 bg-rose-50 p-3 text-xs text-rose-700 dark:bg-rose-950/30 dark:text-rose-400">
               {error}
             </div>
           )}
 
-          {/* Star Selection */}
           <div className="space-y-2 text-center">
-            <label className="text-xs font-bold text-foreground block">اختاري التقييم (من 1 إلى 5 نجوم)</label>
+            <label className="block text-xs font-bold text-foreground">
+              اختاري التقييم (من 1 إلى 5 نجوم)
+            </label>
             <div className="flex items-center justify-center gap-2 pt-1">
               {[1, 2, 3, 4, 5].map((star) => (
                 <button
@@ -313,20 +395,21 @@ function AddReviewModal({
                 </button>
               ))}
             </div>
-            <p className="text-xs font-semibold text-amber-600 h-5">
+            <p className="h-5 text-xs font-semibold text-amber-600">
               {ratingLabels[activeStars]}
             </p>
           </div>
 
-          {/* Comment Textarea */}
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-foreground">تعليقك ورأيك (اختياري)</label>
+            <label className="text-xs font-semibold text-foreground">
+              تعليقك ورأيك (اختياري)
+            </label>
             <textarea
               value={comment}
               onChange={(e) => setComment(e.target.value)}
               rows={3}
               placeholder="شاركينا تجربتك ورأيك في الخدمة والتعامل..."
-              className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-xs outline-none focus:border-primary transition-colors resize-none placeholder:text-muted-foreground"
+              className="w-full resize-none rounded-xl border border-border bg-background px-4 py-2.5 text-xs outline-none transition-colors placeholder:text-muted-foreground focus:border-primary"
             />
           </div>
 
@@ -334,14 +417,14 @@ function AddReviewModal({
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 rounded-xl border border-border py-3 text-xs font-bold text-muted-foreground hover:bg-secondary transition-colors"
+              className="flex-1 rounded-xl border border-border py-3 text-xs font-bold text-muted-foreground transition-colors hover:bg-secondary"
             >
               إلغاء
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="flex-1 rounded-xl bg-primary py-3 text-xs font-bold text-primary-foreground hover:bg-primary/90 transition-all shadow-md disabled:opacity-60"
+              className="flex-1 rounded-xl bg-primary py-3 text-xs font-bold text-primary-foreground shadow-md transition-all hover:bg-primary/90 disabled:opacity-60"
             >
               {isSubmitting ? 'جاري إرسال التقييم...' : 'إرسال التقييم ✨'}
             </button>
@@ -355,31 +438,42 @@ function AddReviewModal({
 function BookingDetailsModal({
   booking,
   onClose,
-  getStatusDisplay
+  getStatusDisplay,
 }: {
-  booking: Booking,
-  onClose: () => void,
-  getStatusDisplay: (status: string) => { text: string, color: string }
+  booking: Booking
+  onClose: () => void
+  getStatusDisplay: (status: string) => { text: string; color: string }
 }) {
   const statusInfo = getStatusDisplay(booking.status)
   const serviceName = booking.providerService?.service?.name || 'خدمة غير محددة'
-  const providerName = (booking as any).provider?.name || (booking as any).providerService?.provider?.name || 'خبيرة غير محددة'
+  const providerName =
+    (booking as any).provider?.name ||
+    (booking as any).providerService?.provider?.name ||
+    'خبيرة غير محددة'
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 backdrop-blur-md sm:items-center sm:p-5">
       <div className="w-full max-w-md overflow-hidden rounded-t-[32px] bg-background shadow-2xl sm:rounded-[32px]">
         <div className="flex items-center justify-between border-b border-border px-6 py-4">
           <h2 className="font-serif text-lg font-semibold">تفاصيل الحجز</h2>
-          <button onClick={onClose} className="rounded-full bg-secondary p-2 text-muted-foreground hover:bg-secondary/80 hover:text-foreground">
+          <button
+            onClick={onClose}
+            className="rounded-full bg-secondary p-2 text-muted-foreground hover:bg-secondary/80 hover:text-foreground"
+          >
             <X className="size-4" />
           </button>
         </div>
+
         <div className="p-6">
-          <div className="flex items-center justify-between mb-6">
-            <span className={`rounded-full border px-3 py-1 text-xs font-semibold ${statusInfo.color}`}>
+          <div className="mb-6 flex items-center justify-between">
+            <span
+              className={`rounded-full border px-3 py-1 text-xs font-semibold ${statusInfo.color}`}
+            >
               {statusInfo.text}
             </span>
-            <span className="text-xs text-muted-foreground">رقم الحجز: {booking.id.slice(0, 8).toUpperCase()}</span>
+            <span className="text-xs text-muted-foreground">
+              رقم الحجز: {booking.id.slice(0, 8).toUpperCase()}
+            </span>
           </div>
 
           <div className="space-y-4 rounded-2xl border border-border bg-secondary/20 p-5">
@@ -393,19 +487,28 @@ function BookingDetailsModal({
             </div>
             <div className="flex justify-between border-b border-border/50 pb-3">
               <span className="text-sm text-muted-foreground">التاريخ</span>
-              <span className="text-sm font-semibold">{formatBookingDate(booking.date)}</span>
+              <span className="text-sm font-semibold">
+                {formatBookingDate(booking.date)}
+              </span>
             </div>
             <div className="flex justify-between border-b border-border/50 pb-3">
               <span className="text-sm text-muted-foreground">الوقت</span>
-              <span className="text-sm font-semibold" dir="ltr">{booking.startTime.slice(0, 5)} - {booking.endTime.slice(0, 5)}</span>
+              <span className="text-sm font-semibold" dir="ltr">
+                {booking.startTime.slice(0, 5)} - {booking.endTime.slice(0, 5)}
+              </span>
             </div>
             <div className="flex justify-between">
               <span className="text-sm text-muted-foreground">السعر</span>
-              <span className="text-sm font-bold text-primary">{booking.price} ر.س</span>
+              <span className="text-sm font-bold text-primary">
+                {booking.price} ر.س
+              </span>
             </div>
           </div>
 
-          <button onClick={onClose} className="mt-6 w-full rounded-xl bg-primary py-3.5 text-sm font-bold text-primary-foreground hover:bg-primary/90 active:scale-95 transition-all">
+          <button
+            onClick={onClose}
+            className="mt-6 w-full rounded-xl bg-primary py-3.5 text-sm font-bold text-primary-foreground transition-all hover:bg-primary/90 active:scale-95"
+          >
             إغلاق
           </button>
         </div>

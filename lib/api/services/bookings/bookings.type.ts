@@ -87,6 +87,10 @@ export interface AvailableSlotsResponse {
     duration: number;
     bufferMinutes: number;
     slots: string[];
+    slotAvailability?: {
+        time: string;
+        available: boolean;
+    }[];
 }
 
 export interface BookingDetailsResponse {

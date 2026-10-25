@@ -49,22 +49,29 @@ export default function ProviderServicesPage() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [modalError, setModalError] = useState<string | null>(null)
 
+
   const loadServicesData = async () => {
     setIsLoading(true)
     setErrorMsg(null)
-    try {
-      const catalogRes = await getServices().catch(() => [])
-      setServicesCatalog(catalogRes)
 
-      const myServicesRes = await getMyProviderServices().catch(() => [])
+    try {
+      const [catalogRes, myServicesRes] = await Promise.all([
+        getServices(),
+        getMyProviderServices(),
+      ])
+
+      setServicesCatalog(catalogRes)
       setProviderServices(myServicesRes)
     } catch (err) {
       console.error('Failed to load services data:', err)
-      setErrorMsg(getErrorMessage(err, 'تعذر تحميل بيانات الخدمات حالياً.'))
+      setErrorMsg(
+        getErrorMessage(err, 'تعذر تحميل بيانات الخدمات حالياً.'),
+      )
     } finally {
       setIsLoading(false)
     }
   }
+
 
   useEffect(() => {
     if (user) {
@@ -207,9 +214,19 @@ export default function ProviderServicesPage() {
 
         {/* Global Notifications */}
         {errorMsg && (
-          <div className="mb-6 flex items-center gap-3 rounded-2xl border border-destructive/20 bg-destructive/10 p-4 text-sm text-destructive">
-            <AlertCircle className="size-5 shrink-0" />
-            <span>{errorMsg}</span>
+          <div className="mb-6 rounded-2xl border border-destructive/20 bg-destructive/10 p-4 text-sm text-destructive">
+            <div className="flex items-center gap-3">
+              <AlertCircle className="size-5 shrink-0" />
+              <span>{errorMsg}</span>
+            </div>
+            <button
+              type="button"
+              onClick={loadServicesData}
+              disabled={isLoading}
+              className="mt-3 rounded-xl border border-destructive/30 px-3 py-2 text-xs font-semibold disabled:opacity-60"
+            >
+              {isLoading ? 'جاري إعادة المحاولة...' : 'إعادة المحاولة'}
+            </button>
           </div>
         )}
 
@@ -226,8 +243,7 @@ export default function ProviderServicesPage() {
             <Loader2 className="size-8 animate-spin text-primary" />
             <p className="text-sm">جاري تحميل الخدمات...</p>
           </div>
-        ) : providerServices.length > 0 ? (
-          /* Services List */
+        ) : errorMsg ? null : providerServices.length > 0 ? (          /* Services List */
           <div className="space-y-4">
             {providerServices.map((pService) => {
               const serviceInfo = getServiceInfo(pService.serviceId)
@@ -238,11 +254,10 @@ export default function ProviderServicesPage() {
               return (
                 <div
                   key={pService.id}
-                  className={`flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 rounded-2xl border p-5 transition-all ${
-                    pService.isActive
-                      ? 'border-border bg-background/60 hover:border-primary/40'
-                      : 'border-border/60 bg-muted/20 opacity-75'
-                  }`}
+                  className={`flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 rounded-2xl border p-5 transition-all ${pService.isActive
+                    ? 'border-border bg-background/60 hover:border-primary/40'
+                    : 'border-border/60 bg-muted/20 opacity-75'
+                    }`}
                 >
                   <div className="space-y-1.5 flex-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
@@ -257,11 +272,10 @@ export default function ProviderServicesPage() {
                         </span>
                       )}
                       <span
-                        className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
-                          pService.isActive
-                            ? 'bg-emerald-500/10 text-emerald-600'
-                            : 'bg-muted text-muted-foreground'
-                        }`}
+                        className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${pService.isActive
+                          ? 'bg-emerald-500/10 text-emerald-600'
+                          : 'bg-muted text-muted-foreground'
+                          }`}
                       >
                         {pService.isActive ? 'مفعلة' : 'معطلة'}
                       </span>
@@ -302,11 +316,10 @@ export default function ProviderServicesPage() {
                       type="button"
                       onClick={() => handleToggleServiceStatus(pService)}
                       disabled={togglingId === pService.id}
-                      className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors ${
-                        pService.isActive
-                          ? 'bg-destructive/10 text-destructive hover:bg-destructive/20'
-                          : 'bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20'
-                      }`}
+                      className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors ${pService.isActive
+                        ? 'bg-destructive/10 text-destructive hover:bg-destructive/20'
+                        : 'bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20'
+                        }`}
                     >
                       {togglingId === pService.id ? (
                         <Loader2 className="size-3.5 animate-spin" />
@@ -477,8 +490,8 @@ export default function ProviderServicesPage() {
                   {isSubmitting
                     ? 'جاري الحفظ...'
                     : editingService
-                    ? 'حفظ التعديلات'
-                    : 'إضافة الخدمة'}
+                      ? 'حفظ التعديلات'
+                      : 'إضافة الخدمة'}
                 </button>
               </div>
             </form>

@@ -9,7 +9,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock3,
-  Heart,
   MapPin,
   Sparkles,
   Star,
@@ -517,7 +516,6 @@ function ProviderDetailContent() {
   const [error, setError] = useState<string | null>(null)
   const [booking, setBooking] = useState<BookingSelection | null>(null)
   const [toast, setToast] = useState('')
-  const [isFavorite, setIsFavorite] = useState(false)
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL')
   const [showFullSchedule, setShowFullSchedule] = useState(false)
 
@@ -555,10 +553,6 @@ function ProviderDetailContent() {
     window.setTimeout(() => setToast(''), 2800)
   }
 
-  const handleToggleFavorite = () => {
-    setIsFavorite((prev) => !prev)
-    notify(isFavorite ? 'تمت إزالة الخبيرة من المفضلة' : 'تمت إضافة الخبيرة إلى المفضلة')
-  }
 
   const handleShare = () => {
     if (navigator.clipboard) {
@@ -723,18 +717,6 @@ function ProviderDetailContent() {
             >
               <Share2 className="size-3.5" />
               <span className="hidden sm:inline">مشاركة</span>
-            </button>
-            <button
-              onClick={handleToggleFavorite}
-              title="إضافة للمفضلة"
-              className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-all ${
-                isFavorite
-                  ? 'border-rose-300 bg-rose-50 text-rose-600 dark:bg-rose-950/40 dark:text-rose-400'
-                  : 'border-border/80 bg-secondary/50 text-foreground hover:bg-secondary'
-              }`}
-            >
-              <Heart className={`size-3.5 ${isFavorite ? 'fill-rose-500 text-rose-500' : ''}`} />
-              <span className="hidden sm:inline">{isFavorite ? 'المفضلة' : 'حفظ'}</span>
             </button>
           </div>
         </div>

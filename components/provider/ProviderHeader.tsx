@@ -8,7 +8,6 @@ import {
   ChevronDown,
   LogOut,
   User,
-  Settings,
   Menu,
 } from 'lucide-react'
 
@@ -102,14 +101,6 @@ export function ProviderHeader({ onToggleMobileSidebar }: ProviderHeaderProps) {
                   >
                     <User className="size-4 text-primary" />
                     الملف الشخصي
-                  </Link>
-                  <Link
-                    href="/provider/settings"
-                    onClick={() => setMenuOpen(false)}
-                    className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-                  >
-                    <Settings className="size-4 text-primary" />
-                    إعدادات الحساب
                   </Link>
                   <button
                     onClick={() => { setMenuOpen(false); logout() }}

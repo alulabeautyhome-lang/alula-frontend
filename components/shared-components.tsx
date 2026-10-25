@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState } from 'react'
+import { useRouter } from 'next/navigation'
 import {
   Building2,
   CalendarDays,
@@ -8,7 +9,6 @@ import {
   ChevronLeft,
   Clock3,
   CreditCard,
-  Heart,
   MapPin,
   Moon,
   Send,
@@ -20,6 +20,7 @@ import {
 import { providers, alulaAreas, getMockDates } from '@/lib/data'
 import { bookingsService } from '@/lib/api/services/bookings/bookings.service'
 import type { WorkingHour } from '@/lib/api/services/providers/providers.type'
+import { getErrorMessage } from '@/lib/utils'
 
 
 // ─── PageWrap ───────────────────────────────────────────────────────────────
@@ -73,12 +74,6 @@ export function ProviderCard({
           }}
           className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
         />
-        <button
-          className="absolute end-4 top-4 z-10 rounded-full bg-background/80 p-2.5 text-primary backdrop-blur-md transition-colors hover:bg-background"
-          aria-label="إضافة للمفضلة"
-        >
-          <Heart className="size-4" />
-        </button>
       </div>
       <div className="p-5">
         <div className="flex items-start justify-between">
@@ -149,6 +144,7 @@ interface BookingModalProps {
 const STEPS = ['التاريخ', 'الوقت', 'المراجعة']
 
 export function BookingModal({ selection, onClose, onDone }: BookingModalProps) {
+  const router = useRouter()
   const [step, setStep] = useState(1)
   const [done, setDone] = useState(false)
 
@@ -157,13 +153,14 @@ export function BookingModal({ selection, onClose, onDone }: BookingModalProps) 
   const [selectedDate, setSelectedDate] = useState<{ label: string; iso: string; dayOfWeek: number; dayName: string } | null>(null)
 
   // Step 2 — Time
-  const [availableTimes, setAvailableTimes] = useState<string[]>([])
+  const [timeSlots, setTimeSlots] = useState<{ time: string; available: boolean }[]>([])
   const [isLoadingSlots, setIsLoadingSlots] = useState(false)
   const [selectedTime, setSelectedTime] = useState<string | null>(null)
 
+  const hasWorkingHours = Boolean(selection.workingHours?.length)
   const offDays: number[] = [0, 1, 2, 3, 4, 5, 6].filter(day => {
-    if (!selection.workingHours || selection.workingHours.length === 0) return false
-    const dayData = selection.workingHours.find(w => w.dayOfWeek === day)
+    if (!hasWorkingHours) return true
+    const dayData = selection.workingHours?.find(w => w.dayOfWeek === day)
     return !dayData || !dayData.isActive
   })
 
@@ -178,11 +175,12 @@ export function BookingModal({ selection, onClose, onDone }: BookingModalProps) 
 
   const canProceed = () => {
     if (step === 1) return selectedDate !== null && !isSelectedDayOff
-    if (step === 2) return selectedTime !== null
+    if (step === 2) return selectedTime !== null && timeSlots.some(slot => slot.time === selectedTime && slot.available)
     return true
   }
 
   const [bookingError, setBookingError] = useState<string | null>(null)
+  const [slotsError, setSlotsError] = useState<{ message: string; action?: { label: string; href: string } } | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   // Fetch slots from the backend. The backend is the single source of truth
@@ -190,14 +188,29 @@ export function BookingModal({ selection, onClose, onDone }: BookingModalProps) 
   const fetchSlots = (date: string) => {
     setIsLoadingSlots(true)
     setSelectedTime(null)
+    setSlotsError(null)
     bookingsService.getAvailableSlots(selection.providerServiceId, date)
       .then(res => {
-        // Display slots exactly as returned — do not sort, filter, or modify them.
-        setAvailableTimes(res.slots || [])
+        // Prefer the API's status for each slot; legacy responses list available slots only.
+        setTimeSlots(res.slotAvailability ?? (res.slots || []).map(time => ({ time, available: true })))
       })
       .catch(err => {
         console.error('Failed to fetch available slots:', err)
-        setAvailableTimes([])
+        setTimeSlots([])
+        const error = err as { status?: number; message?: string }
+        if (error.status === 401) {
+          setSlotsError({
+            message: 'لإكمال حجز موعد، يرجى تسجيل الدخول أولًا.',
+            action: { label: 'تسجيل الدخول', href: '/login' },
+          })
+        } else if (error.status === 403 && error.message?.includes('Only customers can view available slots')) {
+          setSlotsError({
+            message: 'الحجز متاح لحسابات العميلات فقط. يمكنك إنشاء حساب عميلة لحجز موعد.',
+            action: { label: 'إنشاء حساب عميلة', href: '/register/customer' },
+          })
+        } else {
+          setSlotsError({ message: getErrorMessage(err, 'تعذر تحميل الأوقات المتاحة لهذا اليوم') })
+        }
       })
       .finally(() => {
         setIsLoadingSlots(false)
@@ -205,12 +218,15 @@ export function BookingModal({ selection, onClose, onDone }: BookingModalProps) 
   }
 
   const handleNext = async () => {
+    if (step === 1 && !hasWorkingHours) return
+    if (step === 2 && (!selectedTime || !timeSlots.some(slot => slot.time === selectedTime && slot.available))) return
     if (step < 3) {
+      setBookingError(null)
       setStep(s => s + 1)
     } else {
       // Final step: submit booking via API.
       // Send only the startTime chosen from the backend slots — no client-side computation.
-      if (!selectedDate || !selectedTime) return
+      if (!selectedDate || !selectedTime || !timeSlots.some(slot => slot.time === selectedTime && slot.available)) return
       try {
         setBookingError(null)
         setIsSubmitting(true)
@@ -225,7 +241,7 @@ export function BookingModal({ selection, onClose, onDone }: BookingModalProps) 
         onDone()
       } catch (err: any) {
         console.error('Booking creation failed:', err)
-        const msg = err?.response?.data?.message || 'فشل إنشاء الحجز، يرجى المحاولة مرة أخرى'
+        const msg = getErrorMessage(err, 'فشل إنشاء الحجز، يرجى المحاولة مرة أخرى')
         setBookingError(msg)
       } finally {
         setIsSubmitting(false)
@@ -339,7 +355,14 @@ export function BookingModal({ selection, onClose, onDone }: BookingModalProps) 
             {/* Step 1 — Date Calendar */}
             {step === 1 && (
               <div>
-                <p className="mb-3 text-xs text-muted-foreground">اختاري تاريخ الموعد — الأيام المظللة عطلة رسمية</p>
+                {!hasWorkingHours ? (
+                  <div className="mb-4 rounded-2xl border border-border bg-muted/30 p-4 text-center text-sm text-muted-foreground">
+                    <p>لا توجد أيام عمل محددة لهذه الخبيرة حاليًا.</p>
+                    <p className="mt-1">لم تحدد الخبيرة أيام وساعات عملها بعد. يرجى المحاولة لاحقًا.</p>
+                  </div>
+                ) : (
+                  <p className="mb-3 text-xs text-muted-foreground">اختاري تاريخ الموعد — الأيام المظللة عطلة رسمية</p>
+                )}
                 <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
                   {dates.map((d) => {
                     const isOff = offDays.includes(d.dayOfWeek)
@@ -377,7 +400,7 @@ export function BookingModal({ selection, onClose, onDone }: BookingModalProps) 
                     )
                   })}
                 </div>
-                {offDays.length > 0 && (
+                {hasWorkingHours && offDays.length > 0 && (
                   <p className="mt-3 flex items-center gap-1.5 text-xs text-muted-foreground">
                     <Moon className="size-3.5" /> الأيام المظللة عطلة ولا يمكن الحجز فيها
                   </p>
@@ -393,22 +416,41 @@ export function BookingModal({ selection, onClose, onDone }: BookingModalProps) 
                 </p>
                 {isLoadingSlots ? (
                   <div className="flex justify-center p-4 text-muted-foreground text-sm">جاري تحميل الأوقات المتاحة...</div>
-                ) : availableTimes.length === 0 ? (
+                ) : slotsError ? (
+                  <div className="rounded-2xl border border-destructive/20 bg-destructive/5 p-4 text-center text-xs font-semibold text-destructive">
+                    <p>{slotsError.message}</p>
+                    {slotsError.action && (
+                      <button
+                        type="button"
+                        onClick={() => router.push(slotsError.action!.href)}
+                        className="mt-3 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+                      >
+                        {slotsError.action.label}
+                      </button>
+                    )}
+                  </div>
+                ) : timeSlots.length === 0 ? (
                   <div className="flex justify-center p-4 text-muted-foreground text-sm">لا توجد أوقات متاحة في هذا اليوم</div>
                 ) : (
                   <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4">
-                    {availableTimes.map((t) => {
-                      const isSelected = selectedTime === t
+                    {timeSlots.map(({ time, available }) => {
+                      const isSelected = selectedTime === time
                       return (
                         <button
-                          key={t}
-                          onClick={() => setSelectedTime(t)}
-                          className={`relative flex flex-col items-center justify-center gap-0.5 rounded-2xl border py-3.5 text-sm font-medium transition-all ${isSelected
+                          key={time}
+                          type="button"
+                          disabled={!available}
+                          onClick={() => {
+                            if (available) setSelectedTime(time)
+                          }}
+                          className={`relative flex flex-col items-center justify-center gap-0.5 rounded-2xl border py-3.5 text-sm font-medium transition-all ${!available
+                              ? 'cursor-not-allowed border-border/40 bg-muted/40 text-muted-foreground opacity-60'
+                              : isSelected
                                 ? 'border-primary bg-primary text-primary-foreground shadow-md shadow-primary/25'
                                 : 'border-border hover:border-primary/60 hover:bg-primary/5'
                             }`}
                         >
-                          <span>{formatTime(t)}</span>
+                          <span>{formatTime(time)}</span>
                           {isSelected && <Check className="absolute end-1.5 top-1.5 size-3 text-primary-foreground/70" />}
                         </button>
                       )
