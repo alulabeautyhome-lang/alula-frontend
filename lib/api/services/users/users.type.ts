@@ -14,7 +14,6 @@ export interface User {
 
 export interface UpdateUserProfileData {
     name?: string
-    email?: string
     phone?: string
     profileImage?: string
 }

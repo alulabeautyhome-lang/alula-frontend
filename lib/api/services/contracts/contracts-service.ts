@@ -6,7 +6,12 @@ import type {
     CreateContractPayload,
     SendContractPayload,
     SignContractPayload,
+    ContractRecipientsResponse,
+    MyPendingContractsResponse,
+    MySignedContractsResponse,
 } from './contracts.type'
+import type { PaginationParams } from '@/lib/api/pagination'
+import { normalizePaginationParams } from '@/lib/api/pagination'
 
 export async function createContract(
     data: CreateContractPayload
@@ -45,34 +50,30 @@ export async function sendContract(
     return response.data
 }
 
-export async function getMyPendingContracts(): Promise<
-    ContractRecipient[]
-> {
+export async function getMyPendingContracts(params: PaginationParams = {}): Promise<MyPendingContractsResponse> {
     const response =
-        await httpClient.get<ContractRecipient[]>(
-            '/contracts/me/pending'
+        await httpClient.get<MyPendingContractsResponse>(
+            '/contracts/me/pending', { params: normalizePaginationParams(params) }
         )
 
     return response.data
 }
 
-export async function getMySignedContracts(): Promise<
-    ContractSignature[]
-> {
+export async function getMySignedContracts(params: PaginationParams = {}): Promise<MySignedContractsResponse> {
     const response =
-        await httpClient.get<ContractSignature[]>(
-            '/contracts/me/signed'
+        await httpClient.get<MySignedContractsResponse>(
+            '/contracts/me/signed', { params: normalizePaginationParams(params) }
         )
 
     return response.data
 }
 
 export async function getContractRecipients(
-    contractId: string
-): Promise<ContractRecipient[]> {
+    contractId: string, params: PaginationParams = {}
+): Promise<ContractRecipientsResponse> {
     const response =
-        await httpClient.get<ContractRecipient[]>(
-            `/contracts/${contractId}/recipients`
+        await httpClient.get<ContractRecipientsResponse>(
+            `/contracts/${contractId}/recipients`, { params: normalizePaginationParams(params) }
         )
 
     return response.data

@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from 'react'
 import Image from 'next/image'
 import { useAuth } from '@/lib/context/auth-context'
-import { updateMyProfile, updateMyPassword, updateMyProfileImage, removeMyProfileImage } from '@/lib/api/services/users/users.service'
+import { updateMyProfile, requestMyEmailChange, updateMyPassword, updateMyProfileImage, removeMyProfileImage } from '@/lib/api/services/users/users.service'
 import {
   User as UserIcon,
   Mail,
@@ -63,7 +63,6 @@ export default function PersonalProfilePage() {
     try {
       const profilePayload: Parameters<typeof updateMyProfile>[0] = {
         name: name.trim(),
-        email: email.trim(),
       }
 
       if (phone && phone.trim()) {
@@ -71,15 +70,14 @@ export default function PersonalProfilePage() {
       }
 
       const updatedUser = await updateMyProfile(profilePayload)
+      updateUser({ name: updatedUser.name || name, phone: updatedUser.phone !== undefined ? updatedUser.phone : (phone.trim() || null) })
 
-      // Sync updated profile to AuthContext state & LocalStorage
-      updateUser({
-        name: updatedUser.name || name,
-        email: updatedUser.email || email,
-        phone: updatedUser.phone !== undefined ? updatedUser.phone : (phone.trim() || null),
-      })
-
-      setProfileSuccessMsg('تم حفظ البيانات الشخصية بنجاح!')
+      if (email.trim().toLowerCase() !== (user?.email || '').toLowerCase()) {
+        await requestMyEmailChange(email)
+        setProfileSuccessMsg('تم حفظ البيانات. سيبقى بريدك الحالي مستخدمًا حتى تأكيد العنوان الجديد، وستصلك رسالة التأكيد على العنوان الجديد.')
+      } else {
+        setProfileSuccessMsg('تم حفظ البيانات الشخصية بنجاح!')
+      }
     } catch (err: any) {
       console.error('Failed to update profile:', err)
       const msg = err.response?.data?.message || 'حدث خطأ أثناء حفظ التغييرات. يرجى المحاولة لاحقاً.'

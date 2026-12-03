@@ -276,14 +276,20 @@ export default function ProviderPortfolioPage() {
             {items.map(item => (
               <div
                 key={item.id}
-                onClick={() => setPreviewItem(item)}
-                className="group relative aspect-square cursor-pointer rounded-3xl overflow-hidden border border-border bg-card shadow-sm hover:shadow-xl hover:border-primary/50 transition-all duration-300"
+                onClick={() => item.imageUrl && setPreviewItem(item)}
+                className={`group relative aspect-square ${item.imageUrl ? 'cursor-pointer' : ''} rounded-3xl overflow-hidden border border-border bg-card shadow-sm hover:shadow-xl hover:border-primary/50 transition-all duration-300`}
               >
-                <img
-                  src={item.imageUrl}
-                  alt="عمل خبيرة"
-                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                />
+                {item.imageUrl ? (
+                  <img
+                    src={item.imageUrl}
+                    alt="عمل خبيرة"
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                ) : (
+                  <div className="grid h-full w-full place-items-center bg-secondary/40">
+                    <ImageIcon className="size-10 text-muted-foreground" />
+                  </div>
+                )}
 
                 {/* Dark Hover Overlay with Actions */}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-between p-4">
@@ -332,11 +338,13 @@ export default function ProviderPortfolioPage() {
             </button>
 
             <div className="overflow-hidden rounded-3xl border border-white/20 bg-black/40 shadow-2xl p-2 max-h-[85vh] flex items-center justify-center">
-              <img
-                src={previewItem.imageUrl}
-                alt="معاينة العمل بالحجم الكامل"
-                className="max-h-[82vh] w-auto max-w-full rounded-2xl object-contain"
-              />
+              {previewItem.imageUrl && (
+                <img
+                  src={previewItem.imageUrl}
+                  alt="معاينة العمل بالحجم الكامل"
+                  className="max-h-[82vh] w-auto max-w-full rounded-2xl object-contain"
+                />
+              )}
             </div>
           </div>
         </div>
@@ -359,11 +367,17 @@ export default function ProviderPortfolioPage() {
             </div>
 
             <div className="aspect-video rounded-2xl overflow-hidden border border-border bg-secondary">
-              <img
-                src={deleteConfirmItem.imageUrl}
-                alt="الصورة المراد حذفها"
-                className="h-full w-full object-cover"
-              />
+              {deleteConfirmItem.imageUrl ? (
+                <img
+                  src={deleteConfirmItem.imageUrl}
+                  alt="الصورة المراد حذفها"
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <div className="grid h-full w-full place-items-center">
+                  <ImageIcon className="size-10 text-muted-foreground" />
+                </div>
+              )}
             </div>
 
             <div className="flex items-center justify-end gap-3 pt-2">

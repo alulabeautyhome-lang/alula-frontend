@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback, useMemo, Suspense } from 'react'
+import { useState, useEffect, useCallback, useMemo, useRef, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import {
   ChevronLeft,
@@ -112,6 +112,7 @@ function ProvidersContent() {
     limit: 9,
     totalPages: 1,
   })
+  const providerRequestId = useRef(0)
 
   // Load filter options (Cities, Categories, Services)
   useEffect(() => {
@@ -168,6 +169,7 @@ function ProvidersContent() {
   // Fetch Providers using getProviders(params)
   const loadProviders = useCallback(
     async (targetPage: number) => {
+      const requestId = ++providerRequestId.current
       try {
         setLoading(true)
         setError(null)
@@ -200,6 +202,7 @@ function ProvidersContent() {
         }
 
         const res = await getProviders(params)
+        if (requestId !== providerRequestId.current) return
 
         const items: ProviderListItem[] = Array.isArray(res)
           ? res
@@ -231,9 +234,11 @@ function ProvidersContent() {
               } catch {}
             })
           )
+          if (requestId !== providerRequestId.current) return
           setRatingsSummaries((prev) => ({ ...prev, ...summariesMap }))
         }
       } catch (err: any) {
+        if (requestId !== providerRequestId.current) return
         console.error('Error fetching providers:', err)
         setError(
           err?.response?.data?.message ||
@@ -241,7 +246,7 @@ function ProvidersContent() {
             'تعذر جلب قائمة الخبيرات. يرجى التثبت من الاتصال بالشبكة.'
         )
       } finally {
-        setLoading(false)
+        if (requestId === providerRequestId.current) setLoading(false)
       }
     },
     [

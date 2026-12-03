@@ -1,4 +1,5 @@
 import { httpClient } from '@/lib/api/http/http.client'
+import { normalizePaginationParams } from '@/lib/api/pagination'
 
 import type {
     ProviderProfile,
@@ -18,6 +19,7 @@ export async function getProviders(
         {
             params: {
                 ...params,
+                ...normalizePaginationParams(params),
             },
         }
     )

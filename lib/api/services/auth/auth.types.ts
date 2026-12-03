@@ -27,17 +27,8 @@ export interface RegisterRequest {
     phone?: string | null;
 }
 
-export interface RegisterUser {
-    id: string;
-    name: string;
-    email: string;
-    phone: string | null;
-    profileImage?: string | null;
-    role: string;
-    providerStatus: string | null;
-    isActive: boolean;
-    createdAt: string;
-    updatedAt: string;
+export interface RegistrationResponse {
+    message: string;
 }
 
 export interface ProviderRegisterRequest {
@@ -51,19 +42,7 @@ export interface ProviderRegisterRequest {
     acceptedTerms: boolean;
 }
 
-export interface AuthProviderProfile {
-    id: string;
-    bio: string | null;
-    serviceMode: string;
-    serviceCityId: string;
-    createdAt: string;
-    updatedAt: string;
-}
-
-export interface ProviderRegisterResponse {
-    user: RegisterUser;
-    providerProfile: AuthProviderProfile;
-}
+export type ProviderRegisterResponse = RegistrationResponse;
 
 export interface ForgotPasswordRequest {
     email: string;

@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import {
   FileText,
   FilePlus,
@@ -39,6 +39,9 @@ import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
 import { toast } from 'sonner'
 import { formatBookingDate, getErrorMessage, getFileUrl } from '@/lib/utils'
+import { PaginationControls } from '@/components/ui/pagination-controls'
+import type { PaginationMeta } from '@/lib/api/pagination'
+import { readPaginatedData } from '@/lib/api/pagination'
 
 export function AdminContractsManagement() {
   const [contracts, setContracts] = useState<Contract[]>([])
@@ -55,6 +58,8 @@ export function AdminContractsManagement() {
   // Send Contract Modal
   const [selectedContractForSend, setSelectedContractForSend] = useState<Contract | null>(null)
   const [providers, setProviders] = useState<AdminProvider[]>([])
+  const [providersMeta, setProvidersMeta] = useState<PaginationMeta | null>(null)
+  const [providersPage, setProvidersPage] = useState(1)
   const [loadingProviders, setLoadingProviders] = useState(false)
   const [selectedProviderId, setSelectedProviderId] = useState('')
   const [isSending, setIsSending] = useState(false)
@@ -63,7 +68,11 @@ export function AdminContractsManagement() {
   // Recipients Modal
   const [selectedContractForRecipients, setSelectedContractForRecipients] = useState<Contract | null>(null)
   const [recipients, setRecipients] = useState<ContractRecipient[]>([])
+  const [recipientsMeta, setRecipientsMeta] = useState<PaginationMeta | null>(null)
+  const [recipientsPage, setRecipientsPage] = useState(1)
   const [loadingRecipients, setLoadingRecipients] = useState(false)
+  const providerRequestId = useRef(0)
+  const recipientsRequestId = useRef(0)
   
   // View Specific Signature Modal
   const [selectedRecipientSignature, setSelectedRecipientSignature] = useState<{
@@ -127,6 +136,7 @@ export function AdminContractsManagement() {
 
   // 2. Open Send Modal
   const handleOpenSendModal = async (contract: Contract) => {
+    const requestId = ++providerRequestId.current
     setSelectedContractForSend(contract)
     setSelectedProviderId('')
     setIsSending(false)
@@ -134,13 +144,29 @@ export function AdminContractsManagement() {
     setLoadingProviders(true)
 
     try {
-      const data = await getAllProvidersForAdmin()
-      setProviders(data || [])
+      const result = await getAllProvidersForAdmin({ page: 1 })
+      if (requestId !== providerRequestId.current) return
+      setProviders(readPaginatedData(result))
+      setProvidersMeta(result.meta)
     } catch (err) {
+      if (requestId !== providerRequestId.current) return
       toast.error(getErrorMessage(err, 'تعذر تحميل قائمة الخبيرات'))
     } finally {
-      setLoadingProviders(false)
+      if (requestId === providerRequestId.current) setLoadingProviders(false)
     }
+  }
+
+  const loadProvidersPage = async (page: number) => {
+    const requestId = ++providerRequestId.current
+    setProvidersPage(page)
+    setLoadingProviders(true)
+    try {
+      const result = await getAllProvidersForAdmin({ page })
+      if (requestId !== providerRequestId.current) return
+      setProviders(readPaginatedData(result))
+      setProvidersMeta(result.meta)
+    } catch (err) { if (requestId === providerRequestId.current) toast.error(getErrorMessage(err, 'تعذر تحميل قائمة الخبيرات')) }
+    finally { if (requestId === providerRequestId.current) setLoadingProviders(false) }
   }
 
   const handleSendSubmit = async (e: React.FormEvent) => {
@@ -168,18 +194,23 @@ export function AdminContractsManagement() {
   }
 
   // 3. Open Recipients Modal
-  const handleOpenRecipientsModal = async (contract: Contract) => {
+  const handleOpenRecipientsModal = async (contract: Contract, page = 1) => {
+    const requestId = ++recipientsRequestId.current
     setSelectedContractForRecipients(contract)
+    setRecipientsPage(page)
     setLoadingRecipients(true)
     setRecipients([])
 
     try {
-      const data = await getContractRecipients(contract.id)
-      setRecipients(data || [])
+      const data = await getContractRecipients(contract.id, { page })
+      if (requestId !== recipientsRequestId.current) return
+      setRecipients(readPaginatedData(data))
+      setRecipientsMeta(data.meta)
     } catch (err) {
+      if (requestId !== recipientsRequestId.current) return
       toast.error(getErrorMessage(err, 'تعذر تحميل قائمة المستلمين'))
     } finally {
-      setLoadingRecipients(false)
+      if (requestId === recipientsRequestId.current) setLoadingRecipients(false)
     }
   }
 
@@ -493,7 +524,7 @@ export function AdminContractsManagement() {
                     <span>جاري تحميل قائمة الخبيرات...</span>
                   </div>
                 ) : (
-                  <select
+              <select
                     value={selectedProviderId}
                     onChange={(e) => {
                       setSelectedProviderId(e.target.value)
@@ -511,6 +542,7 @@ export function AdminContractsManagement() {
                     ))}
                   </select>
                 )}
+                {!loadingProviders && <PaginationControls meta={providersMeta} onPageChange={loadProvidersPage} />}
               </div>
 
               <div className="flex items-center justify-end gap-3 pt-4 border-t border-border">
@@ -620,6 +652,7 @@ export function AdminContractsManagement() {
                   ))}
                 </div>
               )}
+              {!loadingRecipients && recipientsMeta && <PaginationControls meta={recipientsMeta} onPageChange={(page) => void handleOpenRecipientsModal(selectedContractForRecipients, page)} />}
             </div>
           </div>
         </div>

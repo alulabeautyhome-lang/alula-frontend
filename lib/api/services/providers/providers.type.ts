@@ -94,12 +94,9 @@ export interface ProviderListItem {
     } | null
     providerServices: ProviderServiceItem[]
 }
-export interface ProvidersPaginationMeta {
-    page: number
-    limit: number
-    total: number
-    totalPages: number
-}
+import type { PaginationMeta } from '@/lib/api/pagination'
+
+export interface ProvidersPaginationMeta extends PaginationMeta {}
 
 export interface ProvidersResponse {
     data: ProviderListItem[]

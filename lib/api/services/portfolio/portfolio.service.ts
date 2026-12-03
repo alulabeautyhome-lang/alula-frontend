@@ -2,21 +2,24 @@ import { httpClient } from '../../http/http.client'
 import type { PortfolioItem } from './portfolio.type'
 
 export const portfolioService = {
-    create(file: File) {
+    async create(file: File) {
         const formData = new FormData()
         formData.append('image', file)
 
-        return httpClient.post<PortfolioItem>('/portfolio', formData)
+        const response = await httpClient.post<PortfolioItem>('/portfolio', formData)
+        return { ...response, data: withFrontendMediaPath(response.data) }
     },
 
-    getMyPortfolio() {
-        return httpClient.get<PortfolioItem[]>('/portfolio/me')
+    async getMyPortfolio() {
+        const response = await httpClient.get<PortfolioItem[]>('/portfolio/me')
+        return { ...response, data: response.data.map(withFrontendMediaPath) }
     },
 
-    getProviderPortfolio(providerId: string) {
-        return httpClient.get<PortfolioItem[]>(
+    async getProviderPortfolio(providerId: string) {
+        const response = await httpClient.get<PortfolioItem[]>(
             `/portfolio/provider/${providerId}`,
         )
+        return { ...response, data: response.data.map(withFrontendMediaPath) }
     },
 
     delete(id: string) {
@@ -24,4 +27,13 @@ export const portfolioService = {
             `/portfolio/${id}`,
         )
     },
+}
+
+function withFrontendMediaPath(item: PortfolioItem): PortfolioItem {
+    return {
+        ...item,
+        imageUrl: item.imageUrl?.startsWith('/api/')
+            ? item.imageUrl.replace(/^\/api\//, '/api/backend/')
+            : item.imageUrl,
+    }
 }

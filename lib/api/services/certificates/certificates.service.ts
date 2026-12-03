@@ -2,7 +2,7 @@ import { httpClient } from '../../http/http.client'
 import type { Certificate } from './certificates.type'
 
 export const certificatesService = {
-    create(name: string, file?: File) {
+    async create(name: string, file?: File) {
         const formData = new FormData()
 
         formData.append('name', name)
@@ -11,20 +11,23 @@ export const certificatesService = {
             formData.append('image', file)
         }
 
-        return httpClient.post<Certificate>(
+        const response = await httpClient.post<Certificate>(
             '/certificates',
             formData,
         )
+        return { ...response, data: withFrontendMediaPath(response.data) }
     },
 
-    getMyCertificates() {
-        return httpClient.get<Certificate[]>('/certificates/me')
+    async getMyCertificates() {
+        const response = await httpClient.get<Certificate[]>('/certificates/me')
+        return { ...response, data: response.data.map(withFrontendMediaPath) }
     },
 
-    getProviderCertificates(providerId: string) {
-        return httpClient.get<Certificate[]>(
+    async getProviderCertificates(providerId: string) {
+        const response = await httpClient.get<Certificate[]>(
             `/certificates/provider/${providerId}`,
         )
+        return { ...response, data: response.data.map(withFrontendMediaPath) }
     },
 
     delete(id: string) {
@@ -32,4 +35,13 @@ export const certificatesService = {
             `/certificates/${id}`,
         )
     },
+}
+
+function withFrontendMediaPath(certificate: Certificate): Certificate {
+    return {
+        ...certificate,
+        imageUrl: certificate.imageUrl?.startsWith('/api/')
+            ? certificate.imageUrl.replace(/^\/api\//, '/api/backend/')
+            : certificate.imageUrl,
+    }
 }

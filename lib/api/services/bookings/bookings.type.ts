@@ -74,11 +74,13 @@ export interface CreateBookingResponse {
 export interface GetMyBookingsResponse {
     message: string;
     bookings: Booking[];
+    meta: PaginationMeta;
 }
 
 export interface GetProviderBookingsResponse {
     message: string;
     bookings: Booking[];
+    meta: PaginationMeta;
 }
 
 export interface AvailableSlotsResponse {
@@ -102,3 +104,4 @@ export interface BookingActionResponse {
     message: string;
     booking: Booking;
 }
+import type { PaginationMeta } from '@/lib/api/pagination'

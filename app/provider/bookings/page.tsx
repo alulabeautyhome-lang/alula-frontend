@@ -1,41 +1,49 @@
 'use client'
 
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { BookingCard } from '@/components/provider/BookingCard'
 import { BookingDetailsModal } from '@/components/provider/BookingDetailsModal'
 import { EmptyState } from '@/components/provider/UIStateWrapper'
 import type { Booking } from '@/lib/api/services/bookings/bookings.type'
 import { bookingsService } from '@/lib/api/services/bookings/bookings.service'
 import { getErrorMessage } from '@/lib/utils'
+import { PaginationControls } from '@/components/ui/pagination-controls'
+import type { PaginationMeta } from '@/lib/api/pagination'
+import { readBookings } from '@/lib/api/pagination'
 import { Search, Loader2, AlertCircle, X } from 'lucide-react'
 
 export default function ProviderBookingsPage() {
   const [bookings, setBookings] = useState<Booking[]>([])
   const [loading, setLoading] = useState(true)
-  const [loadError, setLoadError] = useState(false)
+  const [loadError, setLoadError] = useState('')
   const [activeFilter, setActiveFilter] = useState<string>('ALL')
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
+  const [page, setPage] = useState(1)
+  const [pagination, setPagination] = useState<PaginationMeta | null>(null)
+  const requestId = useRef(0)
 
-  const fetchBookings = async () => {
+  const fetchBookings = async (targetPage = page) => {
+    const currentRequest = ++requestId.current
     try {
       setLoading(true)
-      setLoadError(false)
+      setLoadError('')
 
-      const res = await bookingsService.getProviderBookings()
-      setBookings(res.bookings || [])
+      const res = await bookingsService.getProviderBookings({ page: targetPage })
+      if (currentRequest !== requestId.current) return
+      setBookings(readBookings(res))
+      setPagination(res.meta)
     } catch (error) {
+      if (currentRequest !== requestId.current) return
       console.error('Failed to fetch bookings', error)
-      setLoadError(true)
+      setLoadError(getErrorMessage(error, 'تعذر تحميل الحجوزات. يرجى المحاولة مرة أخرى.'))
     } finally {
-      setLoading(false)
+      if (currentRequest === requestId.current) setLoading(false)
     }
   }
 
-  useEffect(() => {
-    void fetchBookings()
-  }, [])
+  useEffect(() => { void fetchBookings(page) }, [page])
 
   const handleAccept = async (id: string) => {
     try {
@@ -147,7 +155,7 @@ export default function ProviderBookingsPage() {
           <input
             type="text"
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={(e) => { setSearchQuery(e.target.value); setPage(1) }}
             placeholder="بحث باسم العميلة أو رقم الحجز..."
             className="w-full rounded-2xl border border-border bg-card py-2.5 pe-4 ps-10 text-xs focus:border-primary focus:outline-none"
           />
@@ -158,7 +166,7 @@ export default function ProviderBookingsPage() {
         {filterTabs.map((tab) => (
           <button
             key={tab.id}
-            onClick={() => setActiveFilter(tab.id)}
+            onClick={() => { setActiveFilter(tab.id); setPage(1) }}
             className={`flex shrink-0 items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-bold transition-all ${activeFilter === tab.id
                 ? 'bg-primary text-primary-foreground shadow-sm'
                 : 'border border-border bg-card text-muted-foreground hover:border-primary/40'
@@ -208,7 +216,7 @@ export default function ProviderBookingsPage() {
             تعذر تحميل الحجوزات
           </p>
           <p className="mt-2 text-sm text-muted-foreground">
-            حدث خطأ أثناء جلب الحجوزات. تحقق من الاتصال وحاول مرة أخرى.
+            {loadError}
           </p>
           <button
             type="button"
@@ -243,6 +251,8 @@ export default function ProviderBookingsPage() {
           ))}
         </div>
       )}
+
+      {!loading && !loadError && <PaginationControls meta={pagination} onPageChange={setPage} />}
 
       <BookingDetailsModal
         booking={selectedBooking}

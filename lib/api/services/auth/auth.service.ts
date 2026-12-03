@@ -4,8 +4,8 @@ import type {
     LoginResponse,
     ProviderRegisterRequest,
     ProviderRegisterResponse,
+    RegistrationResponse,
     RegisterRequest,
-    RegisterUser,
     ForgotPasswordRequest,
     ForgotPasswordResponse,
     ResetPasswordRequest,
@@ -21,7 +21,7 @@ export const authService = {
     },
 
     register(data: RegisterRequest) {
-        return httpClient.post<RegisterUser>(
+        return httpClient.post<RegistrationResponse>(
             '/auth/register',
             data,
         );
@@ -32,6 +32,14 @@ export const authService = {
             '/auth/register/provider',
             data,
         );
+    },
+
+    confirmEmail(token: string) {
+        return httpClient.post<{ message?: string }>('/auth/email-verification/confirm', { token });
+    },
+
+    resendEmailVerification(email: string) {
+        return httpClient.post<{ message?: string }>('/auth/email-verification/resend', { email });
     },
 
     forgotPassword(data: ForgotPasswordRequest) {

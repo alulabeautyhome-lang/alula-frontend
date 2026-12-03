@@ -35,6 +35,8 @@ export default function CustomerRegisterPage() {
   const [submitted, setSubmitted] = useState(false)
   const [loading, setLoading] = useState(false)
   const [serverError, setServerError] = useState('')
+  const [resending, setResending] = useState(false)
+  const [resendMessage, setResendMessage] = useState('')
 
   const [form, setForm] = useState<FormData>({
     name: '',
@@ -108,6 +110,21 @@ export default function CustomerRegisterPage() {
     }
   }
 
+  const handleResend = async () => {
+    setResending(true)
+    setResendMessage('')
+    try {
+      await authService.resendEmailVerification(form.email.trim())
+      setResendMessage('إذا كان الحساب بحاجة إلى تأكيد، فسنرسل رابطًا إلى البريد الإلكتروني.')
+    } catch (error) {
+      setResendMessage((error as { status?: number }).status === 429
+        ? 'تم طلب رابط مؤخرًا. يرجى الانتظار قليلًا قبل المحاولة مجددًا.'
+        : 'تعذر إرسال الطلب الآن. يرجى المحاولة لاحقًا.')
+    } finally {
+      setResending(false)
+    }
+  }
+
   if (submitted) {
     return (
       <div className="flex min-h-[70vh] items-center justify-center px-5 py-20">
@@ -120,26 +137,30 @@ export default function CustomerRegisterPage() {
           </div>
 
           <h1 className="mt-6 font-serif text-3xl font-bold">
-            أهلاً بكِ!
+            تحققي من بريدك الإلكتروني
           </h1>
 
           <p className="mt-3 text-sm text-muted-foreground">
-            تم إنشاء حسابك بنجاح. يمكنك الآن حجز خدماتك المفضلة مع خبيرات
-            العلا.
+            أنشأنا حسابك. أرسلنا رسالة تأكيد إلى <span dir="ltr" className="font-medium">{form.email}</span>. أكّدي بريدك قبل تسجيل الدخول.
           </p>
 
+          <button disabled={resending} onClick={handleResend} className="mt-5 w-full rounded-2xl border border-primary/30 bg-primary/5 py-3 text-sm font-semibold text-primary disabled:opacity-60">
+            {resending ? 'جارٍ الإرسال…' : 'إعادة إرسال رسالة التأكيد'}
+          </button>
+          {resendMessage && <p role="status" className="mt-3 text-xs text-muted-foreground">{resendMessage}</p>}
+
           <button
-            onClick={() => router.push('/')}
+            onClick={() => router.push('/login')}
             className="mt-8 w-full rounded-2xl bg-primary py-3.5 text-sm font-semibold text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-lg hover:shadow-primary/25"
           >
-            ابدئي رحلتك الآن
+            تسجيل الدخول بعد التأكيد
           </button>
 
           <button
             onClick={() => router.push('/services')}
             className="mt-3 w-full rounded-2xl border border-border py-3 text-sm font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
           >
-            تصفحي الخدمات
+            العودة إلى الصفحة الرئيسية
           </button>
         </div>
       </div>

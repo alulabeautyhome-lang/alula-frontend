@@ -1,10 +1,12 @@
 
 import { httpClient } from '@/lib/api/http/http.client'
-import type { AdminProvider } from './admin-providers.type'
+import type { AdminProvider, AdminProvidersResponse } from './admin-providers.type'
+import type { PaginationParams } from '@/lib/api/pagination'
+import { normalizePaginationParams } from '@/lib/api/pagination'
 
-export async function getAllProvidersForAdmin(): Promise<AdminProvider[]> {
-    const response = await httpClient.get<AdminProvider[]>(
-        '/providers/admin/all'
+export async function getAllProvidersForAdmin(params: PaginationParams = {}): Promise<AdminProvidersResponse> {
+    const response = await httpClient.get<AdminProvidersResponse>(
+        '/providers/admin/all', { params: normalizePaginationParams(params) }
     )
 
     return response.data

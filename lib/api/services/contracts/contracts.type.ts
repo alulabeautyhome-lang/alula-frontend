@@ -71,8 +71,13 @@ export interface ContractSignature {
     }
 }
 
+export type ContractRecipientsResponse = PaginatedData<ContractRecipient>
+export type MyPendingContractsResponse = PaginatedData<ContractRecipient>
+export type MySignedContractsResponse = PaginatedData<ContractSignature>
+
 export interface SignContractPayload {
     fullName: string
     identityNumber: string
     acceptance: boolean
 }
+import type { PaginatedData } from '@/lib/api/pagination'

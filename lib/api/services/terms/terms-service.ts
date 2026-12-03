@@ -3,6 +3,8 @@ import type {
     Terms,
     TermsAcceptancesResponse,
 } from './terms-type';
+import type { PaginationParams } from '@/lib/api/pagination'
+import { normalizePaginationParams } from '@/lib/api/pagination'
 
 export const termsService = {
     getCurrentTerms() {
@@ -13,9 +15,9 @@ export const termsService = {
         return httpClient.get<Terms[]>('/terms');
     },
 
-    getTermsAcceptances(version: number) {
+    getTermsAcceptances(version: number, params: PaginationParams = {}) {
         return httpClient.get<TermsAcceptancesResponse>(
-            `/terms/${version}/acceptances`,
+            `/terms/${version}/acceptances`, { params: normalizePaginationParams(params) },
         );
     },
 
@@ -41,8 +43,8 @@ export async function getAllTerms(): Promise<Terms[]> {
     return response.data;
 }
 
-export async function getTermsAcceptances(version: number): Promise<TermsAcceptancesResponse> {
-    const response = await termsService.getTermsAcceptances(version);
+export async function getTermsAcceptances(version: number, params: PaginationParams = {}): Promise<TermsAcceptancesResponse> {
+    const response = await termsService.getTermsAcceptances(version, params);
     return response.data;
 }
 

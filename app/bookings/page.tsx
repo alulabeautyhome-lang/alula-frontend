@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, useMemo } from 'react'
+import { useEffect, useState, useMemo, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { CalendarDays, Clock3, Loader2, Star, X } from 'lucide-react'
 import { PageWrap } from '@/components/shared-components'
@@ -10,6 +10,9 @@ import type { Booking } from '@/lib/api/services/bookings/bookings.type'
 import { ratingsReviewsService } from '@/lib/api/services/ratings-review/ratings-reviews.service'
 import type { MyReview } from '@/lib/api/services/ratings-review/ratings-reviews.type'
 import { formatBookingDate, getErrorMessage } from '@/lib/utils'
+import { PaginationControls } from '@/components/ui/pagination-controls'
+import type { PaginationMeta } from '@/lib/api/pagination'
+import { readBookings, readPaginatedData } from '@/lib/api/pagination'
 
 export default function BookingsPage() {
   const router = useRouter()
@@ -18,10 +21,13 @@ export default function BookingsPage() {
   const [bookings, setBookings] = useState<Booking[]>([])
   const [myReviews, setMyReviews] = useState<MyReview[]>([])
   const [loading, setLoading] = useState(true)
-  const [loadError, setLoadError] = useState(false)
+  const [loadError, setLoadError] = useState('')
   const [filter, setFilter] = useState<'UPCOMING' | 'PAST'>('UPCOMING')
   const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null)
   const [ratingBooking, setRatingBooking] = useState<Booking | null>(null)
+  const [page, setPage] = useState(1)
+  const [pagination, setPagination] = useState<PaginationMeta | null>(null)
+  const requestId = useRef(0)
 
   const role = user?.role?.toUpperCase()
   const isCustomer = role === 'CUSTOMER'
@@ -41,29 +47,33 @@ export default function BookingsPage() {
   }, [user, isAuthLoading, isAdmin, isProvider, router])
 
   const fetchBookingsAndReviews = async () => {
+    const currentRequest = ++requestId.current
     try {
       setLoading(true)
-      setLoadError(false)
+      setLoadError('')
 
       const [bRes, rRes] = await Promise.all([
-        bookingsService.getMyBookings(),
-        ratingsReviewsService.getMyReviews().catch(() => []),
+        bookingsService.getMyBookings({ page }),
+        ratingsReviewsService.getMyReviews({ page: 1 }).catch(() => ({ data: [], meta: { page: 1, limit: 20, total: 0, totalPages: 0, hasNextPage: false, hasPreviousPage: false } })),
       ])
+      if (currentRequest !== requestId.current) return
 
-      setBookings(bRes.bookings || [])
-      setMyReviews(rRes || [])
+      setBookings(readBookings(bRes))
+      setPagination(bRes.meta)
+      setMyReviews(readPaginatedData(rRes))
     } catch (error) {
+      if (currentRequest !== requestId.current) return
       console.error('Failed to fetch bookings', error)
-      setLoadError(true)
+      setLoadError(getErrorMessage(error, 'تعذر تحميل الحجوزات. يرجى المحاولة مرة أخرى.'))
     } finally {
-      setLoading(false)
+      if (currentRequest === requestId.current) setLoading(false)
     }
   }
 
   useEffect(() => {
     if (isAuthLoading || !user || !isCustomer) return
     fetchBookingsAndReviews()
-  }, [isAuthLoading, user, isCustomer])
+  }, [isAuthLoading, user, isCustomer, page])
 
   const myReviewsMap = useMemo(() => {
     const map: Record<string, MyReview> = {}
@@ -125,7 +135,7 @@ export default function BookingsPage() {
     <PageWrap eyebrow="مساحتك الخاصة" title="حجوزاتي">
       <div className="flex gap-2 border-b border-border pb-3">
         <button
-          onClick={() => setFilter('UPCOMING')}
+          onClick={() => { setFilter('UPCOMING'); setPage(1) }}
           className={`border-b-2 px-3 pb-3 text-sm font-semibold transition-colors ${filter === 'UPCOMING'
               ? 'border-primary text-primary'
               : 'border-transparent text-muted-foreground'
@@ -134,7 +144,7 @@ export default function BookingsPage() {
           القادمة
         </button>
         <button
-          onClick={() => setFilter('PAST')}
+          onClick={() => { setFilter('PAST'); setPage(1) }}
           className={`border-b-2 px-3 pb-3 text-sm font-semibold transition-colors ${filter === 'PAST'
               ? 'border-primary text-primary'
               : 'border-transparent text-muted-foreground'
@@ -154,7 +164,7 @@ export default function BookingsPage() {
       ) : loadError ? (
         <div className="flex flex-col items-center justify-center py-20 text-center">
           <p className="mb-4 text-sm text-red-600">
-            تعذر تحميل الحجوزات. يرجى المحاولة مرة أخرى.
+            {loadError}
           </p>
           <button
             type="button"
@@ -256,6 +266,8 @@ export default function BookingsPage() {
           })}
         </div>
       )}
+
+      {!loading && !loadError && <PaginationControls meta={pagination} onPageChange={setPage} />}
 
       {selectedBooking && (
         <BookingDetailsModal

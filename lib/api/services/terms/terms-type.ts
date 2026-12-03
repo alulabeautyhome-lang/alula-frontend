@@ -27,4 +27,6 @@ export interface TermsAcceptancesResponse {
     version: number;
     termsId: string;
     acceptances: TermsAcceptance[];
+    meta: PaginationMeta;
 }
+import type { PaginationMeta } from '@/lib/api/pagination'

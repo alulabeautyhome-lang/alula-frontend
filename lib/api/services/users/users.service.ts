@@ -20,9 +20,6 @@ export async function updateMyProfile(
     if (data.name !== undefined && data.name.trim() !== '') {
         payload.name = data.name.trim()
     }
-    if (data.email !== undefined && data.email.trim() !== '') {
-        payload.email = data.email.trim()
-    }
     if (data.phone !== undefined && data.phone.trim() !== '') {
         payload.phone = data.phone.trim()
     }
@@ -33,6 +30,10 @@ export async function updateMyProfile(
     const response = await httpClient.patch<User>('/users/me', payload)
 
     return response.data
+}
+
+export async function requestMyEmailChange(email: string): Promise<void> {
+    await httpClient.post('/users/me/email-change', { email: email.trim() })
 }
 
 export async function updateMyPassword(

@@ -8,6 +8,8 @@ import type {
     GetMyBookingsResponse,
     GetProviderBookingsResponse,
 } from './bookings.type';
+import type { PaginationParams } from '@/lib/api/pagination'
+import { normalizePaginationParams } from '@/lib/api/pagination'
 
 export const bookingsService = {
     async createBooking(
@@ -21,19 +23,21 @@ export const bookingsService = {
         return response.data;
     },
 
-    async getMyBookings(): Promise<GetMyBookingsResponse> {
+    async getMyBookings(params: PaginationParams = {}): Promise<GetMyBookingsResponse> {
         const response =
             await httpClient.get<GetMyBookingsResponse>(
                 '/bookings/my',
+                { params: normalizePaginationParams(params) },
             );
 
         return response.data;
     },
 
-    async getProviderBookings(): Promise<GetProviderBookingsResponse> {
+    async getProviderBookings(params: PaginationParams = {}): Promise<GetProviderBookingsResponse> {
         const response =
             await httpClient.get<GetProviderBookingsResponse>(
                 '/bookings/provider',
+                { params: normalizePaginationParams(params) },
             );
 
         return response.data;

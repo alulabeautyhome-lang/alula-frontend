@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useEffect, useCallback } from 'react'
+import React, { useState, useEffect, useCallback, useRef } from 'react'
 import {
   Star,
   CheckCircle2,
@@ -16,6 +16,9 @@ import type {
   ProviderReview,
   ProviderRatingSummary,
 } from '@/lib/api/services/ratings-review/ratings-reviews.type'
+import { PaginationControls } from '@/components/ui/pagination-controls'
+import type { PaginationMeta } from '@/lib/api/pagination'
+import { readPaginatedData } from '@/lib/api/pagination'
 
 export default function ProviderReviewsPage() {
   const { user } = useAuth()
@@ -30,6 +33,11 @@ export default function ProviderReviewsPage() {
   const [toast, setToast] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [hasLoadError, setHasLoadError] = useState(false)
+  const [pendingPage, setPendingPage] = useState(1)
+  const [allPage, setAllPage] = useState(1)
+  const [pendingMeta, setPendingMeta] = useState<PaginationMeta | null>(null)
+  const [allMeta, setAllMeta] = useState<PaginationMeta | null>(null)
+  const loadRequestId = useRef(0)
 
   const notify = (msg: string) => {
     setToast(msg)
@@ -37,6 +45,7 @@ export default function ProviderReviewsPage() {
   }
 
   const loadData = useCallback(async () => {
+    const requestId = ++loadRequestId.current
     if (!user?.id) {
       setLoading(false)
       return
@@ -48,22 +57,26 @@ export default function ProviderReviewsPage() {
 
     try {
       const [pendingRes, summaryRes, allRes] = await Promise.all([
-        ratingsReviewsService.getMyPendingReviews(),
+        ratingsReviewsService.getMyPendingReviews({ page: pendingPage }),
         ratingsReviewsService.getProviderRatingSummary(user.id),
-        ratingsReviewsService.getProviderReviews(user.id),
+        ratingsReviewsService.getProviderReviews(user.id, { page: allPage }),
       ])
+      if (requestId !== loadRequestId.current) return
 
-      setPendingReviews(pendingRes)
+      setPendingReviews(readPaginatedData(pendingRes))
+      setPendingMeta(pendingRes.meta)
       setSummary(summaryRes)
-      setAllReviews(allRes)
+      setAllReviews(readPaginatedData(allRes))
+      setAllMeta(allRes.meta)
     } catch (err) {
+      if (requestId !== loadRequestId.current) return
       console.error('Failed to load reviews:', err)
       setError('تعذّر تحميل بيانات التقييمات والتعليقات. يرجى إعادة المحاولة.')
       setHasLoadError(true)
     } finally {
-      setLoading(false)
+      if (requestId === loadRequestId.current) setLoading(false)
     }
-  }, [user?.id])
+  }, [user?.id, pendingPage, allPage])
 
   useEffect(() => {
     loadData()
@@ -89,8 +102,8 @@ export default function ProviderReviewsPage() {
 
     try {
       await ratingsReviewsService.rejectComment(reviewId)
-      setPendingReviews((prev) => prev.filter((review) => review.id !== reviewId))
       notify('تم رفض التعليق')
+      await loadData()
     } catch (err) {
       console.error('Failed to reject review:', err)
       notify('حدث خطأ أثناء رفض التعليق')
@@ -102,7 +115,7 @@ export default function ProviderReviewsPage() {
   const averageRating = summary ? Number(summary.averageRating) || 0 : 0
   const totalReviewsCount = summary
     ? summary.totalReviews
-    : allReviews.length
+    : (allMeta?.total ?? allReviews.length)
 
   return (
     <div className="max-w-4xl space-y-6 animate-fade-in pb-20">
@@ -210,7 +223,7 @@ export default function ProviderReviewsPage() {
         <div className="flex items-center gap-2 rounded-2xl border border-border bg-secondary/50 px-4 py-3 text-xs font-semibold">
           <Clock3 className="size-4 text-amber-600" />
           <span>
-            {loading || hasLoadError ? '—' : pendingReviews.length}{' '}
+            {loading || hasLoadError ? '—' : (pendingMeta?.total ?? pendingReviews.length)}{' '}
             تعليقات بانتظار مراجعتك
           </span>
         </div>
@@ -219,7 +232,7 @@ export default function ProviderReviewsPage() {
       <div className="flex items-center gap-2 border-b border-border pb-2">
         <button
           type="button"
-          onClick={() => setActiveTab('PENDING')}
+          onClick={() => { setActiveTab('PENDING'); setPendingPage(1) }}
           className={`flex items-center gap-2 border-b-2 px-4 pb-2.5 text-xs font-bold transition-all sm:text-sm ${activeTab === 'PENDING'
               ? 'border-primary text-primary'
               : 'border-transparent text-muted-foreground hover:text-foreground'
@@ -228,16 +241,16 @@ export default function ProviderReviewsPage() {
           <Clock3 className="size-4" />
           <span>التعليقات المعلقة</span>
 
-          {!loading && !hasLoadError && pendingReviews.length > 0 && (
+          {!loading && !hasLoadError && (pendingMeta?.total ?? pendingReviews.length) > 0 && (
             <span className="rounded-full bg-amber-500 px-2 py-0.5 text-[10px] font-bold text-white">
-              {pendingReviews.length}
+              {pendingMeta?.total ?? pendingReviews.length}
             </span>
           )}
         </button>
 
         <button
           type="button"
-          onClick={() => setActiveTab('ALL')}
+          onClick={() => { setActiveTab('ALL'); setAllPage(1) }}
           className={`flex items-center gap-2 border-b-2 px-4 pb-2.5 text-xs font-bold transition-all sm:text-sm ${activeTab === 'ALL'
               ? 'border-primary text-primary'
               : 'border-transparent text-muted-foreground hover:text-foreground'
@@ -246,7 +259,7 @@ export default function ProviderReviewsPage() {
           <Star className="size-4" />
           <span>
             جميع التقييمات والتعليقات (
-            {loading || hasLoadError ? '—' : allReviews.length})
+            {loading || hasLoadError ? '—' : (allMeta?.total ?? allReviews.length)})
           </span>
         </button>
       </div>
@@ -463,6 +476,8 @@ export default function ProviderReviewsPage() {
           })}
         </div>
       )}
+      {!loading && !hasLoadError && activeTab === 'PENDING' && <PaginationControls meta={pendingMeta} onPageChange={setPendingPage} />}
+      {!loading && !hasLoadError && activeTab === 'ALL' && <PaginationControls meta={allMeta} onPageChange={setAllPage} />}
     </div>
   )
 }

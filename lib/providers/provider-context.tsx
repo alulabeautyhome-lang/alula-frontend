@@ -506,8 +506,7 @@ export function ProviderProvider({
     }
 
     try {
-      const response =
-        await authService.registerProvider({
+      await authService.registerProvider({
           name: registrationData.name.trim(),
           email: registrationData.email.trim(),
           password: registrationData.password,
@@ -519,19 +518,16 @@ export function ProviderProvider({
           acceptedTerms: true,
         })
 
-      const registeredUser = response.data.user
-
       setProvider(prev => ({
         ...prev,
-        id: registeredUser.id,
-        name: registeredUser.name,
-        email: registeredUser.email,
-        phone: registeredUser.phone ?? '',
+        name: registrationData.name.trim(),
+        email: registrationData.email.trim(),
+        phone: registrationData.phone.trim(),
         status: 'pending',
       }))
 
       showToast(
-        'تم تقديم طلب الانضمام بنجاح، حسابك قيد المراجعة'
+        'تم استلام طلبك. أكّدي بريدك الإلكتروني أولًا، ثم تراجع الإدارة طلب الانضمام بشكل مستقل.'
       )
     } catch (error) {
       console.error(

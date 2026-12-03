@@ -52,3 +52,7 @@ export interface ProviderRatingSummary {
     totalReviews: number
 }
 
+export type MyReviewsResponse = PaginatedData<MyReview>
+export type ProviderReviewsResponse = PaginatedData<ProviderReview>
+
+import type { PaginatedData } from '@/lib/api/pagination'

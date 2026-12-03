@@ -53,6 +53,9 @@ export function RegistrationWizard() {
   const [showConfirm, setShowConfirm] = useState(false)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [loading, setLoading] = useState(false)
+  const [registered, setRegistered] = useState(false)
+  const [resending, setResending] = useState(false)
+  const [resendMessage, setResendMessage] = useState('')
 
   useEffect(() => {
     const loadCities = async () => {
@@ -204,7 +207,7 @@ export function RegistrationWizard() {
         acceptedTerms: true,
       })
 
-      router.push('/')
+      setRegistered(true)
     } catch (error) {
       console.error('Provider registration failed:', error)
 
@@ -213,6 +216,21 @@ export function RegistrationWizard() {
       })
     } finally {
       setLoading(false)
+    }
+  }
+
+  const handleResendVerification = async () => {
+    setResending(true)
+    setResendMessage('')
+    try {
+      await authService.resendEmailVerification(registrationData.email.trim())
+      setResendMessage('إذا كان الحساب بحاجة إلى تأكيد، فسنرسل رابطًا إلى البريد الإلكتروني.')
+    } catch (error) {
+      setResendMessage((error as { status?: number }).status === 429
+        ? 'تم طلب رابط مؤخرًا. يرجى الانتظار قليلًا قبل المحاولة مجددًا.'
+        : 'تعذر إرسال الطلب الآن. يرجى المحاولة لاحقًا.')
+    } finally {
+      setResending(false)
     }
   }
 
@@ -227,6 +245,19 @@ export function RegistrationWizard() {
     }
 
     router.push('/register')
+  }
+
+  if (registered) {
+    return (
+      <div className="mx-auto flex min-h-[70vh] max-w-lg flex-col items-center justify-center px-5 py-16 text-center">
+        <div className="grid size-20 place-items-center rounded-full bg-primary/10 text-primary"><Mail className="size-9" /></div>
+        <h1 className="mt-6 font-serif text-3xl font-bold">أكّدي بريدك الإلكتروني</h1>
+        <p className="mt-3 text-sm leading-7 text-muted-foreground">تم استلام طلب التسجيل كمزودة خدمة. أرسلنا رسالة تأكيد إلى <span dir="ltr" className="font-medium">{registrationData.email}</span>. أكّدي البريد أولًا، وستراجع الإدارة طلب الانضمام بشكل مستقل بعد ذلك.</p>
+        <button type="button" onClick={handleResendVerification} disabled={resending} className="mt-6 w-full rounded-2xl border border-primary/30 bg-primary/5 py-3.5 text-sm font-semibold text-primary disabled:opacity-60">{resending ? 'جارٍ الإرسال…' : 'إعادة إرسال رسالة التأكيد'}</button>
+        {resendMessage && <p role="status" className="mt-3 text-xs text-muted-foreground">{resendMessage}</p>}
+        <button type="button" onClick={() => router.push('/login')} className="mt-4 text-sm font-semibold text-primary hover:underline">الانتقال إلى تسجيل الدخول</button>
+      </div>
+    )
   }
 
   return (

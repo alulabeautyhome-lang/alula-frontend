@@ -38,6 +38,9 @@ import { certificatesService } from '@/lib/api/services/certificates/certificate
 import type { Certificate } from '@/lib/api/services/certificates/certificates.type'
 import { ratingsReviewsService } from '@/lib/api/services/ratings-review/ratings-reviews.service'
 import type { ProviderRatingSummary, ProviderReview } from '@/lib/api/services/ratings-review/ratings-reviews.type'
+import { PaginationControls } from '@/components/ui/pagination-controls'
+import type { PaginationMeta } from '@/lib/api/pagination'
+import { readPaginatedData } from '@/lib/api/pagination'
 import { BookingModal } from '@/components/shared-components'
 import type { BookingSelection } from '@/components/shared-components'
 
@@ -174,14 +177,20 @@ function ProviderPortfolioSlider({ providerId }: { providerId: string }) {
         {items.map((item) => (
           <div
             key={item.id}
-            onClick={() => setPreviewImage(item.imageUrl)}
-            className="group relative size-56 sm:size-64 shrink-0 cursor-pointer overflow-hidden rounded-2xl border border-border/80 bg-muted shadow-xs transition-all hover:shadow-xl hover:border-primary/50 snap-start"
+            onClick={() => item.imageUrl && setPreviewImage(item.imageUrl)}
+            className={`group relative size-56 sm:size-64 shrink-0 ${item.imageUrl ? 'cursor-pointer' : ''} overflow-hidden rounded-2xl border border-border/80 bg-muted shadow-xs transition-all hover:shadow-xl hover:border-primary/50 snap-start`}
           >
-            <img
-              src={item.imageUrl}
-              alt="عمل الخبيرة"
-              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-            />
+            {item.imageUrl ? (
+              <img
+                src={item.imageUrl}
+                alt="عمل الخبيرة"
+                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+              />
+            ) : (
+              <div className="grid h-full w-full place-items-center">
+                <ImageIcon className="size-10 text-muted-foreground" />
+              </div>
+            )}
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-3.5">
               <span className="inline-flex items-center gap-1.5 rounded-xl bg-white/25 backdrop-blur-md px-3.5 py-1.5 text-xs font-bold text-white shadow-xs">
                 <Eye className="size-4" />
@@ -396,9 +405,17 @@ function ProviderCertificatesGrid({ providerId }: { providerId: string }) {
 function ProviderReviewsSection({
   summary,
   reviews,
+  meta,
+  onPageChange,
+  loading,
+  error,
 }: {
   summary: ProviderRatingSummary | null
   reviews: ProviderReview[]
+  meta: PaginationMeta | null
+  onPageChange: (page: number) => void
+  loading: boolean
+  error: string | null
 }) {
   const approvedReviews = reviews.filter((r) => r.commentStatus === 'APPROVED' || !r.commentStatus)
   const averageRating = summary ? Number(summary.averageRating) || 0 : 0
@@ -434,7 +451,11 @@ function ProviderReviewsSection({
         )}
       </div>
 
-      {approvedReviews.length === 0 ? (
+      {loading ? (
+        <div className="py-8 text-center text-xs text-muted-foreground">جارٍ تحميل التقييمات…</div>
+      ) : error ? (
+        <div role="alert" className="py-8 text-center text-xs text-destructive">{error}</div>
+      ) : approvedReviews.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-border bg-secondary/20 p-8 text-center text-xs text-muted-foreground">
           لا توجد آراء أو تعليقات معتمدة معروضة حتى الآن.
         </div>
@@ -498,6 +519,7 @@ function ProviderReviewsSection({
           })}
         </div>
       )}
+      <PaginationControls meta={meta} onPageChange={onPageChange} />
     </section>
   )
 }
@@ -512,6 +534,12 @@ function ProviderDetailContent() {
   const [provider, setProvider] = useState<ProviderDetails | null>(null)
   const [ratingSummary, setRatingSummary] = useState<ProviderRatingSummary | null>(null)
   const [reviews, setReviews] = useState<ProviderReview[]>([])
+  const [reviewsMeta, setReviewsMeta] = useState<PaginationMeta | null>(null)
+  const [reviewsPage, setReviewsPage] = useState(1)
+  const [reviewsLoading, setReviewsLoading] = useState(false)
+  const [reviewsError, setReviewsError] = useState<string | null>(null)
+  const detailsRequestId = useRef(0)
+  const reviewsRequestId = useRef(0)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [booking, setBooking] = useState<BookingSelection | null>(null)
@@ -521,18 +549,19 @@ function ProviderDetailContent() {
 
   const fetchDetails = async () => {
     if (!id) return
+    const currentRequest = ++detailsRequestId.current
     try {
       setLoading(true)
       setError(null)
-      const [data, summaryData, reviewsData] = await Promise.all([
+      const [data, summaryData] = await Promise.all([
         getProviderDetails(id),
         ratingsReviewsService.getProviderRatingSummary(id).catch(() => null),
-        ratingsReviewsService.getProviderReviews(id).catch(() => []),
       ])
+      if (currentRequest !== detailsRequestId.current) return
       setProvider(data)
       setRatingSummary(summaryData)
-      setReviews(reviewsData || [])
     } catch (err: any) {
+      if (currentRequest !== detailsRequestId.current) return
       console.error('Error fetching provider details:', err)
       setError(
         err?.response?.data?.message ||
@@ -540,13 +569,31 @@ function ProviderDetailContent() {
           'تعذر جلب تفاصيل الخبيرة. يرجى التثبت من الاتصال بالشبكة.'
       )
     } finally {
-      setLoading(false)
+      if (currentRequest === detailsRequestId.current) setLoading(false)
     }
   }
 
+  useEffect(() => { fetchDetails() }, [id])
+
   useEffect(() => {
-    fetchDetails()
-  }, [id])
+    if (!id) return
+    const currentRequest = ++reviewsRequestId.current
+    setReviews([])
+    setReviewsLoading(true)
+    setReviewsError(null)
+    ratingsReviewsService.getProviderReviews(id, { page: reviewsPage })
+      .then((response) => {
+        if (currentRequest !== reviewsRequestId.current) return
+        setReviews(readPaginatedData(response))
+        setReviewsMeta(response.meta)
+      })
+      .catch((err: unknown) => {
+        if (currentRequest !== reviewsRequestId.current) return
+        setReviewsError(err instanceof Error ? err.message : 'تعذر تحميل التقييمات.')
+        setReviewsMeta(null)
+      })
+      .finally(() => { if (currentRequest === reviewsRequestId.current) setReviewsLoading(false) })
+  }, [id, reviewsPage])
 
   const notify = (msg: string) => {
     setToast(msg)
@@ -1168,7 +1215,7 @@ function ProviderDetailContent() {
           </div>
 
           {/* 3. Ratings & Reviews Section (Last Section) */}
-          <ProviderReviewsSection summary={ratingSummary} reviews={reviews} />
+          <ProviderReviewsSection summary={ratingSummary} reviews={reviews} meta={reviewsMeta} onPageChange={setReviewsPage} loading={reviewsLoading} error={reviewsError} />
         </div>
       </div>
 

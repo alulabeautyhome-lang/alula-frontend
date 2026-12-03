@@ -10,6 +10,9 @@ import {
   deactivateProvider,
 } from '@/lib/api/services/admin-providers/admin-providers.service'
 import type { AdminProvider } from '@/lib/api/services/admin-providers/admin-providers.type'
+import { PaginationControls } from '@/components/ui/pagination-controls'
+import type { PaginationMeta } from '@/lib/api/pagination'
+import { readPaginatedData } from '@/lib/api/pagination'
 import {
   getCategories,
   getAllCategoriesForAdmin,
@@ -474,6 +477,8 @@ export function AdminManagement({ kind }: { kind: Kind }) {
 
   // ── Providers state ──
   const [providers, setProviders] = useState<AdminProvider[]>([])
+  const [providerPage, setProviderPage] = useState(1)
+  const [providerMeta, setProviderMeta] = useState<PaginationMeta | null>(null)
   const [provLoading, setProvLoading] = useState(false)
   const [provError, setProvError] = useState<string | null>(null)
   const [provActionIds, setProvActionIds] = useState<Set<string>>(new Set())
@@ -502,12 +507,15 @@ export function AdminManagement({ kind }: { kind: Kind }) {
   /* ── fetch providers ── */
   useEffect(() => {
     if (kind !== 'providers') return
+    let current = true
     setProvLoading(true)
-    getAllProvidersForAdmin()
-      .then(setProviders)
-      .catch((err) => setProvError(getErrorMessage(err, 'تعذّر تحميل الخبيرات')))
-      .finally(() => setProvLoading(false))
-  }, [kind])
+    setProvError(null)
+    getAllProvidersForAdmin({ page: providerPage })
+      .then((response) => { if (current) { setProviders(readPaginatedData(response)); setProviderMeta(response.meta) } })
+      .catch((err) => { if (current) setProvError(getErrorMessage(err, 'تعذّر تحميل الخبيرات')) })
+      .finally(() => { if (current) setProvLoading(false) })
+    return () => { current = false }
+  }, [kind, providerPage])
 
   /* ── fetch categories (needed for both categories page and services add/edit form) ── */
   useEffect(() => {
@@ -706,14 +714,14 @@ export function AdminManagement({ kind }: { kind: Kind }) {
       {/* Main card */}
       <Card>
         <CardHeader className="gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <CardTitle className="text-lg">{filtered.length} عناصر</CardTitle>
+          <CardTitle className="text-lg">{kind === 'providers' && !query.trim() ? (providerMeta?.total ?? filtered.length) : filtered.length} عناصر</CardTitle>
           <div className="flex gap-2">
             <div className="relative flex-1 sm:w-72">
               <Search className="absolute start-3 top-2.5 size-4 text-muted-foreground" />
               <Input
                 className="pe-3 ps-9"
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                onChange={(e) => { setQuery(e.target.value); if (kind === 'providers') setProviderPage(1) }}
                 placeholder="ابحث هنا..."
               />
             </div>
@@ -814,6 +822,7 @@ export function AdminManagement({ kind }: { kind: Kind }) {
             </div>
           )}
         </CardContent>
+        {kind === 'providers' && <CardContent className="pt-0"><PaginationControls meta={providerMeta} onPageChange={setProviderPage} /></CardContent>}
       </Card>
 
       {/* Add modal */}

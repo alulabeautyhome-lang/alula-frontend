@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import {
   FileText,
   Upload,
@@ -25,6 +25,9 @@ import type {
   TermsAcceptancesResponse,
 } from '@/lib/api/services/terms/terms-type'
 import { getErrorMessage } from '@/lib/utils'
+import { PaginationControls } from '@/components/ui/pagination-controls'
+import type { PaginationMeta } from '@/lib/api/pagination'
+import { readAcceptances } from '@/lib/api/pagination'
 
 export function TermsManagement() {
   const [termsList, setTermsList] = useState<Terms[]>([])
@@ -43,6 +46,8 @@ export function TermsManagement() {
   const [loadingAcceptances, setLoadingAcceptances] = useState<boolean>(false)
   const [acceptancesError, setAcceptancesError] = useState<string>('')
   const [userSearchQuery, setUserSearchQuery] = useState<string>('')
+  const [acceptancesPage, setAcceptancesPage] = useState(1)
+  const acceptanceRequestId = useRef(0)
 
   const fetchTerms = async () => {
     try {
@@ -70,23 +75,30 @@ export function TermsManagement() {
     fetchTerms()
   }, [])
 
-  const handleSelectVersion = async (version: number) => {
+  const handleSelectVersion = async (version: number, page = 1) => {
+    if (version !== selectedVersion) setUserSearchQuery('')
+    const requestId = ++acceptanceRequestId.current
     setSelectedVersion(version)
+    setAcceptancesPage(page)
     setLoadingAcceptances(true)
     setAcceptancesError('')
     try {
-      const data = await getTermsAcceptances(version)
+      const data = await getTermsAcceptances(version, { page })
+      if (requestId !== acceptanceRequestId.current) return
       setAcceptancesData(data)
     } catch (error) {
+      if (requestId !== acceptanceRequestId.current) return
       console.error(`Failed to fetch acceptances for version ${version}:`, error)
       setAcceptancesError(
         getErrorMessage(error, `تعذر تحميل بيانات الموافقين على الإصدار ${version}.`)
       )
       setAcceptancesData(null)
     } finally {
-      setLoadingAcceptances(false)
+      if (requestId === acceptanceRequestId.current) setLoadingAcceptances(false)
     }
   }
+
+  const acceptanceMeta: PaginationMeta | null = acceptancesData?.meta ?? null
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setUploadError('')
@@ -134,7 +146,7 @@ export function TermsManagement() {
 
   const activeTerms = termsList.find((t) => t.isActive) ?? termsList[0]
 
-  const filteredAcceptances = (acceptancesData?.acceptances ?? []).filter((acc) => {
+  const filteredAcceptances = (acceptancesData ? readAcceptances(acceptancesData) : []).filter((acc) => {
     if (!userSearchQuery.trim()) return true
     const q = userSearchQuery.toLowerCase()
     return (
@@ -393,7 +405,7 @@ export function TermsManagement() {
             </h2>
             {acceptancesData && (
               <p className="mt-1 text-xs text-muted-foreground">
-                إجمالي من وافقوا على هذه النسخة: {acceptancesData.acceptances.length} مستخدم
+                إجمالي من وافقوا على هذه النسخة: {acceptancesData.meta.total} مستخدم
               </p>
             )}
           </div>
@@ -405,7 +417,10 @@ export function TermsManagement() {
                 type="text"
                 placeholder="بحث باسم أو بريد أو جوال..."
                 value={userSearchQuery}
-                onChange={(e) => setUserSearchQuery(e.target.value)}
+                onChange={(e) => {
+                  setUserSearchQuery(e.target.value)
+                  if (acceptancesPage !== 1 && selectedVersion !== null) void handleSelectVersion(selectedVersion, 1)
+                }}
                 className="w-full rounded-2xl border border-border bg-card py-2 ps-9 pe-3 text-xs focus:border-primary focus:outline-none"
               />
             </div>
@@ -477,6 +492,7 @@ export function TermsManagement() {
             </table>
           </div>
         )}
+        {!loadingAcceptances && !acceptancesError && acceptanceMeta && <PaginationControls meta={acceptanceMeta} onPageChange={(nextPage) => selectedVersion !== null && void handleSelectVersion(selectedVersion, nextPage)} />}
       </div>
     </div>
   )

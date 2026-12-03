@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import { ArrowRight, Eye, EyeOff, Lock, Mail, Sparkles } from 'lucide-react'
 import { getErrorMessage } from '@/lib/utils'
 import { authService } from '@/lib/api/services/auth/auth.service'
+import { HttpError } from '@/lib/api/http/http.error'
 import { useAuth } from '@/lib/context/auth-context'
 
 export default function LoginPage() {
@@ -16,6 +17,9 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false)
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({})
   const [loading, setLoading] = useState(false)
+  const [needsVerification, setNeedsVerification] = useState(false)
+  const [resending, setResending] = useState(false)
+  const [resendMessage, setResendMessage] = useState('')
 
   const validate = () => {
     const errs: { email?: string; password?: string } = {}
@@ -38,6 +42,8 @@ export default function LoginPage() {
     if (!validate()) return
 
     setLoading(true)
+    setNeedsVerification(false)
+    setResendMessage('')
 
     try {
       const response = await authService.login({
@@ -56,11 +62,32 @@ export default function LoginPage() {
     } catch (error) {
       console.error('Login failed:', error)
 
+      if (error instanceof HttpError && error.status === 403 && error.code === 'EMAIL_NOT_VERIFIED') {
+        setNeedsVerification(true)
+        setErrors({ email: 'يحتاج بريدك الإلكتروني إلى التأكيد قبل تسجيل الدخول.' })
+        return
+      }
+
       setErrors({
         email: getErrorMessage(error, 'البريد الإلكتروني أو كلمة المرور غير صحيحة'),
       })
     } finally {
       setLoading(false)
+    }
+  }
+
+  const handleResendVerification = async () => {
+    setResending(true)
+    setResendMessage('')
+    try {
+      await authService.resendEmailVerification(email.trim())
+      setResendMessage('إذا كان الحساب بحاجة إلى تأكيد، فسنرسل رابطًا إلى البريد الإلكتروني.')
+    } catch (error) {
+      setResendMessage(error instanceof HttpError && error.status === 429
+        ? 'تم طلب رابط مؤخرًا. يرجى الانتظار قليلًا قبل المحاولة مجددًا.'
+        : 'تعذر إرسال الطلب الآن. يرجى المحاولة لاحقًا.')
+    } finally {
+      setResending(false)
     }
   }
 
@@ -224,6 +251,16 @@ export default function LoginPage() {
           <Sparkles className="size-4" />
           إنشاء حساب جديد
         </button>
+
+        {needsVerification && (
+          <div className="mt-4 rounded-2xl border border-primary/20 bg-primary/5 p-4 text-center">
+            <p className="text-sm text-foreground">أكّدي بريدك الإلكتروني قبل تسجيل الدخول.</p>
+            <button type="button" onClick={handleResendVerification} disabled={resending} className="mt-2 text-sm font-semibold text-primary underline-offset-2 hover:underline disabled:opacity-60">
+              {resending ? 'جارٍ الإرسال…' : 'إعادة إرسال رسالة التأكيد'}
+            </button>
+            {resendMessage && <p role="status" className="mt-2 text-xs text-muted-foreground">{resendMessage}</p>}
+          </div>
+        )}
 
         <button
           type="button"

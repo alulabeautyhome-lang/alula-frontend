@@ -1,11 +1,11 @@
 import { httpClient } from '../../http/http.client';
 import type {
     CreateReviewPayload,
-    MyReview,
     ProviderRatingSummary,
-    ProviderReview,
     Review,
 } from './ratings-reviews.type';
+import type { PaginationParams } from '@/lib/api/pagination'
+import { normalizePaginationParams } from '@/lib/api/pagination'
 
 export const ratingsReviewsService = {
     async createReview(
@@ -19,21 +19,21 @@ export const ratingsReviewsService = {
         return response.data;
     },
 
-    async getMyReviews(): Promise<MyReview[]> {
+    async getMyReviews(params: PaginationParams = {}): Promise<import('./ratings-reviews.type').MyReviewsResponse> {
         const response =
-            await httpClient.get<MyReview[]>(
-                '/ratings-reviews/me',
+            await httpClient.get<import('./ratings-reviews.type').MyReviewsResponse>(
+                '/ratings-reviews/me', { params: normalizePaginationParams(params) },
             );
 
         return response.data;
     },
 
     async getProviderReviews(
-        providerId: string,
-    ): Promise<ProviderReview[]> {
+        providerId: string, params: PaginationParams = {},
+    ): Promise<import('./ratings-reviews.type').ProviderReviewsResponse> {
         const response =
-            await httpClient.get<ProviderReview[]>(
-                `/ratings-reviews/provider/${providerId}`,
+            await httpClient.get<import('./ratings-reviews.type').ProviderReviewsResponse>(
+                `/ratings-reviews/provider/${providerId}`, { params: normalizePaginationParams(params) },
             );
 
         return response.data;
@@ -50,10 +50,10 @@ export const ratingsReviewsService = {
         return response.data;
     },
 
-    async getMyPendingReviews(): Promise<ProviderReview[]> {
+    async getMyPendingReviews(params: PaginationParams = {}): Promise<import('./ratings-reviews.type').ProviderReviewsResponse> {
         const response =
-            await httpClient.get<ProviderReview[]>(
-                '/ratings-reviews/provider/me/pending',
+            await httpClient.get<import('./ratings-reviews.type').ProviderReviewsResponse>(
+                '/ratings-reviews/provider/me/pending', { params: normalizePaginationParams(params) },
             );
 
         return response.data;

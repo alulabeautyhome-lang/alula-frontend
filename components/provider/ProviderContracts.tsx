@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import {
   FileText,
   FileCheck,
@@ -28,6 +28,9 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { formatBookingDate, getErrorMessage, getFileUrl } from '@/lib/utils'
 import { useProviderStore } from '@/lib/providers/provider-context'
+import { PaginationControls } from '@/components/ui/pagination-controls'
+import type { PaginationMeta } from '@/lib/api/pagination'
+import { readPaginatedData } from '@/lib/api/pagination'
 
 export function ProviderContracts() {
   const [activeTab, setActiveTab] = useState<'pending' | 'signed'>('pending')
@@ -39,6 +42,12 @@ export function ProviderContracts() {
   const [loadingSigned, setLoadingSigned] = useState(true)
   const [errorPending, setErrorPending] = useState<string | null>(null)
   const [errorSigned, setErrorSigned] = useState<string | null>(null)
+  const [pendingPage, setPendingPage] = useState(1)
+  const [signedPage, setSignedPage] = useState(1)
+  const [pendingMeta, setPendingMeta] = useState<PaginationMeta | null>(null)
+  const [signedMeta, setSignedMeta] = useState<PaginationMeta | null>(null)
+  const pendingRequestId = useRef(0)
+  const signedRequestId = useRef(0)
 
   // Sign Modal state
   const [selectedRecipient, setSelectedRecipient] = useState<ContractRecipient | null>(null)
@@ -50,36 +59,42 @@ export function ProviderContracts() {
 
   const { showToast } = useProviderStore()
 
-  const loadPending = async () => {
+  const loadPending = async (page = pendingPage) => {
+    const requestId = ++pendingRequestId.current
     setLoadingPending(true)
     setErrorPending(null)
     try {
-      const data = await getMyPendingContracts()
-      setPendingContracts(data || [])
+      const data = await getMyPendingContracts({ page })
+      if (requestId !== pendingRequestId.current) return
+      setPendingContracts(readPaginatedData(data))
+      setPendingMeta(data.meta)
     } catch (err) {
+      if (requestId !== pendingRequestId.current) return
       setErrorPending(getErrorMessage(err, 'تعذر تحميل العقود المطلوبة للتوقيع'))
     } finally {
-      setLoadingPending(false)
+      if (requestId === pendingRequestId.current) setLoadingPending(false)
     }
   }
 
-  const loadSigned = async () => {
+  const loadSigned = async (page = signedPage) => {
+    const requestId = ++signedRequestId.current
     setLoadingSigned(true)
     setErrorSigned(null)
     try {
-      const data = await getMySignedContracts()
-      setSignedContracts(data || [])
+      const data = await getMySignedContracts({ page })
+      if (requestId !== signedRequestId.current) return
+      setSignedContracts(readPaginatedData(data))
+      setSignedMeta(data.meta)
     } catch (err) {
+      if (requestId !== signedRequestId.current) return
       setErrorSigned(getErrorMessage(err, 'تعذر تحميل العقود الموقعة'))
     } finally {
-      setLoadingSigned(false)
+      if (requestId === signedRequestId.current) setLoadingSigned(false)
     }
   }
 
-  useEffect(() => {
-    loadPending()
-    loadSigned()
-  }, [])
+  useEffect(() => { void loadPending(pendingPage) }, [pendingPage])
+  useEffect(() => { void loadSigned(signedPage) }, [signedPage])
 
   const handleOpenSignModal = (recipient: ContractRecipient) => {
     setSelectedRecipient(recipient)
@@ -200,7 +215,7 @@ export function ProviderContracts() {
               <CardContent className="flex flex-col items-center py-8 text-center">
                 <AlertCircle className="size-10 text-rose-500 mb-2" />
                 <p className="font-semibold text-rose-800 dark:text-rose-300">{errorPending}</p>
-                <Button onClick={loadPending} variant="outline" className="mt-4 border-rose-300">
+                <Button onClick={() => void loadPending()} variant="outline" className="mt-4 border-rose-300">
                   إعادة المحاولة
                 </Button>
               </CardContent>
@@ -281,6 +296,7 @@ export function ProviderContracts() {
               ))}
             </div>
           )}
+          {!loadingPending && !errorPending && <PaginationControls meta={pendingMeta} onPageChange={setPendingPage} />}
         </div>
       )}
 
@@ -298,7 +314,7 @@ export function ProviderContracts() {
               <CardContent className="flex flex-col items-center py-8 text-center">
                 <AlertCircle className="size-10 text-rose-500 mb-2" />
                 <p className="font-semibold text-rose-800 dark:text-rose-300">{errorSigned}</p>
-                <Button onClick={loadSigned} variant="outline" className="mt-4 border-rose-300">
+                <Button onClick={() => void loadSigned()} variant="outline" className="mt-4 border-rose-300">
                   إعادة المحاولة
                 </Button>
               </CardContent>
@@ -373,6 +389,7 @@ export function ProviderContracts() {
               })}
             </div>
           )}
+          {!loadingSigned && !errorSigned && <PaginationControls meta={signedMeta} onPageChange={setSignedPage} />}
         </div>
       )}
 

@@ -75,3 +75,6 @@ export interface AdminProvider {
 
     workingHours: AdminProviderWorkingHour[]
 }
+import type { PaginatedData } from '@/lib/api/pagination'
+
+export type AdminProvidersResponse = PaginatedData<AdminProvider>
