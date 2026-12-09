@@ -1,15 +1,13 @@
 import { cookies } from 'next/headers'
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
+import {
+  AUTH_SESSION_COOKIE_NAME,
+  clearLegacyUserCookie,
+  setAuthSessionCookie,
+} from '@/lib/auth/session-cookies'
 
-const COOKIE_NAME = 'auth-token'
 const LOGIN_PATH = 'auth/login'
-const COOKIE_OPTIONS = {
-  httpOnly: true,
-  secure: process.env.NODE_ENV === 'production',
-  sameSite: 'lax' as const,
-  path: '/',
-}
 
 type RouteContext = { params: Promise<{ path: string[] }> }
 
@@ -29,25 +27,6 @@ function getTokenMaxAge(token: string) {
 function rejectCrossSiteRequest(request: NextRequest) {
   const origin = request.headers.get('origin')
   return !origin || origin !== new URL(request.url).origin
-}
-
-function expiredCookie(response: NextResponse) {
-  response.cookies.set({
-    name: COOKIE_NAME,
-    value: '',
-    ...COOKIE_OPTIONS,
-    maxAge: 0,
-    expires: new Date(0),
-  })
-  response.cookies.set({
-    name: 'auth-user',
-    value: '',
-    httpOnly: false,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
-    path: '/',
-    expires: new Date(0),
-  })
 }
 
 async function proxyRequest(request: NextRequest, context: RouteContext) {
@@ -72,7 +51,7 @@ async function proxyRequest(request: NextRequest, context: RouteContext) {
   if (contentType) headers.set('content-type', contentType)
   if (accept) headers.set('accept', accept)
 
-  const token = (await cookies()).get(COOKIE_NAME)?.value
+  const token = (await cookies()).get(AUTH_SESSION_COOKIE_NAME)?.value
   if (token && pathString !== LOGIN_PATH) {
     headers.set('authorization', `Bearer ${token}`)
   }
@@ -104,16 +83,8 @@ async function proxyRequest(request: NextRequest, context: RouteContext) {
 
     const response = NextResponse.json({ user: result.user })
     response.headers.set('Cache-Control', 'no-store')
-    response.cookies.set(COOKIE_NAME, result.accessToken, { ...COOKIE_OPTIONS, maxAge })
-    response.cookies.set({
-      name: 'auth-user',
-      value: '',
-      httpOnly: false,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      path: '/',
-      expires: new Date(0),
-    })
+    setAuthSessionCookie(response, result.accessToken, maxAge)
+    clearLegacyUserCookie(response, false)
     return response
   }
 
@@ -132,10 +103,6 @@ async function proxyRequest(request: NextRequest, context: RouteContext) {
     statusText: backendResponse.statusText,
     headers: responseHeaders,
   })
-
-  if (backendResponse.status === 401 && pathString !== LOGIN_PATH) {
-    expiredCookie(response)
-  }
 
   return response
 }

@@ -40,7 +40,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   const router = useRouter()
   const [open, setOpen] = useState(false)
-  const { user, isLoading, logout } = useAuth()
+  const { user, isLoading, logout, isLoggingOut } = useAuth()
 
   useEffect(() => {
     if (!isLoading) {
@@ -132,12 +132,15 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               <p className="text-2xs text-muted-foreground">مسؤول النظام (أدمن)</p>
             </div>
             <button
+              disabled={isLoggingOut}
               onClick={logout}
-              className="ms-2 flex items-center gap-1 rounded-xl p-2 text-xs font-semibold text-destructive hover:bg-destructive/10"
+              className="ms-2 flex items-center gap-1 rounded-xl p-2 text-xs font-semibold text-destructive hover:bg-destructive/10 disabled:cursor-not-allowed disabled:opacity-60"
               title="تسجيل خروج"
             >
               <LogOut className="size-4" />
-              <span className="hidden sm:inline">تسجيل خروج</span>
+              <span className="hidden sm:inline">
+                {isLoggingOut ? 'جاري تسجيل الخروج...' : 'تسجيل خروج'}
+              </span>
             </button>
           </div>
         </div>
