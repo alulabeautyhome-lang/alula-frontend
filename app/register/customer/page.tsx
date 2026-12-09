@@ -214,7 +214,7 @@ export default function CustomerRegisterPage() {
                   setForm((f) => ({ ...f, name: e.target.value }))
                 }
                 placeholder="مثال: سارة الجهني"
-                className={`w-full rounded-2xl border bg-card py-3.5 ps-10 pe-4 text-sm placeholder:text-muted-foreground focus:border-primary focus:outline-none transition-colors ${errors.name ? 'border-destructive' : 'border-border'
+                className={`w-full rounded-2xl border bg-card py-3.5 ps-10 pe-4 text-sm placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-colors ${errors.name ? 'border-destructive' : 'border-border'
                   }`}
               />
             </div>
@@ -243,7 +243,7 @@ export default function CustomerRegisterPage() {
                 }
                 placeholder="05XXXXXXXX"
                 dir="ltr"
-                className={`w-full rounded-2xl border bg-card py-3.5 ps-10 pe-4 text-sm placeholder:text-muted-foreground focus:border-primary focus:outline-none transition-colors ${errors.phone ? 'border-destructive' : 'border-border'
+                className={`w-full rounded-2xl border bg-card py-3.5 ps-10 pe-4 text-sm placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-colors ${errors.phone ? 'border-destructive' : 'border-border'
                   }`}
               />
             </div>
@@ -272,7 +272,7 @@ export default function CustomerRegisterPage() {
                 }
                 placeholder="example@email.com"
                 dir="ltr"
-                className={`w-full rounded-2xl border bg-card py-3.5 ps-10 pe-4 text-sm placeholder:text-muted-foreground focus:border-primary focus:outline-none transition-colors ${errors.email ? 'border-destructive' : 'border-border'
+                className={`w-full rounded-2xl border bg-card py-3.5 ps-10 pe-4 text-sm placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-colors ${errors.email ? 'border-destructive' : 'border-border'
                   }`}
               />
             </div>
@@ -300,7 +300,7 @@ export default function CustomerRegisterPage() {
                   setForm((f) => ({ ...f, password: e.target.value }))
                 }
                 placeholder="٨ أحرف على الأقل"
-                className={`w-full rounded-2xl border bg-card py-3.5 ps-10 pe-12 text-sm placeholder:text-muted-foreground focus:border-primary focus:outline-none transition-colors ${errors.password ? 'border-destructive' : 'border-border'
+                className={`w-full rounded-2xl border bg-card py-3.5 ps-10 pe-12 text-sm placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-colors ${errors.password ? 'border-destructive' : 'border-border'
                   }`}
               />
 
@@ -343,7 +343,7 @@ export default function CustomerRegisterPage() {
                   }))
                 }
                 placeholder="أعيدي كتابة كلمة المرور"
-                className={`w-full rounded-2xl border bg-card py-3.5 ps-10 pe-12 text-sm placeholder:text-muted-foreground focus:border-primary focus:outline-none transition-colors ${errors.confirmPassword
+                className={`w-full rounded-2xl border bg-card py-3.5 ps-10 pe-12 text-sm placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-colors ${errors.confirmPassword
                   ? 'border-destructive'
                   : 'border-border'
                   }`}

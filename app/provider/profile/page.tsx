@@ -42,7 +42,7 @@ import {
 } from 'lucide-react'
 
 const INPUT_CLS =
-  'w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm focus:border-primary focus:outline-none transition-colors'
+  'w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-colors'
 
 /* ─── Section wrapper ─────────────────────────────────── */
 function Section({ title, icon: Icon, children }: { title: string; icon?: React.ElementType; children: React.ReactNode }) {
@@ -62,7 +62,7 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
     <div className="space-y-1.5">
       <label className="text-xs font-semibold text-foreground">{label}</label>
       {children}
-      {hint && <p className="text-[11px] text-muted-foreground">{hint}</p>}
+      {hint && <p className="text-2xs text-muted-foreground">{hint}</p>}
     </div>
   )
 }
@@ -106,8 +106,8 @@ function ProfileImageUploader({ user, onUpdated }: { user: User; onUpdated: (u: 
           </div>
         )}
         {uploading && (
-          <div className="absolute inset-0 flex items-center justify-center bg-black/50">
-            <Loader2 className="size-5 animate-spin text-white" />
+          <div className="absolute inset-0 flex items-center justify-center bg-foreground/50">
+            <Loader2 className="size-5 animate-spin text-primary-foreground" />
           </div>
         )}
       </div>
@@ -128,7 +128,7 @@ function ProfileImageUploader({ user, onUpdated }: { user: User; onUpdated: (u: 
             type="button"
             onClick={handleRemove}
             disabled={uploading}
-            className="flex items-center gap-1.5 rounded-xl border border-rose-300 px-3.5 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors disabled:opacity-60"
+            className="flex items-center gap-1.5 rounded-xl border border-destructive/30 px-3.5 py-2 text-xs font-semibold text-destructive hover:bg-destructive/5 transition-colors disabled:opacity-60"
           >
             <Trash2 className="size-3.5" />
             حذف الصورة
@@ -212,7 +212,7 @@ function ExperienceSection() {
       ) : (
         <form onSubmit={handleSaveExperience} className="space-y-4">
           {error && (
-            <div className="rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-300 p-3 text-xs text-rose-700 dark:text-rose-400">
+            <div className="rounded-xl bg-destructive/5 border border-destructive/30 p-3 text-xs text-destructive">
               {error}
             </div>
           )}
@@ -249,7 +249,7 @@ function ExperienceSection() {
                 type="button"
                 onClick={handleDeleteExperience}
                 disabled={deleting || saving}
-                className="inline-flex items-center gap-1.5 rounded-2xl border border-rose-300 px-4 py-2.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors disabled:opacity-60 shrink-0"
+                className="inline-flex items-center gap-1.5 rounded-2xl border border-destructive/30 px-4 py-2.5 text-xs font-semibold text-destructive hover:bg-destructive/5 transition-colors disabled:opacity-60 shrink-0"
               >
                 {deleting ? <Loader2 className="size-3.5 animate-spin" /> : <Trash2 className="size-3.5" />}
                 {deleting ? 'جاري الحذف...' : 'حذف الخبرة'}
@@ -261,7 +261,7 @@ function ExperienceSection() {
               disabled={saving || deleting}
               className="inline-flex items-center gap-2 rounded-2xl bg-secondary hover:bg-secondary/80 border border-border px-4 py-2.5 text-xs font-bold text-foreground transition-all disabled:opacity-60"
             >
-              {saving ? <Loader2 className="size-3.5 animate-spin" /> : saved ? <CheckCircle2 className="size-3.5 text-emerald-600" /> : <Save className="size-3.5 text-primary" />}
+              {saving ? <Loader2 className="size-3.5 animate-spin" /> : saved ? <CheckCircle2 className="size-3.5 text-success" /> : <Save className="size-3.5 text-primary" />}
               {saving ? 'جاري الحفظ...' : saved ? 'تم حفظ الخبرة ✓' : 'حفظ بيانات الخبرة'}
             </button>
           </div>
@@ -352,7 +352,7 @@ function CertificatesSection() {
   return (
     <Section title="الشهادات والاعتمادات" icon={Award}>
       {error && (
-        <div className="flex items-center gap-2 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-300 p-3 text-xs text-rose-700 dark:text-rose-400">
+        <div className="flex items-center gap-2 rounded-xl bg-destructive/5 border border-destructive/30 p-3 text-xs text-destructive">
           <AlertCircle className="size-4 shrink-0" />
           <span>{error}</span>
         </div>
@@ -395,7 +395,7 @@ function CertificatesSection() {
 
                   <div className="min-w-0">
                     <p className="font-bold text-xs text-foreground truncate">{cert.name}</p>
-                    <p className="text-[10px] text-muted-foreground mt-0.5">
+                    <p className="text-2xs text-muted-foreground mt-0.5">
                       {cert.imageUrl ? 'تتضمن صورة إثبات' : 'شهادة موثقة بدون صورة'}
                     </p>
                   </div>
@@ -416,7 +416,7 @@ function CertificatesSection() {
                     type="button"
                     onClick={() => handleDeleteCertificate(cert.id)}
                     disabled={deletingId === cert.id}
-                    className="rounded-xl p-2 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors disabled:opacity-50"
+                    className="rounded-xl p-2 text-destructive hover:bg-destructive/5 transition-colors disabled:opacity-50"
                     title="حذف الشهادة"
                   >
                     {deletingId === cert.id ? (
@@ -480,7 +480,7 @@ function CertificatesSection() {
                       setPreviewUrl(null)
                       if (certFileInputRef.current) certFileInputRef.current.value = ''
                     }}
-                    className="absolute inset-0 bg-black/60 text-white flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity"
+                    className="absolute inset-0 bg-foreground/60 text-primary-foreground flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity"
                   >
                     <X className="size-3.5" />
                   </button>
@@ -506,7 +506,7 @@ function CertificatesSection() {
       {previewCertImage && (
         <div
           onClick={() => setPreviewCertImage(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-foreground/80 backdrop-blur-sm animate-in fade-in"
         >
           <div
             onClick={e => e.stopPropagation()}
@@ -514,7 +514,7 @@ function CertificatesSection() {
           >
             <button
               onClick={() => setPreviewCertImage(null)}
-              className="absolute -top-10 end-0 text-white hover:text-gray-300"
+              className="absolute -top-10 end-0 text-primary-foreground hover:text-primary-foreground/75"
             >
               <X className="size-6" />
             </button>
@@ -562,28 +562,28 @@ function AccountStatusSection({
   return (
     <Section title="حالة الحساب" icon={ShieldAlert}>
       {successMsg && (
-        <div className="rounded-xl border border-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 p-3.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300 flex items-center gap-2">
-          <CheckCircle2 className="size-4 shrink-0 text-emerald-600" />
+        <div className="rounded-xl border border-success/30 bg-success/5 p-3.5 text-xs font-semibold text-success flex items-center gap-2">
+          <CheckCircle2 className="size-4 shrink-0 text-success" />
           <span>{successMsg}</span>
         </div>
       )}
 
       {error && (
-        <div className="rounded-xl border border-rose-300 bg-rose-50 dark:bg-rose-950/40 p-3.5 text-xs text-rose-700 dark:text-rose-400 flex items-center gap-2">
-          <AlertCircle className="size-4 shrink-0 text-rose-600" />
+        <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-3.5 text-xs text-destructive flex items-center gap-2">
+          <AlertCircle className="size-4 shrink-0 text-destructive" />
           <span>{error}</span>
         </div>
       )}
 
       {status === 'APPROVED' && (
-        <div className="flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/70 dark:bg-emerald-950/30 p-4">
-          <div className="flex size-10 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-600 shrink-0">
+        <div className="flex items-center gap-3 rounded-2xl border border-success/30 bg-success/5 p-4">
+          <div className="flex size-10 items-center justify-center rounded-xl bg-success/15 text-success shrink-0">
             <CheckCircle2 className="size-5" />
           </div>
           <div>
             <div className="flex items-center gap-2">
               <span className="font-bold text-sm text-foreground">الحساب مقبول ومفعّل</span>
-              <span className="rounded-full bg-emerald-100 dark:bg-emerald-900/50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
+              <span className="rounded-full bg-success/10 px-2.5 py-0.5 text-2xs font-bold text-success">
                 مقبول
               </span>
             </div>
@@ -595,14 +595,14 @@ function AccountStatusSection({
       )}
 
       {status === 'PENDING' && (
-        <div className="flex items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50/70 dark:bg-amber-950/30 p-4">
-          <div className="flex size-10 items-center justify-center rounded-xl bg-amber-500/15 text-amber-600 shrink-0">
+        <div className="flex items-center gap-3 rounded-2xl border border-warning/30 bg-warning/5 p-4">
+          <div className="flex size-10 items-center justify-center rounded-xl bg-warning/15 text-warning shrink-0">
             <Clock className="size-5 animate-pulse" />
           </div>
           <div>
             <div className="flex items-center gap-2">
               <span className="font-bold text-sm text-foreground">الحساب قيد المراجعة</span>
-              <span className="rounded-full bg-amber-100 dark:bg-amber-900/50 px-2.5 py-0.5 text-[11px] font-bold text-amber-700 dark:text-amber-300">
+              <span className="rounded-full bg-warning/10 px-2.5 py-0.5 text-2xs font-bold text-warning">
                 قيد الانتظار
               </span>
             </div>
@@ -614,16 +614,16 @@ function AccountStatusSection({
       )}
 
       {status === 'REJECTED' && (
-        <div className="rounded-2xl border border-rose-200 bg-rose-50/80 dark:bg-rose-950/40 p-4 space-y-3">
+        <div className="rounded-2xl border border-destructive/30 bg-destructive/5 p-4 space-y-3">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="flex size-10 items-center justify-center rounded-xl bg-rose-500/15 text-rose-600 shrink-0">
+              <div className="flex size-10 items-center justify-center rounded-xl bg-destructive/15 text-destructive shrink-0">
                 <XCircle className="size-5" />
               </div>
               <div>
                 <div className="flex items-center gap-2">
                   <span className="font-bold text-sm text-foreground">تم رفض طلب الانضمام</span>
-                  <span className="rounded-full bg-rose-100 dark:bg-rose-900/50 px-2.5 py-0.5 text-[11px] font-bold text-rose-700 dark:text-rose-300">
+                  <span className="rounded-full bg-destructive/10 px-2.5 py-0.5 text-2xs font-bold text-destructive">
                     مرفوض
                   </span>
                 </div>
@@ -634,8 +634,8 @@ function AccountStatusSection({
             </div>
           </div>
 
-          <div className="rounded-xl bg-background/80 border border-rose-200 dark:border-rose-900/50 p-3 space-y-1 text-xs">
-            <span className="font-bold text-rose-700 dark:text-rose-400 block">سبب الرفض:</span>
+          <div className="rounded-xl bg-background/80 border border-destructive/30 p-3 space-y-1 text-xs">
+            <span className="font-bold text-destructive block">سبب الرفض:</span>
             <p className="text-foreground leading-6">
               {providerProfile.rejectionReason || 'يرجى استكمال بيانات الملف الشخصي وإضافة الخدمات المطلوبة.'}
             </p>
@@ -656,14 +656,14 @@ function AccountStatusSection({
       )}
 
       {status === 'SUSPENDED' && (
-        <div className="flex items-center gap-3 rounded-2xl border border-rose-200 bg-rose-50/70 dark:bg-rose-950/30 p-4">
-          <div className="flex size-10 items-center justify-center rounded-xl bg-rose-500/15 text-rose-600 shrink-0">
+        <div className="flex items-center gap-3 rounded-2xl border border-destructive/30 bg-destructive/5 p-4">
+          <div className="flex size-10 items-center justify-center rounded-xl bg-destructive/15 text-destructive shrink-0">
             <AlertTriangle className="size-5" />
           </div>
           <div>
             <div className="flex items-center gap-2">
               <span className="font-bold text-sm text-foreground">الحساب معلّق</span>
-              <span className="rounded-full bg-rose-100 dark:bg-rose-900/50 px-2.5 py-0.5 text-[11px] font-bold text-rose-700 dark:text-rose-300">
+              <span className="rounded-full bg-destructive/10 px-2.5 py-0.5 text-2xs font-bold text-destructive">
                 معلّق
               </span>
             </div>
@@ -755,7 +755,7 @@ export default function ProviderProfilePage() {
   return (
     <div className="space-y-6 animate-fade-in pb-20 max-w-2xl">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-border/80 pb-6">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-border pb-6">
         <div>
           <h1 className="font-serif text-3xl font-bold text-foreground">الملف الشخصي</h1>
           <p className="text-xs sm:text-sm text-muted-foreground mt-1">
@@ -791,7 +791,7 @@ export default function ProviderProfilePage() {
       )}
 
       {error && (
-        <div className="rounded-2xl border border-rose-300 bg-rose-50 dark:bg-rose-950/30 px-4 py-3 text-sm text-rose-700 dark:text-rose-400">
+        <div className="rounded-2xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
           {error}
         </div>
       )}

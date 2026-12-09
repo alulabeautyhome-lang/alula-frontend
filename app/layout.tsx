@@ -1,5 +1,6 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
+import { Cormorant_Garamond, Noto_Sans_Arabic } from 'next/font/google'
 import { Header, Footer } from '@/components/layout-components'
 import { AuthProvider } from '@/lib/context/auth-context'
 import './globals.css'
@@ -22,9 +23,24 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { colorScheme: 'light', themeColor: '#faf7f2', userScalable: true }
 
+const notoSansArabic = Noto_Sans_Arabic({
+  subsets: ['arabic', 'latin'],
+  weight: ['400', '500', '600', '700', '800'],
+  variable: '--font-noto-arabic',
+  display: 'swap',
+})
+
+const cormorant = Cormorant_Garamond({
+  subsets: ['latin'],
+  weight: ['500', '600', '700'],
+  style: ['normal', 'italic'],
+  variable: '--font-cormorant',
+  display: 'swap',
+})
+
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="ar" dir="rtl" className="bg-background">
+    <html lang="ar" dir="rtl" className={`${notoSansArabic.variable} ${cormorant.variable} bg-background`}>
       <body className="font-sans antialiased min-h-screen flex flex-col">
         <AuthProvider>
           <Header />

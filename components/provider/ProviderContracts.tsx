@@ -164,7 +164,7 @@ export function ProviderContracts() {
       </div>
 
       {/* Tabs */}
-      <div className="flex border-b border-border/80">
+      <div className="flex border-b border-border">
         <button
           onClick={() => setActiveTab('pending')}
           className={`flex items-center gap-2 border-b-2 px-4 py-3 text-sm font-semibold transition-all ${
@@ -176,7 +176,7 @@ export function ProviderContracts() {
           <Clock className="size-4" />
           <span>عقود بانتظار التوقيع</span>
           {pendingContracts.length > 0 && (
-            <span className="rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 px-2 py-0.5 text-xs font-bold">
+            <span className="rounded-full bg-warning/10 text-warning px-2 py-0.5 text-xs font-bold">
               {pendingContracts.length}
             </span>
           )}
@@ -193,7 +193,7 @@ export function ProviderContracts() {
           <FileCheck className="size-4" />
           <span>العقود الموقّعة</span>
           {signedContracts.length > 0 && (
-            <span className="rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 px-2 py-0.5 text-xs font-bold">
+            <span className="rounded-full bg-success/10 text-success px-2 py-0.5 text-xs font-bold">
               {signedContracts.length}
             </span>
           )}
@@ -211,11 +211,11 @@ export function ProviderContracts() {
               </p>
             </div>
           ) : errorPending ? (
-            <Card className="border-rose-200 bg-rose-50/50 dark:bg-rose-950/20">
+            <Card className="border-destructive/30 bg-destructive/5">
               <CardContent className="flex flex-col items-center py-8 text-center">
-                <AlertCircle className="size-10 text-rose-500 mb-2" />
-                <p className="font-semibold text-rose-800 dark:text-rose-300">{errorPending}</p>
-                <Button onClick={() => void loadPending()} variant="outline" className="mt-4 border-rose-300">
+                <AlertCircle className="size-10 text-destructive mb-2" />
+                <p className="font-semibold text-destructive">{errorPending}</p>
+                <Button onClick={() => void loadPending()} variant="outline" className="mt-4 border-destructive/30">
                   إعادة المحاولة
                 </Button>
               </CardContent>
@@ -237,8 +237,8 @@ export function ProviderContracts() {
           ) : (
             <div className="grid gap-4 md:grid-cols-2">
               {pendingContracts.map((recipient) => (
-                <Card key={recipient.id} className="relative overflow-hidden border-border/80 transition-shadow hover:shadow-md">
-                  <div className="absolute top-0 start-0 h-full w-1.5 bg-amber-500" />
+                <Card key={recipient.id} className="relative overflow-hidden border-border transition-shadow hover:shadow-md">
+                  <div className="absolute top-0 start-0 h-full w-1.5 bg-warning" />
                   <CardHeader className="pb-3">
                     <div className="flex items-start justify-between gap-2">
                       <div>
@@ -249,7 +249,7 @@ export function ProviderContracts() {
                           الإصدار: v{recipient.contract?.version || 1}
                         </p>
                       </div>
-                      <span className="rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 px-2.5 py-1 text-xs font-semibold">
+                      <span className="rounded-full bg-warning/10 text-warning px-2.5 py-1 text-xs font-semibold">
                         بانتظار التوقيع
                       </span>
                     </div>
@@ -310,11 +310,11 @@ export function ProviderContracts() {
               </p>
             </div>
           ) : errorSigned ? (
-            <Card className="border-rose-200 bg-rose-50/50 dark:bg-rose-950/20">
+            <Card className="border-destructive/30 bg-destructive/5">
               <CardContent className="flex flex-col items-center py-8 text-center">
-                <AlertCircle className="size-10 text-rose-500 mb-2" />
-                <p className="font-semibold text-rose-800 dark:text-rose-300">{errorSigned}</p>
-                <Button onClick={() => void loadSigned()} variant="outline" className="mt-4 border-rose-300">
+                <AlertCircle className="size-10 text-destructive mb-2" />
+                <p className="font-semibold text-destructive">{errorSigned}</p>
+                <Button onClick={() => void loadSigned()} variant="outline" className="mt-4 border-destructive/30">
                   إعادة المحاولة
                 </Button>
               </CardContent>
@@ -338,8 +338,8 @@ export function ProviderContracts() {
               {signedContracts.map((sig) => {
                 const pdfTargetUrl = getFileUrl(sig.signedPdfUrl || sig.contract?.pdfUrl)
                 return (
-                  <Card key={sig.id} className="relative overflow-hidden border-border/80 transition-shadow hover:shadow-md">
-                    <div className="absolute top-0 start-0 h-full w-1.5 bg-emerald-500" />
+                  <Card key={sig.id} className="relative overflow-hidden border-border transition-shadow hover:shadow-md">
+                    <div className="absolute top-0 start-0 h-full w-1.5 bg-success" />
                     <CardHeader className="pb-3">
                       <div className="flex items-start justify-between gap-2">
                         <div>
@@ -350,14 +350,14 @@ export function ProviderContracts() {
                             الإصدار: v{sig.contract?.version || 1}
                           </p>
                         </div>
-                        <span className="flex items-center gap-1 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 px-2.5 py-1 text-xs font-semibold">
+                        <span className="flex items-center gap-1 rounded-full bg-success/10 text-success px-2.5 py-1 text-xs font-semibold">
                           <CheckCircle2 className="size-3.5" />
                           <span>موقّع ومكتمل</span>
                         </span>
                       </div>
                     </CardHeader>
                     <CardContent className="space-y-4">
-                      <div className="space-y-1.5 text-xs text-muted-foreground bg-muted/40 p-3 rounded-xl border border-border/60">
+                      <div className="space-y-1.5 text-xs text-muted-foreground bg-muted/40 p-3 rounded-xl border border-border">
                         <div className="flex items-center justify-between">
                           <span>اسم الموقّع:</span>
                           <span className="font-bold text-foreground">{sig.fullName}</span>
@@ -377,7 +377,7 @@ export function ProviderContracts() {
                       <Button
                         variant="outline"
                         size="sm"
-                        className="w-full gap-2 border-emerald-500/30 hover:bg-emerald-50 text-emerald-700 dark:hover:bg-emerald-950/30 dark:text-emerald-300"
+                        className="w-full gap-2 border-success/30 hover:bg-success/5 text-success"
                         onClick={() => window.open(pdfTargetUrl, '_blank')}
                       >
                         <Download className="size-4" />
@@ -395,7 +395,7 @@ export function ProviderContracts() {
 
       {/* Signature Modal */}
       {selectedRecipient && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-foreground/60 backdrop-blur-xs animate-in fade-in">
           <div className="w-full max-w-lg bg-card rounded-2xl border border-border shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
             <div className="flex items-center justify-between border-b border-border p-5">
               <div className="flex items-center gap-2.5">
@@ -421,8 +421,8 @@ export function ProviderContracts() {
             </div>
 
             <form onSubmit={handleSignSubmit} className="p-5 space-y-4 overflow-y-auto flex-1">
-              <div className="rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/50 p-3.5 text-xs text-amber-800 dark:text-amber-300 flex items-start gap-2.5">
-                <AlertCircle className="size-5 shrink-0 mt-0.5 text-amber-600" />
+              <div className="rounded-xl bg-warning/5 border border-warning/30 p-3.5 text-xs text-warning flex items-start gap-2.5">
+                <AlertCircle className="size-5 shrink-0 mt-0.5 text-warning" />
                 <span>
                   يرجى التأكد من كتابة اسمك الكامل ورقم هويتك بدقة. يُعتبر هذا التوقيع ملزماً قانونياً وإلكترونياً طبقاً لأنظمة المملكة العربية السعودية.
                 </span>
@@ -446,7 +446,7 @@ export function ProviderContracts() {
 
               <div className="space-y-2">
                 <label className="text-xs font-bold text-foreground">
-                  الاسم الثلاثي أو الكامل للتوقيع <span className="text-rose-500">*</span>
+                  الاسم الثلاثي أو الكامل للتوقيع <span className="text-destructive">*</span>
                 </label>
                 <Input
                   type="text"
@@ -460,7 +460,7 @@ export function ProviderContracts() {
 
               <div className="space-y-2">
                 <label className="text-xs font-bold text-foreground">
-                  رقم الهوية الوطنية / الإقامة <span className="text-rose-500">*</span>
+                  رقم الهوية الوطنية / الإقامة <span className="text-destructive">*</span>
                 </label>
                 <Input
                   type="text"
@@ -482,13 +482,13 @@ export function ProviderContracts() {
                     className="mt-1 size-4 rounded border-border text-primary focus:ring-primary"
                   />
                   <span className="text-xs text-foreground leading-relaxed">
-                    أقرّ وأتعهد بأني قرأتُ كافة بنود هذا العقد وشروطه وأوافق عليها موافقة تامة وبصلاحية قانونية كاملة. <span className="text-rose-500">*</span>
+                    أقرّ وأتعهد بأني قرأتُ كافة بنود هذا العقد وشروطه وأوافق عليها موافقة تامة وبصلاحية قانونية كاملة. <span className="text-destructive">*</span>
                   </span>
                 </label>
               </div>
 
               {signError && (
-                <div className="rounded-xl bg-rose-50 dark:bg-rose-950/40 p-3 text-xs text-rose-700 dark:text-rose-300 border border-rose-200">
+                <div className="rounded-xl bg-destructive/5 p-3 text-xs text-destructive border border-destructive/30">
                   {signError}
                 </div>
               )}

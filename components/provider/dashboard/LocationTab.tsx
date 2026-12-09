@@ -101,7 +101,7 @@ export function LocationTab() {
       )}
 
       {successMsg && (
-        <div className="mb-6 p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-emerald-600 flex items-center gap-3">
+        <div className="mb-6 p-4 bg-success/10 border border-success/20 rounded-xl text-success flex items-center gap-3">
           <CheckCircle2 className="size-5" />
           <span className="font-semibold text-sm">{successMsg}</span>
         </div>
@@ -113,7 +113,7 @@ export function LocationTab() {
           <select
             value={serviceCityId}
             onChange={(e) => setServiceCityId(e.target.value)}
-            className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all"
+            className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
             required
           >
             <option value="">اختاري المدينة...</option>
@@ -129,7 +129,7 @@ export function LocationTab() {
             type="text"
             value={locationAddress}
             onChange={(e) => setLocationAddress(e.target.value)}
-            className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all"
+            className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
             placeholder="مثال: شارع الملك عبدالله، بجوار..."
           />
         </div>
@@ -156,7 +156,7 @@ export function LocationTab() {
                 type="text"
                 value={locationLatitude}
                 onChange={(e) => setLocationLatitude(e.target.value)}
-                className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all dir-ltr"
+                className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all dir-ltr"
                 placeholder="26.xxxxxx"
               />
             </div>
@@ -166,7 +166,7 @@ export function LocationTab() {
                 type="text"
                 value={locationLongitude}
                 onChange={(e) => setLocationLongitude(e.target.value)}
-                className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all dir-ltr"
+                className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all dir-ltr"
                 placeholder="37.xxxxxx"
               />
             </div>

@@ -61,13 +61,13 @@ export function ErrorState({
   onRetry,
 }: ErrorStateProps) {
   return (
-    <div className="rounded-3xl border border-rose-200 bg-rose-50 dark:bg-rose-950/20 p-6 text-center space-y-3">
-      <AlertCircle className="size-8 text-rose-600 mx-auto" />
-      <p className="text-xs font-bold text-rose-700 dark:text-rose-400">{message}</p>
+    <div className="rounded-3xl border border-destructive/30 bg-destructive/5 p-6 text-center space-y-3">
+      <AlertCircle className="size-8 text-destructive mx-auto" />
+      <p className="text-xs font-bold text-destructive">{message}</p>
       {onRetry && (
         <button
           onClick={onRetry}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-700"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-destructive px-4 py-2 text-xs font-semibold text-destructive-foreground hover:bg-destructive/90"
         >
           <RefreshCw className="size-3.5" />
           إعادة المحاولة
@@ -80,7 +80,7 @@ export function ErrorState({
 export function ToastNotification({ message, onClose }: { message: string; onClose: () => void }) {
   return (
     <div className="fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-full bg-foreground px-5 py-3 text-xs font-semibold text-background shadow-2xl animate-in slide-in-from-bottom-5">
-      <CheckCircle2 className="size-4 text-emerald-400" />
+      <CheckCircle2 className="size-4 text-success" />
       <span>{message}</span>
     </div>
   )

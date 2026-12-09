@@ -123,23 +123,23 @@ export function ProviderCalendar({
         </span>
         <div className="flex flex-wrap gap-3">
           <span className="inline-flex items-center gap-1.5">
-            <span className="size-3 rounded-full bg-emerald-500/20 border border-emerald-500" />
+            <span className="size-3 rounded-full bg-success/20 border border-success" />
             <span className="text-muted-foreground">متاح للطلب</span>
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="size-3 rounded-full bg-blue-500/20 border border-blue-500" />
+            <span className="size-3 rounded-full bg-info/20 border border-info" />
             <span className="text-muted-foreground">حجز مؤكد</span>
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="size-3 rounded-full bg-amber-500/20 border border-amber-500" />
+            <span className="size-3 rounded-full bg-warning/20 border border-warning" />
             <span className="text-muted-foreground">طلب بانتظار الموافقة</span>
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="size-3 rounded-full bg-rose-500/20 border border-rose-500" />
+            <span className="size-3 rounded-full bg-destructive/20 border border-destructive" />
             <span className="text-muted-foreground">مشغول / محجوز</span>
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="size-3 rounded-full bg-slate-300 dark:bg-slate-700" />
+            <span className="size-3 rounded-full bg-muted-foreground/40" />
             <span className="text-muted-foreground">إجازة أسبوعية</span>
           </span>
         </div>
@@ -182,7 +182,7 @@ export function ProviderCalendar({
             {daysOfWeek.map((d, i) => (
               <div key={d} className="py-1 overflow-hidden">
                 <span className="hidden sm:inline text-xs">{d}</span>
-                <span className="sm:hidden text-[10px]">{daysOfWeekShort[i]}</span>
+                <span className="sm:hidden text-2xs">{daysOfWeekShort[i]}</span>
               </div>
             ))}
           </div>
@@ -210,7 +210,7 @@ export function ProviderCalendar({
                     isSelected
                       ? 'border-primary bg-primary/10 ring-2 ring-primary/30 font-bold'
                       : isOff
-                      ? 'border-border/60 bg-muted/50 text-muted-foreground/60'
+                      ? 'border-border bg-muted/50 text-muted-foreground/60'
                       : 'border-border hover:border-primary/40 bg-card'
                   }`}
                 >
@@ -218,17 +218,17 @@ export function ProviderCalendar({
 
                   <div className="flex flex-wrap gap-1 mt-auto">
                     {isOff ? (
-                      <span className="hidden sm:inline text-[9px] font-bold text-muted-foreground">إجازة</span>
+                      <span className="hidden sm:inline text-2xs font-bold text-muted-foreground">إجازة</span>
                     ) : (
                       <>
                         {hasPending && (
-                          <span className="size-2 rounded-full bg-amber-500 animate-pulse" title="طلب بانتظار الموافقة" />
+                          <span className="size-2 rounded-full bg-warning animate-pulse" title="طلب بانتظار الموافقة" />
                         )}
                         {hasConfirmed && (
-                          <span className="size-2 rounded-full bg-blue-500" title="حجز مؤكد" />
+                          <span className="size-2 rounded-full bg-info" title="حجز مؤكد" />
                         )}
                         {dateBookings.length === 0 && !isOff && (
-                          <span className="size-1.5 rounded-full bg-emerald-400" title="متاح" />
+                          <span className="size-1.5 rounded-full bg-success/80" title="متاح" />
                         )}
                       </>
                     )}
@@ -247,7 +247,7 @@ export function ProviderCalendar({
               {daysOfWeek[selectedDate.getDay()]}، {selectedDate.getDate()} {monthsArabic[month]} {year}
             </h4>
             {isSelectedDayOff && (
-              <p className="mt-1 text-xs text-rose-600 font-semibold flex items-center gap-1">
+              <p className="mt-1 text-xs text-destructive font-semibold flex items-center gap-1">
                 <Ban className="size-3.5" />
                 هذا اليوم محدد كإجازة أسبوعية في إعداداتك
               </p>
@@ -275,7 +275,7 @@ export function ProviderCalendar({
                       <span className="font-bold text-foreground text-xs">{b.serviceName}</span>
                       <BookingStatusBadge status={b.status} size="sm" />
                     </div>
-                    <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+                    <div className="flex items-center justify-between text-2xs text-muted-foreground">
                       <span className="flex items-center gap-1">
                         <User className="size-3 text-primary" />
                         {b.customerName}
@@ -296,7 +296,7 @@ export function ProviderCalendar({
             <h5 className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">
               إدارة أوقات التوفر والتعطيل المؤقت
             </h5>
-            <p className="text-[11px] text-muted-foreground mb-3">
+            <p className="text-2xs text-muted-foreground mb-3">
               اضغطي على أي فترة زمنية لتعطيلها مؤقتاً في هذا اليوم.
             </p>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -311,9 +311,9 @@ export function ProviderCalendar({
                     onClick={() => toggleBlockSlot(time)}
                     className={`rounded-xl border py-2 px-2 text-center text-xs font-medium transition-all ${
                       isBooked
-                        ? 'border-blue-500/40 bg-blue-500/10 text-blue-700 dark:text-blue-400 font-bold cursor-not-allowed'
+                        ? 'border-info/40 bg-info/10 text-info font-bold cursor-not-allowed'
                         : isBlocked
-                        ? 'border-rose-500/40 bg-rose-500/10 text-rose-700 dark:text-rose-400 line-through'
+                        ? 'border-destructive/40 bg-destructive/10 text-destructive line-through'
                         : isSelectedDayOff
                         ? 'border-border bg-muted text-muted-foreground opacity-50 cursor-not-allowed'
                         : 'border-border bg-card hover:border-primary/50 text-foreground'

@@ -115,17 +115,17 @@ export default function BookingsPage() {
   const getStatusDisplay = (status: string) => {
     switch (status) {
       case 'PENDING':
-        return { text: 'قيد الانتظار', color: 'bg-amber-100 text-amber-700 border-amber-200' }
+        return { text: 'قيد الانتظار', color: 'bg-warning/10 text-warning border-warning/30' }
       case 'ACCEPTED':
-        return { text: 'مؤكد', color: 'bg-emerald-100 text-emerald-700 border-emerald-200' }
+        return { text: 'مؤكد', color: 'bg-success/10 text-success border-success/30' }
       case 'COMPLETED':
-        return { text: 'مكتمل', color: 'bg-blue-100 text-blue-700 border-blue-200' }
+        return { text: 'مكتمل', color: 'bg-info/10 text-info border-info/30' }
       case 'CANCELLED':
-        return { text: 'ملغي', color: 'bg-rose-100 text-rose-700 border-rose-200' }
+        return { text: 'ملغي', color: 'bg-destructive/10 text-destructive border-destructive/30' }
       case 'REJECTED':
-        return { text: 'مرفوض', color: 'bg-rose-100 text-rose-700 border-rose-200' }
+        return { text: 'مرفوض', color: 'bg-destructive/10 text-destructive border-destructive/30' }
       case 'EXPIRED':
-        return { text: 'منتهي', color: 'bg-gray-100 text-gray-700 border-gray-200' }
+        return { text: 'منتهي', color: 'bg-muted text-foreground border-border' }
       default:
         return { text: status, color: 'bg-secondary text-primary' }
     }
@@ -163,7 +163,7 @@ export default function BookingsPage() {
         </div>
       ) : loadError ? (
         <div className="flex flex-col items-center justify-center py-20 text-center">
-          <p className="mb-4 text-sm text-red-600">
+          <p className="mb-4 text-sm text-destructive">
             {loadError}
           </p>
           <button
@@ -210,7 +210,7 @@ export default function BookingsPage() {
                       {serviceName}
                     </h3>
                     <span
-                      className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold ${statusInfo.color}`}
+                      className={`rounded-full border px-2.5 py-1 text-2xs font-semibold ${statusInfo.color}`}
                     >
                       {statusInfo.text}
                     </span>
@@ -238,8 +238,8 @@ export default function BookingsPage() {
                 <div className="flex flex-wrap items-center gap-2">
                   {booking.status === 'COMPLETED' &&
                     (myReviewsMap[booking.id] ? (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-3.5 py-2 text-xs font-bold text-amber-700 dark:bg-amber-950/40 dark:text-amber-400">
-                        <Star className="size-3.5 fill-amber-400 text-amber-400" />
+                      <span className="inline-flex items-center gap-1 rounded-full border border-warning/30 bg-warning/5 px-3.5 py-2 text-xs font-bold text-warning">
+                        <Star className="size-3.5 fill-rating text-rating" />
                         <span>
                           تم التقييم ({myReviewsMap[booking.id].rating}⭐)
                         </span>
@@ -247,9 +247,9 @@ export default function BookingsPage() {
                     ) : (
                       <button
                         onClick={() => setRatingBooking(booking)}
-                        className="inline-flex items-center gap-1.5 rounded-full bg-amber-500 px-4 py-2.5 text-xs font-bold text-white shadow-sm transition-all hover:bg-amber-600 active:scale-95"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-warning px-4 py-2.5 text-xs font-bold text-warning-foreground shadow-sm transition-all hover:bg-warning active:scale-95"
                       >
-                        <Star className="size-3.5 fill-white text-white" />
+                        <Star className="size-3.5 fill-card text-primary-foreground" />
                         <span>تقييم الخدمة</span>
                       </button>
                     ))}
@@ -350,7 +350,7 @@ function AddReviewModal({
   const activeStars = hoverRating || rating
 
   return (
-    <div className="fixed inset-0 z-50 flex animate-in items-end justify-center bg-black/50 p-0 backdrop-blur-md fade-in sm:items-center sm:p-5">
+    <div className="fixed inset-0 z-50 flex animate-in items-end justify-center bg-foreground/50 p-0 backdrop-blur-md fade-in sm:items-center sm:p-5">
       <div className="w-full max-w-md overflow-hidden rounded-t-[32px] border border-border bg-background shadow-2xl sm:rounded-[32px]">
         <div className="flex items-center justify-between border-b border-border px-6 py-4">
           <div className="flex items-center gap-2 text-sm font-bold text-primary">
@@ -379,7 +379,7 @@ function AddReviewModal({
           </div>
 
           {error && (
-            <div className="rounded-xl border border-rose-300 bg-rose-50 p-3 text-xs text-rose-700 dark:bg-rose-950/30 dark:text-rose-400">
+            <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-xs text-destructive">
               {error}
             </div>
           )}
@@ -400,14 +400,14 @@ function AddReviewModal({
                 >
                   <Star
                     className={`size-8 transition-colors ${star <= activeStars
-                        ? 'fill-amber-400 text-amber-400'
+                        ? 'fill-rating text-rating'
                         : 'text-muted-foreground/30'
                       }`}
                   />
                 </button>
               ))}
             </div>
-            <p className="h-5 text-xs font-semibold text-amber-600">
+            <p className="h-5 text-xs font-semibold text-warning">
               {ratingLabels[activeStars]}
             </p>
           </div>
@@ -421,7 +421,7 @@ function AddReviewModal({
               onChange={(e) => setComment(e.target.value)}
               rows={3}
               placeholder="شاركينا تجربتك ورأيك في الخدمة والتعامل..."
-              className="w-full resize-none rounded-xl border border-border bg-background px-4 py-2.5 text-xs outline-none transition-colors placeholder:text-muted-foreground focus:border-primary"
+              className="w-full resize-none rounded-xl border border-border bg-background px-4 py-2.5 text-xs outline-none transition-colors placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/20"
             />
           </div>
 
@@ -464,7 +464,7 @@ function BookingDetailsModal({
     'خبيرة غير محددة'
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 backdrop-blur-md sm:items-center sm:p-5">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-foreground/50 p-0 backdrop-blur-md sm:items-center sm:p-5">
       <div className="w-full max-w-md overflow-hidden rounded-t-[32px] bg-background shadow-2xl sm:rounded-[32px]">
         <div className="flex items-center justify-between border-b border-border px-6 py-4">
           <h2 className="font-serif text-lg font-semibold">تفاصيل الحجز</h2>
@@ -489,21 +489,21 @@ function BookingDetailsModal({
           </div>
 
           <div className="space-y-4 rounded-2xl border border-border bg-secondary/20 p-5">
-            <div className="flex justify-between border-b border-border/50 pb-3">
+            <div className="flex justify-between border-b border-border pb-3">
               <span className="text-sm text-muted-foreground">الخدمة</span>
               <span className="text-sm font-semibold">{serviceName}</span>
             </div>
-            <div className="flex justify-between border-b border-border/50 pb-3">
+            <div className="flex justify-between border-b border-border pb-3">
               <span className="text-sm text-muted-foreground">الخبيرة</span>
               <span className="text-sm font-semibold">{providerName}</span>
             </div>
-            <div className="flex justify-between border-b border-border/50 pb-3">
+            <div className="flex justify-between border-b border-border pb-3">
               <span className="text-sm text-muted-foreground">التاريخ</span>
               <span className="text-sm font-semibold">
                 {formatBookingDate(booking.date)}
               </span>
             </div>
-            <div className="flex justify-between border-b border-border/50 pb-3">
+            <div className="flex justify-between border-b border-border pb-3">
               <span className="text-sm text-muted-foreground">الوقت</span>
               <span className="text-sm font-semibold" dir="ltr">
                 {booking.startTime.slice(0, 5)} - {booking.endTime.slice(0, 5)}

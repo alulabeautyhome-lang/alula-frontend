@@ -57,7 +57,7 @@ export function ServiceFormModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-foreground/60 backdrop-blur-sm animate-fade-in">
       <div className="relative w-full max-w-lg overflow-hidden rounded-3xl border border-border bg-card shadow-2xl">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-border p-5 bg-muted/30">
@@ -104,7 +104,7 @@ export function ServiceFormModal({
                   اختر الخدمة المعتمدة
                 </label>
                 {availableCatalog.length === 0 ? (
-                  <p className="text-xs text-amber-600 bg-amber-50 p-3 rounded-xl border border-amber-200">
+                  <p className="text-xs text-warning bg-warning/5 p-3 rounded-xl border border-warning/30">
                     لقد قمت بإضافة كافة الخدمات المتاحة حالياً! يمكنك اقتراح خدمة جديدة.
                   </p>
                 ) : (
@@ -118,7 +118,7 @@ export function ServiceFormModal({
                         setCustomDuration(item.estimatedDuration)
                       }
                     }}
-                    className="w-full rounded-2xl border border-border bg-card px-4 py-3 text-xs font-medium focus:border-primary focus:outline-none"
+                    className="w-full rounded-2xl border border-border bg-card px-4 py-3 text-xs font-medium focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none"
                   >
                     {availableCatalog.map(s => (
                       <option key={s.id} value={s.id}>
@@ -145,7 +145,7 @@ export function ServiceFormModal({
                     value={customPrice}
                     onChange={e => setCustomPrice(Number(e.target.value))}
                     min={50}
-                    className="w-full rounded-2xl border border-border bg-card px-4 py-3 text-xs focus:border-primary focus:outline-none"
+                    className="w-full rounded-2xl border border-border bg-card px-4 py-3 text-xs focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none"
                   />
                 </div>
 
@@ -157,7 +157,7 @@ export function ServiceFormModal({
                     type="text"
                     value={customDuration}
                     onChange={e => setCustomDuration(e.target.value)}
-                    className="w-full rounded-2xl border border-border bg-card px-4 py-3 text-xs focus:border-primary focus:outline-none"
+                    className="w-full rounded-2xl border border-border bg-card px-4 py-3 text-xs focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none"
                   />
                 </div>
               </div>
@@ -174,12 +174,12 @@ export function ServiceFormModal({
             <form onSubmit={handleSuggestSubmit} className="space-y-4 text-sm">
               {submittedSuggest ? (
                 <div className="text-center py-6 space-y-3">
-                  <div className="grid size-14 place-items-center rounded-full bg-emerald-100 text-emerald-600 mx-auto">
+                  <div className="grid size-14 place-items-center rounded-full bg-success/10 text-success mx-auto">
                     <CheckCircle2 className="size-8" />
                   </div>
                   <h4 className="font-serif text-lg font-bold">تم إرسال اقتراح الخدمة!</h4>
                   <p className="text-xs text-muted-foreground max-w-xs mx-auto">
-                    تم تسجيل الخدمة بحالة <span className="font-bold text-amber-600">بانتظار موافقة الإدارة</span>. سيتم إشعارك فور اعتمادها.
+                    تم تسجيل الخدمة بحالة <span className="font-bold text-warning">بانتظار موافقة الإدارة</span>. سيتم إشعارك فور اعتمادها.
                   </p>
                 </div>
               ) : (
@@ -201,7 +201,7 @@ export function ServiceFormModal({
                       value={suggestName}
                       onChange={e => setSuggestName(e.target.value)}
                       placeholder="مثال: تركيب رموش دائم 6D"
-                      className="w-full rounded-2xl border border-border bg-card px-4 py-3 text-xs focus:border-primary focus:outline-none"
+                      className="w-full rounded-2xl border border-border bg-card px-4 py-3 text-xs focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none"
                     />
                   </div>
 
@@ -212,7 +212,7 @@ export function ServiceFormModal({
                     <select
                       value={suggestCategory}
                       onChange={e => setSuggestCategory(e.target.value)}
-                      className="w-full rounded-2xl border border-border bg-card px-4 py-3 text-xs font-medium focus:border-primary focus:outline-none"
+                      className="w-full rounded-2xl border border-border bg-card px-4 py-3 text-xs font-medium focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none"
                     >
                       {categories.map(c => (
                         <option key={c.id} value={c.id}>
@@ -231,7 +231,7 @@ export function ServiceFormModal({
                       value={suggestDesc}
                       onChange={e => setSuggestDesc(e.target.value)}
                       placeholder="اشرحي تفاصيل الخدمة والمواد المستخدمة..."
-                      className="w-full rounded-2xl border border-border bg-card px-4 py-3 text-xs focus:border-primary focus:outline-none resize-none"
+                      className="w-full rounded-2xl border border-border bg-card px-4 py-3 text-xs focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none resize-none"
                     />
                   </div>
 
@@ -244,7 +244,7 @@ export function ServiceFormModal({
                       value={suggestDuration}
                       onChange={e => setSuggestDuration(e.target.value)}
                       placeholder="ساعة ونصف"
-                      className="w-full rounded-2xl border border-border bg-card px-4 py-3 text-xs focus:border-primary focus:outline-none"
+                      className="w-full rounded-2xl border border-border bg-card px-4 py-3 text-xs focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none"
                     />
                   </div>
 

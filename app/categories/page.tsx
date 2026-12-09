@@ -90,7 +90,7 @@ export default function CategoriesPage() {
           {[1, 2, 3, 4, 5, 6].map((i) => (
             <div
               key={i}
-              className="h-[320px] animate-pulse overflow-hidden rounded-[26px] bg-muted border border-border/50"
+              className="h-[320px] animate-pulse overflow-hidden rounded-[26px] bg-muted border border-border"
             />
           ))}
         </div>
@@ -151,7 +151,7 @@ export default function CategoriesPage() {
                     }}
                     className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent transition-colors duration-500 group-hover:from-black/85 group-hover:via-black/35" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-foreground/75 via-foreground/25 to-transparent transition-colors duration-500 group-hover:from-foreground/85 group-hover:via-foreground/35" />
                 </div>
 
                 {/* Badge */}
@@ -162,13 +162,13 @@ export default function CategoriesPage() {
 
                 {/* Content */}
                 <div className="absolute inset-x-5 bottom-5 z-10 flex flex-col justify-end">
-                  <h3 className="font-serif text-2xl font-bold text-white drop-shadow-md group-hover:text-amber-200 transition-colors">
+                  <h3 className="font-serif text-2xl font-bold text-primary-foreground drop-shadow-md group-hover:text-warning transition-colors">
                     {category.name}
                   </h3>
 
-                  <div className="mt-4 flex items-center justify-between border-t border-white/20 pt-3">
-                    <span className="text-xs font-semibold text-white/90">عرض الخدمات المتاحة</span>
-                    <ArrowLeft className="size-4.5 text-white transition-transform duration-300 group-hover:-translate-x-1.5" />
+                  <div className="mt-4 flex items-center justify-between border-t border-card/20 pt-3">
+                    <span className="text-xs font-semibold text-primary-foreground/90">عرض الخدمات المتاحة</span>
+                    <ArrowLeft className="size-4.5 text-primary-foreground transition-transform duration-300 group-hover:-translate-x-1.5" />
                   </div>
                 </div>
               </button>

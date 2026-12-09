@@ -82,7 +82,7 @@ export function WorkingHoursTab() {
       </h2>
       
       {successMsg && (
-        <div className="mb-6 p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-emerald-600 flex items-center gap-3">
+        <div className="mb-6 p-4 bg-success/10 border border-success/20 rounded-xl text-success flex items-center gap-3">
           <CheckCircle2 className="size-5" />
           <span className="font-semibold text-sm">{successMsg}</span>
         </div>
@@ -105,7 +105,7 @@ export function WorkingHoursTab() {
                       checked={wh.isActive}
                       onChange={() => handleToggleDay(day.value)}
                     />
-                    <div className="w-11 h-6 bg-border peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary rtl:peer-checked:after:-translate-x-full"></div>
+                    <div className="w-11 h-6 bg-border peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-card after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-card after:border-border after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary rtl:peer-checked:after:-translate-x-full"></div>
                   </label>
                   <span className={`text-sm font-semibold ${wh.isActive ? 'text-foreground' : 'text-muted-foreground'}`}>
                     {day.label}
@@ -120,7 +120,7 @@ export function WorkingHoursTab() {
                         type="time"
                         value={wh.startTime || ''}
                         onChange={(e) => handleTimeChange(day.value, 'startTime', e.target.value)}
-                        className="rounded-lg border border-border bg-background px-3 py-1.5 text-sm outline-none focus:border-primary transition-all dir-ltr"
+                        className="rounded-lg border border-border bg-background px-3 py-1.5 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all dir-ltr"
                         required={wh.isActive}
                       />
                     </div>
@@ -130,7 +130,7 @@ export function WorkingHoursTab() {
                         type="time"
                         value={wh.endTime || ''}
                         onChange={(e) => handleTimeChange(day.value, 'endTime', e.target.value)}
-                        className="rounded-lg border border-border bg-background px-3 py-1.5 text-sm outline-none focus:border-primary transition-all dir-ltr"
+                        className="rounded-lg border border-border bg-background px-3 py-1.5 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all dir-ltr"
                         required={wh.isActive}
                       />
                     </div>

@@ -24,21 +24,21 @@ export function ProviderStatsCard({
       value: pendingCount,
       subtitle: 'بانتظار موافقتك',
       icon: Clock3,
-      tone: 'bg-amber-500/10 text-amber-600 border-amber-500/20',
+      tone: 'bg-warning/10 text-warning border-warning/20',
     },
     {
       title: 'الحجوزات القادمة',
       value: upcomingCount,
       subtitle: 'مجدولة قريباً',
       icon: CalendarDays,
-      tone: 'bg-blue-500/10 text-blue-600 border-blue-500/20',
+      tone: 'bg-info/10 text-info border-info/20',
     },
     {
       title: 'الحجوزات المؤكدة',
       value: confirmedCount,
       subtitle: 'تم اعتماد الموعد',
       icon: CheckCircle2,
-      tone: 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20',
+      tone: 'bg-success/10 text-success border-success/20',
     },
     {
       title: 'الحجوزات المكتملة',
@@ -89,7 +89,7 @@ export function ProviderStatsCard({
               </div>
               <div className="mt-4">
                 <span className="font-serif text-3xl font-bold text-foreground">{s.value}</span>
-                <p className="mt-1 text-[11px] text-muted-foreground">{s.subtitle}</p>
+                <p className="mt-1 text-2xs text-muted-foreground">{s.subtitle}</p>
               </div>
             </div>
           )

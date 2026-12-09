@@ -36,7 +36,7 @@ export function ProviderHeader({ onToggleMobileSidebar }: ProviderHeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false)
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border/80 bg-background/95 shadow-sm backdrop-blur-xl">
+    <header className="sticky top-0 z-40 border-b border-border bg-background/95 shadow-sm backdrop-blur-xl">
       <div className="mx-auto flex h-20 items-center justify-between px-4 sm:px-6 lg:px-8">
 
         {/* Left: Mobile toggle + Brand */}
@@ -58,7 +58,7 @@ export function ProviderHeader({ onToggleMobileSidebar }: ProviderHeaderProps) {
               priority
               className="h-auto w-32 sm:w-36 object-contain"
             />
-            <span className="hidden sm:inline-flex items-center rounded-full bg-primary/10 px-2.5 py-0.5 text-[11px] font-bold text-primary">
+            <span className="hidden sm:inline-flex items-center rounded-full bg-primary/10 px-2.5 py-0.5 text-2xs font-bold text-primary">
               لوحة الخبيرة
             </span>
           </Link>
@@ -71,7 +71,7 @@ export function ProviderHeader({ onToggleMobileSidebar }: ProviderHeaderProps) {
           <div className="relative">
             <button
               onClick={() => { setMenuOpen(o => !o) }}
-              className="flex items-center gap-2.5 rounded-full border border-border/80 p-1.5 pe-3 transition-colors hover:bg-secondary"
+              className="flex items-center gap-2.5 rounded-full border border-border p-1.5 pe-3 transition-colors hover:bg-secondary"
             >
               <div className="relative grid size-8 place-items-center overflow-hidden rounded-full bg-secondary">
                 {user?.profileImage ? (
@@ -82,7 +82,7 @@ export function ProviderHeader({ onToggleMobileSidebar }: ProviderHeaderProps) {
               </div>
               <div className="hidden text-start lg:block">
                 <p className="text-xs font-bold text-foreground leading-tight">{user?.name ?? '—'}</p>
-                <p className="text-[10px] text-muted-foreground">{getRoleLabel(user?.role)}</p>
+                <p className="text-2xs text-muted-foreground">{getRoleLabel(user?.role)}</p>
               </div>
               <ChevronDown className="size-3.5 text-muted-foreground" />
             </button>
@@ -91,7 +91,7 @@ export function ProviderHeader({ onToggleMobileSidebar }: ProviderHeaderProps) {
               <div className="absolute end-0 mt-2 w-56 rounded-2xl border border-border bg-card p-2 shadow-xl z-50 text-xs">
                 <div className="border-b border-border px-3 py-2 text-start">
                   <p className="font-bold text-foreground">{user?.name}</p>
-                  <p className="text-muted-foreground text-[11px] truncate">{user?.email}</p>
+                  <p className="text-muted-foreground text-2xs truncate">{user?.email}</p>
                 </div>
                 <div className="mt-1 space-y-0.5">
                   <Link
@@ -104,7 +104,7 @@ export function ProviderHeader({ onToggleMobileSidebar }: ProviderHeaderProps) {
                   </Link>
                   <button
                     onClick={() => { setMenuOpen(false); logout() }}
-                    className="w-full flex items-center gap-2.5 rounded-xl px-3 py-2 text-rose-600 transition-colors hover:bg-rose-50 dark:hover:bg-rose-950/30"
+                    className="w-full flex items-center gap-2.5 rounded-xl px-3 py-2 text-destructive transition-colors hover:bg-destructive/5"
                   >
                     <LogOut className="size-4" />
                     تسجيل الخروج

@@ -84,7 +84,7 @@ export default function ForgotPasswordPage() {
                     placeholder="example@domain.com"
                     dir="ltr"
                     autoComplete="email"
-                    className={`w-full rounded-xl border bg-background py-3.5 ps-10 pe-4 text-sm placeholder:text-muted-foreground transition-colors focus:border-primary focus:outline-none ${
+                    className={`w-full rounded-xl border bg-background py-3.5 ps-10 pe-4 text-sm placeholder:text-muted-foreground transition-colors focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none ${
                       error ? 'border-destructive' : 'border-border'
                     }`}
                   />

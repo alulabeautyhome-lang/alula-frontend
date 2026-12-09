@@ -133,7 +133,7 @@ export default function LoginPage() {
                   placeholder="example@email.com"
                   dir="ltr"
                   autoComplete="email"
-                  className={`w-full rounded-2xl border bg-background py-3.5 ps-10 pe-4 text-sm placeholder:text-muted-foreground transition-colors focus:border-primary focus:outline-none ${errors.email ? 'border-destructive' : 'border-border'
+                  className={`w-full rounded-2xl border bg-background py-3.5 ps-10 pe-4 text-sm placeholder:text-muted-foreground transition-colors focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none ${errors.email ? 'border-destructive' : 'border-border'
                     }`}
                 />
               </div>
@@ -173,7 +173,7 @@ export default function LoginPage() {
                   onChange={e => setPassword(e.target.value)}
                   placeholder="أدخلي كلمة المرور"
                   autoComplete="current-password"
-                  className={`w-full rounded-2xl border bg-background py-3.5 ps-10 pe-12 text-sm placeholder:text-muted-foreground transition-colors focus:border-primary focus:outline-none ${errors.password ? 'border-destructive' : 'border-border'
+                  className={`w-full rounded-2xl border bg-background py-3.5 ps-10 pe-12 text-sm placeholder:text-muted-foreground transition-colors focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none ${errors.password ? 'border-destructive' : 'border-border'
                     }`}
                 />
 

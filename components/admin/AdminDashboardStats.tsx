@@ -59,7 +59,7 @@ function BookingRow({ label, value, accent, pct }: { label: string; value: numbe
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
-    <p className="mb-4 text-[10px] font-bold tracking-[0.18em] text-primary/70 uppercase">
+    <p className="mb-4 text-2xs font-bold tracking-[0.18em] text-primary/70 uppercase">
       {children}
     </p>
   )
@@ -148,7 +148,7 @@ export function AdminDashboardStats() {
 
       <div className="flex items-center justify-between">
         <div>
-          <span className="inline-flex items-center gap-1.5 text-[10px] font-bold tracking-widest text-primary/80 uppercase">
+          <span className="inline-flex items-center gap-1.5 text-2xs font-bold tracking-widest text-primary/80 uppercase">
             <LayoutDashboard className="size-3.5" />
             لوحة التحكم
           </span>
@@ -180,22 +180,22 @@ export function AdminDashboardStats() {
             icon={Users}
             label="عميلة مسجلة"
             value={stats.customers}
-            accent="bg-sky-100 text-sky-600"
-            border="border-sky-200"
+            accent="bg-info/10 text-info"
+            border="border-info/30"
           />
           <MetricCard
             icon={Briefcase}
             label="خدمة متاحة"
             value={stats.services}
-            accent="bg-emerald-100 text-emerald-600"
-            border="border-emerald-200"
+            accent="bg-success/10 text-success"
+            border="border-success/30"
           />
           <MetricCard
             icon={MapPin}
             label="مدينة مدعومة"
             value={stats.cities}
-            accent="bg-rose-100 text-rose-600"
-            border="border-rose-200"
+            accent="bg-destructive/10 text-destructive"
+            border="border-destructive/30"
           />
         </div>
       </div>
@@ -205,7 +205,7 @@ export function AdminDashboardStats() {
         <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">
           <div className="flex items-end justify-between mb-6">
             <div className="flex items-center gap-3">
-              <div className="inline-flex size-11 items-center justify-center rounded-xl bg-violet-100 text-violet-600">
+              <div className="inline-flex size-11 items-center justify-center rounded-xl bg-info/10 text-info">
                 <CalendarDays className="size-5" />
               </div>
               <div>
@@ -217,27 +217,27 @@ export function AdminDashboardStats() {
             </div>
             <div className="flex items-center gap-4 text-xs text-muted-foreground">
               <span className="flex items-center gap-1.5">
-                <span className="size-2 rounded-full bg-amber-400 inline-block" />
+                <span className="size-2 rounded-full bg-warning/80 inline-block" />
                 معلقة
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="size-2 rounded-full bg-teal-400 inline-block" />
+                <span className="size-2 rounded-full bg-success/80 inline-block" />
                 مكتملة
               </span>
             </div>
           </div>
           <div className="space-y-4">
-            <BookingRow label="اجمالي الحجوزات" value={stats.bookings} accent="bg-violet-400" pct={100} />
+            <BookingRow label="اجمالي الحجوزات" value={stats.bookings} accent="bg-info/80" pct={100} />
             <BookingRow
               label="الحجوزات المعلقة"
               value={stats.pendingBookings}
-              accent="bg-amber-400"
+              accent="bg-warning/80"
               pct={stats.bookings > 0 ? (stats.pendingBookings / maxBooking) * 100 : 0}
             />
             <BookingRow
               label="الحجوزات المكتملة"
               value={stats.completedBookings}
-              accent="bg-teal-400"
+              accent="bg-success/80"
               pct={stats.bookings > 0 ? (stats.completedBookings / maxBooking) * 100 : 0}
             />
           </div>
@@ -247,20 +247,20 @@ export function AdminDashboardStats() {
       <div>
         <SectionLabel>التقييمات</SectionLabel>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-yellow-200 bg-gradient-to-br from-yellow-50 via-amber-50 to-orange-50 p-6 shadow-sm">
-            <div className="inline-flex size-11 items-center justify-center rounded-xl bg-yellow-100 text-yellow-600">
-              <Star className="size-5 fill-yellow-400" />
+          <div className="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-warning/30 bg-gradient-to-br from-warning/5 via-warning/5 to-warning/5 p-6 shadow-sm">
+            <div className="inline-flex size-11 items-center justify-center rounded-xl bg-warning/10 text-warning">
+              <Star className="size-5 fill-rating" />
             </div>
             <div className="mt-4">
               <p className="text-4xl font-bold text-foreground leading-none">
                 {stats.reviews.toLocaleString('en-US')}
               </p>
-              <p className="mt-1.5 text-xs font-medium text-yellow-700">اجمالي التقييمات</p>
+              <p className="mt-1.5 text-xs font-medium text-warning">اجمالي التقييمات</p>
             </div>
           </div>
 
-          <div className="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-orange-200 bg-card p-6 shadow-sm hover:-translate-y-0.5 hover:shadow-md transition-all">
-            <div className="inline-flex size-11 items-center justify-center rounded-xl bg-orange-100 text-orange-600">
+          <div className="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-warning/30 bg-card p-6 shadow-sm hover:-translate-y-0.5 hover:shadow-md transition-all">
+            <div className="inline-flex size-11 items-center justify-center rounded-xl bg-warning/10 text-warning">
               <TrendingUp className="size-5" />
             </div>
             <div className="mt-4">
@@ -270,13 +270,13 @@ export function AdminDashboardStats() {
               <p className="mt-1.5 text-xs text-muted-foreground">تقييمات بانتظار المراجعة</p>
               {stats.reviews > 0 && (
                 <div className="mt-3">
-                  <div className="flex justify-between text-[10px] text-muted-foreground mb-1">
+                  <div className="flex justify-between text-2xs text-muted-foreground mb-1">
                     <span>0</span>
                     <span>{stats.reviews.toLocaleString('en-US')}</span>
                   </div>
                   <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden">
                     <div
-                      className="h-1.5 rounded-full bg-orange-400 transition-all duration-700"
+                      className="h-1.5 rounded-full bg-warning/80 transition-all duration-700"
                       style={{ width: `${Math.min((stats.pendingReviews / stats.reviews) * 100, 100)}%` }}
                     />
                   </div>

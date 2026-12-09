@@ -232,7 +232,7 @@ export default function HomeView() {
               {[1, 2, 3, 4].map((i) => (
                 <div
                   key={i}
-                  className="h-[320px] w-[260px] md:w-[300px] shrink-0 animate-pulse rounded-[28px] bg-muted border border-border/50"
+                  className="h-[320px] w-[260px] md:w-[300px] shrink-0 animate-pulse rounded-[28px] bg-muted border border-border"
                 />
               ))}
             </div>
@@ -254,7 +254,7 @@ export default function HomeView() {
                   <button
                     key={category.id}
                     onClick={() => router.push(`/services?categoryId=${encodeURIComponent(category.id)}&category=${encodeURIComponent(category.name)}`)}
-                    className="group relative h-[320px] w-[260px] shrink-0 snap-center overflow-hidden rounded-[28px] border border-border/50 text-start shadow-[0_8px_22px_rgba(73,51,31,0.03)] transition-all hover:-translate-y-1 hover:shadow-[0_16px_32px_rgba(73,51,31,0.10)] md:w-[300px]"
+                    className="group relative h-[320px] w-[260px] shrink-0 snap-center overflow-hidden rounded-[28px] border border-border text-start shadow-[0_8px_22px_rgba(73,51,31,0.03)] transition-all hover:-translate-y-1 hover:shadow-[0_16px_32px_rgba(73,51,31,0.10)] md:w-[300px]"
                   >
                     <div className="absolute inset-0">
                       <img
@@ -266,17 +266,17 @@ export default function HomeView() {
                         }}
                         className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent transition-colors duration-500 group-hover:from-black/80 group-hover:via-black/35" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-foreground/70 via-foreground/25 to-transparent transition-colors duration-500 group-hover:from-foreground/80 group-hover:via-foreground/35" />
                     </div>
 
                     <div className="absolute inset-x-5 bottom-5 z-10 flex flex-col justify-end">
-                      <span className="block font-serif text-2xl font-semibold text-white drop-shadow-md">
+                      <span className="block font-serif text-2xl font-semibold text-primary-foreground drop-shadow-md">
                         {category.name}
                       </span>
 
-                      <div className="mt-4 flex items-center justify-between border-t border-white/20 pt-4">
-                        <span className="block text-xs font-medium text-white/90">استكشاف الخبيرات</span>
-                        <ArrowUpLeft className="size-5 text-white transition-transform duration-300 group-hover:-translate-x-1 group-hover:-translate-y-1" />
+                      <div className="mt-4 flex items-center justify-between border-t border-card/20 pt-4">
+                        <span className="block text-xs font-medium text-primary-foreground/90">استكشاف الخبيرات</span>
+                        <ArrowUpLeft className="size-5 text-primary-foreground transition-transform duration-300 group-hover:-translate-x-1 group-hover:-translate-y-1" />
                       </div>
                     </div>
                   </button>
@@ -373,16 +373,16 @@ export default function HomeView() {
                             </p>
                           </div>
                           {ratingsSummaries[provider.id] && ratingsSummaries[provider.id].totalReviews > 0 ? (
-                            <span className="flex items-center gap-1 text-xs font-semibold text-amber-500 shrink-0">
-                              <Star className="size-3.5 fill-amber-400 text-amber-400" />
+                            <span className="flex items-center gap-1 text-xs font-semibold text-warning shrink-0">
+                              <Star className="size-3.5 fill-rating text-rating" />
                               <span>{Number(ratingsSummaries[provider.id].averageRating).toFixed(1)}</span>
-                              <span className="text-[10px] text-muted-foreground font-normal">
+                              <span className="text-2xs text-muted-foreground font-normal">
                                 ({ratingsSummaries[provider.id].totalReviews})
                               </span>
                             </span>
                           ) : (
-                            <span className="flex items-center gap-1 text-xs font-semibold text-amber-500 shrink-0">
-                              <Star className="size-3.5 fill-amber-400 text-amber-400" />
+                            <span className="flex items-center gap-1 text-xs font-semibold text-warning shrink-0">
+                              <Star className="size-3.5 fill-rating text-rating" />
                               جديدة
                             </span>
                           )}
