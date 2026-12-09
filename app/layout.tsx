@@ -1,6 +1,7 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import { Cormorant_Garamond, Noto_Sans_Arabic } from 'next/font/google'
+import { Toaster } from 'sonner'
 import { Header, Footer } from '@/components/layout-components'
 import { AuthProvider } from '@/lib/context/auth-context'
 import './globals.css'
@@ -43,6 +44,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     <html lang="ar" dir="rtl" className={`${notoSansArabic.variable} ${cormorant.variable} bg-background`}>
       <body className="font-sans antialiased min-h-screen flex flex-col">
         <AuthProvider>
+          <Toaster position="top-center" />
           <Header />
           <main className="flex-1">
             {children}

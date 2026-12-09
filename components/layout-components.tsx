@@ -41,7 +41,7 @@ export function Header() {
   }
   const dropdownRef = useRef<HTMLDivElement>(null)
   const pathname = usePathname()
-  const { user, logout } = useAuth()
+  const { user, logout, isLoggingOut } = useAuth()
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -261,14 +261,15 @@ export function Header() {
                 <div className="my-1 border-t border-border" />
 
                 <button
+                  disabled={isLoggingOut}
                   onClick={() => {
                     setUserDropdownOpen(false)
                     logout()
                   }}
-                  className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-start text-sm font-medium text-destructive transition-colors hover:bg-destructive/10"
+                  className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-start text-sm font-medium text-destructive transition-colors hover:bg-destructive/10 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   <LogOut className="size-4" />
-                  <span>تسجيل الخروج</span>
+                  <span>{isLoggingOut ? 'جاري تسجيل الخروج...' : 'تسجيل الخروج'}</span>
                 </button>
               </div>
             </div>
@@ -377,14 +378,15 @@ export function Header() {
               )}
 
               <button
+                disabled={isLoggingOut}
                 onClick={() => {
                   setMobileMenu(false)
                   logout()
                 }}
-                className="flex items-center gap-2 pt-1 text-start text-sm font-semibold text-destructive"
+                className="flex items-center gap-2 pt-1 text-start text-sm font-semibold text-destructive disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <LogOut className="size-4" />
-                <span>تسجيل الخروج</span>
+                <span>{isLoggingOut ? 'جاري تسجيل الخروج...' : 'تسجيل الخروج'}</span>
               </button>
             </div>
           ) : (

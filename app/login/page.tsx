@@ -60,7 +60,7 @@ export default function LoginPage() {
         router.push('/')
       }
     } catch (error) {
-      console.error('Login failed:', error)
+      console.error('Login failed')
 
       if (error instanceof HttpError && error.status === 403 && error.code === 'EMAIL_NOT_VERIFIED') {
         setNeedsVerification(true)

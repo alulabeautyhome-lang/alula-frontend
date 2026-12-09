@@ -25,7 +25,7 @@ interface ProviderSidebarProps {
 
 export function ProviderSidebar({ mobileOpen, onCloseMobile }: ProviderSidebarProps) {
   const pathname = usePathname()
-  const { logout } = useAuth()
+  const { logout, isLoggingOut } = useAuth()
 
   const navItems = [
     { label: 'الرئيسية', href: '/provider/dashboard', icon: LayoutDashboard },
@@ -71,14 +71,15 @@ export function ProviderSidebar({ mobileOpen, onCloseMobile }: ProviderSidebarPr
       <div className="my-4 border-t border-border" />
 
       <button
+        disabled={isLoggingOut}
         onClick={() => {
           onClick?.()
           logout()
         }}
-        className="flex items-center gap-3.5 rounded-2xl px-4 py-3.5 text-sm font-semibold text-destructive transition-colors hover:bg-destructive/5"
+        className="flex items-center gap-3.5 rounded-2xl px-4 py-3.5 text-sm font-semibold text-destructive transition-colors hover:bg-destructive/5 disabled:cursor-not-allowed disabled:opacity-60"
       >
         <LogOut className="size-5" />
-        <span>تسجيل الخروج</span>
+        <span>{isLoggingOut ? 'جاري تسجيل الخروج...' : 'تسجيل الخروج'}</span>
       </button>
     </nav>
   )
