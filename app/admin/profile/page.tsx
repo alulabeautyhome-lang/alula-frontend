@@ -196,9 +196,9 @@ export default function AdminProfilePage() {
         ) : (
           <form onSubmit={handleUpdateProfile} className="space-y-6">
             {/* Profile Image Section */}
-            <div className="flex flex-col sm:flex-row items-center gap-6 pb-6 border-b border-border/50">
+            <div className="flex flex-col sm:flex-row items-center gap-6 pb-6 border-b border-border">
               <div className="relative group shrink-0">
-                <div className="size-24 sm:size-28 rounded-full overflow-hidden border-2 border-border/50 bg-muted flex items-center justify-center relative">
+                <div className="size-24 sm:size-28 rounded-full overflow-hidden border-2 border-border bg-muted flex items-center justify-center relative">
                   {user?.profileImage ? (
                     <Image
                       src={user.profileImage} alt="Profile"
@@ -267,7 +267,7 @@ export default function AdminProfilePage() {
             </div>
 
             {profileSuccessMsg && (
-              <div className="flex items-center gap-2 rounded-2xl border border-emerald-500/20 bg-emerald-500/10 p-4 text-sm font-medium text-emerald-600">
+              <div className="flex items-center gap-2 rounded-2xl border border-success/20 bg-success/10 p-4 text-sm font-medium text-success">
                 <CheckCircle2 className="size-5 shrink-0" />
                 <span>{profileSuccessMsg}</span>
               </div>
@@ -292,7 +292,7 @@ export default function AdminProfilePage() {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="أدخل الاسم الكامل"
-                  className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm font-medium text-foreground transition-colors focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                  className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm font-medium text-foreground transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
                 />
               </div>
 
@@ -307,7 +307,7 @@ export default function AdminProfilePage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="example@domain.com"
-                  className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm font-medium text-foreground dir-ltr text-right transition-colors focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                  className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm font-medium text-foreground dir-ltr text-right transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
                 />
               </div>
 
@@ -321,7 +321,7 @@ export default function AdminProfilePage() {
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="05xxxxxxxx (اختياري)"
-                  className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm font-medium text-foreground dir-ltr text-right transition-colors focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                  className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm font-medium text-foreground dir-ltr text-right transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
                 />
               </div>
 
@@ -335,7 +335,7 @@ export default function AdminProfilePage() {
                   readOnly
                   disabled
                   value={user?.createdAt ? new Date(user.createdAt).toLocaleDateString('ar-SA') : 'غير متوفر'}
-                  className="w-full rounded-xl border border-border/80 bg-muted/40 px-4 py-2.5 text-sm font-medium text-muted-foreground cursor-not-allowed"
+                  className="w-full rounded-xl border border-border bg-muted/40 px-4 py-2.5 text-sm font-medium text-muted-foreground cursor-not-allowed"
                 />
               </div>
 
@@ -345,7 +345,7 @@ export default function AdminProfilePage() {
                   <span className="flex items-center gap-1.5">
                     <BadgeCheck className="size-3.5 text-primary" /> رتبة الحساب (Role)
                   </span>
-                  <span className="text-[11px] font-normal text-muted-foreground flex items-center gap-1 bg-muted/80 px-2.5 py-0.5 rounded-full border border-border">
+                  <span className="text-2xs font-normal text-muted-foreground flex items-center gap-1 bg-muted/80 px-2.5 py-0.5 rounded-full border border-border">
                     <Lock className="size-3 text-muted-foreground" /> غير قابل للتعديل
                   </span>
                 </label>
@@ -355,7 +355,7 @@ export default function AdminProfilePage() {
                     readOnly
                     disabled
                     value="مسؤول النظام (ADMIN)"
-                    className="w-full rounded-xl border border-border/80 bg-muted/40 px-4 py-2.5 text-sm font-semibold text-foreground/80 cursor-not-allowed select-none"
+                    className="w-full rounded-xl border border-border bg-muted/40 px-4 py-2.5 text-sm font-semibold text-foreground/80 cursor-not-allowed select-none"
                   />
                   <Lock className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground/60" />
                 </div>
@@ -397,7 +397,7 @@ export default function AdminProfilePage() {
 
         <form onSubmit={handleUpdatePassword} className="space-y-6">
           {passwordSuccessMsg && (
-            <div className="flex items-center gap-2 rounded-2xl border border-emerald-500/20 bg-emerald-500/10 p-4 text-sm font-medium text-emerald-600">
+            <div className="flex items-center gap-2 rounded-2xl border border-success/20 bg-success/10 p-4 text-sm font-medium text-success">
               <CheckCircle2 className="size-5 shrink-0" />
               <span>{passwordSuccessMsg}</span>
             </div>
@@ -419,7 +419,7 @@ export default function AdminProfilePage() {
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm font-medium text-foreground transition-colors focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm font-medium text-foreground transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
               />
             </div>
 
@@ -431,7 +431,7 @@ export default function AdminProfilePage() {
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm font-medium text-foreground transition-colors focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm font-medium text-foreground transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
               />
             </div>
           </div>
@@ -472,8 +472,8 @@ export default function AdminProfilePage() {
           <div className="rounded-2xl border border-border bg-background p-5 space-y-2">
             <span className="text-xs text-muted-foreground font-medium">حالة الحساب في النظام</span>
             <div className="flex items-center gap-2">
-              <CheckCircle2 className="size-5 text-emerald-500" />
-              <span className="font-bold text-emerald-600 text-sm">حساب مفعل (Active)</span>
+              <CheckCircle2 className="size-5 text-success" />
+              <span className="font-bold text-success text-sm">حساب مفعل (Active)</span>
             </div>
           </div>
 

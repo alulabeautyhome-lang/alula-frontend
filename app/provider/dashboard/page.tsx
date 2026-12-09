@@ -26,8 +26,8 @@ interface StatCardProps {
   icon: React.ElementType
   label: string
   value: number | string
-  accent: string   // bg + text color pair e.g. 'bg-sky-50 text-sky-600'
-  border: string   // border color e.g. 'border-sky-200'
+  accent: string   // bg + text color pair e.g. 'bg-info/5 text-info'
+  border: string   // border color e.g. 'border-info/30'
   large?: boolean
 }
 
@@ -63,7 +63,7 @@ function SkeletonCard() {
 /* ── Section Header ────────────────────────── */
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
-    <p className="mb-3 text-[10px] font-bold tracking-[0.18em] text-primary/70 uppercase">
+    <p className="mb-3 text-2xs font-bold tracking-[0.18em] text-primary/70 uppercase">
       {children}
     </p>
   )
@@ -95,9 +95,9 @@ export default function ProviderDashboardPage() {
     <div className="space-y-8 pb-20">
 
       {/* ── Header ── */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-border/70 pb-6">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-border pb-6">
         <div>
-          <span className="inline-flex items-center gap-1.5 text-[10px] font-bold tracking-widest text-primary/80 uppercase">
+          <span className="inline-flex items-center gap-1.5 text-2xs font-bold tracking-widest text-primary/80 uppercase">
             <LayoutDashboard className="size-3.5" />
             لوحة تحكم الخبيرة
           </span>
@@ -166,29 +166,29 @@ export default function ProviderDashboardPage() {
                 icon={CalendarClock}
                 label="الحجوزات القادمة"
                 value={stats.upcomingBookings.toLocaleString('en-US')}
-                accent="bg-sky-50 text-sky-600"
-                border="border-sky-200"
+                accent="bg-info/5 text-info"
+                border="border-info/30"
               />
               <StatCard
                 icon={Clock}
                 label="معلّقة بالموافقة"
                 value={stats.pendingBookings.toLocaleString('en-US')}
-                accent="bg-amber-50 text-amber-600"
-                border="border-amber-200"
+                accent="bg-warning/5 text-warning"
+                border="border-warning/30"
               />
               <StatCard
                 icon={CalendarCheck2}
                 label="مقبولة"
                 value={stats.acceptedBookings.toLocaleString('en-US')}
-                accent="bg-emerald-50 text-emerald-600"
-                border="border-emerald-200"
+                accent="bg-success/5 text-success"
+                border="border-success/30"
               />
               <StatCard
                 icon={CheckCircle2}
                 label="مكتملة"
                 value={stats.completedBookings.toLocaleString('en-US')}
-                accent="bg-teal-50 text-teal-600"
-                border="border-teal-200"
+                accent="bg-success/5 text-success"
+                border="border-success/30"
               />
             </div>
           </div>
@@ -201,22 +201,22 @@ export default function ProviderDashboardPage() {
                 icon={Ban}
                 label="ملغاة"
                 value={stats.cancelledBookings.toLocaleString('en-US')}
-                accent="bg-rose-50 text-rose-600"
-                border="border-rose-200"
+                accent="bg-destructive/5 text-destructive"
+                border="border-destructive/30"
               />
               <StatCard
                 icon={XCircle}
                 label="مرفوضة"
                 value={stats.rejectedBookings.toLocaleString('en-US')}
-                accent="bg-red-50 text-red-600"
-                border="border-red-200"
+                accent="bg-destructive/5 text-destructive"
+                border="border-destructive/30"
               />
               <StatCard
                 icon={Timer}
                 label="منتهية (منقضية)"
                 value={stats.expiredBookings.toLocaleString('en-US')}
-                accent="bg-slate-100 text-slate-500"
-                border="border-slate-200"
+                accent="bg-muted text-muted-foreground"
+                border="border-border"
               />
             </div>
           </div>
@@ -226,9 +226,9 @@ export default function ProviderDashboardPage() {
             <SectionLabel>التقييمات والخدمات</SectionLabel>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               {/* Big rating card */}
-              <div className="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-yellow-200 bg-gradient-to-br from-yellow-50 to-amber-50 p-5 shadow-sm col-span-1 sm:col-span-1">
-                <div className="inline-flex size-10 items-center justify-center rounded-xl bg-yellow-100 text-yellow-600">
-                  <Star className="size-5 fill-yellow-400" />
+              <div className="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-warning/30 bg-gradient-to-br from-warning/5 to-warning/5 p-5 shadow-sm col-span-1 sm:col-span-1">
+                <div className="inline-flex size-10 items-center justify-center rounded-xl bg-warning/10 text-warning">
+                  <Star className="size-5 fill-rating" />
                 </div>
                 <div className="mt-3">
                   <p className="text-4xl font-bold text-foreground leading-none">
@@ -236,7 +236,7 @@ export default function ProviderDashboardPage() {
                       ? Number(stats.averageRating).toFixed(1)
                       : '—'}
                   </p>
-                  <p className="mt-0.5 text-xs font-medium text-yellow-700">من 5.0</p>
+                  <p className="mt-0.5 text-xs font-medium text-warning">من 5.0</p>
                   <p className="mt-1.5 text-xs text-muted-foreground">متوسط التقييم</p>
                 </div>
               </div>
@@ -245,16 +245,16 @@ export default function ProviderDashboardPage() {
                 icon={TrendingUp}
                 label="إجمالي التقييمات"
                 value={stats.reviews.toLocaleString('en-US')}
-                accent="bg-orange-50 text-orange-600"
-                border="border-orange-200"
+                accent="bg-warning/5 text-warning"
+                border="border-warning/30"
               />
 
               <StatCard
                 icon={Briefcase}
                 label="الخدمات النشطة"
                 value={stats.activeServices.toLocaleString('en-US')}
-                accent="bg-purple-50 text-purple-600"
-                border="border-purple-200"
+                accent="bg-info/5 text-info"
+                border="border-info/30"
               />
             </div>
           </div>

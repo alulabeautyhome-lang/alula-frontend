@@ -119,7 +119,7 @@ export default function ProviderReviewsPage() {
 
   return (
     <div className="max-w-4xl space-y-6 animate-fade-in pb-20">
-      <div className="flex flex-col items-start justify-between gap-4 border-b border-border/80 pb-6 sm:flex-row sm:items-center">
+      <div className="flex flex-col items-start justify-between gap-4 border-b border-border pb-6 sm:flex-row sm:items-center">
         <div>
           <span className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
             <MessageSquare className="size-4" />
@@ -151,7 +151,7 @@ export default function ProviderReviewsPage() {
       {toast && (
         <div
           role="status"
-          className="flex items-center gap-2 rounded-2xl border border-emerald-300 bg-emerald-50 p-4 text-xs font-bold text-emerald-700 animate-in fade-in dark:bg-emerald-950/40 dark:text-emerald-400"
+          className="flex items-center gap-2 rounded-2xl border border-success/30 bg-success/5 p-4 text-xs font-bold text-success animate-in fade-in"
         >
           <CheckCircle2 className="size-4 shrink-0" />
           <span>{toast}</span>
@@ -161,7 +161,7 @@ export default function ProviderReviewsPage() {
       {error && (
         <div
           role="alert"
-          className="rounded-2xl border border-rose-300 bg-rose-50 p-4 text-xs font-bold text-rose-700 animate-in fade-in dark:bg-rose-950/40 dark:text-rose-400"
+          className="rounded-2xl border border-destructive/30 bg-destructive/5 p-4 text-xs font-bold text-destructive animate-in fade-in"
         >
           <div className="flex items-center gap-2">
             <XCircle className="size-4 shrink-0" />
@@ -173,7 +173,7 @@ export default function ProviderReviewsPage() {
               type="button"
               onClick={loadData}
               disabled={loading || !user?.id}
-              className="mt-3 inline-flex items-center gap-2 rounded-xl border border-rose-300 px-3 py-2 disabled:opacity-50"
+              className="mt-3 inline-flex items-center gap-2 rounded-xl border border-destructive/30 px-3 py-2 disabled:opacity-50"
             >
               <RefreshCw
                 className={`size-3.5 ${loading ? 'animate-spin' : ''}`}
@@ -186,7 +186,7 @@ export default function ProviderReviewsPage() {
 
       <div className="flex flex-col justify-between gap-4 rounded-3xl border border-border bg-card p-5 shadow-xs sm:flex-row sm:items-center sm:p-6">
         <div className="flex items-center gap-4">
-          <div className="grid size-16 shrink-0 place-items-center rounded-2xl border border-amber-500/20 bg-amber-500/10 text-2xl font-extrabold text-amber-500">
+          <div className="grid size-16 shrink-0 place-items-center rounded-2xl border border-warning/20 bg-warning/10 text-2xl font-extrabold text-warning">
             {loading || hasLoadError || !summary
               ? '—'
               : averageRating.toFixed(1)}
@@ -201,7 +201,7 @@ export default function ProviderReviewsPage() {
                       !hasLoadError &&
                       summary &&
                       star <= Math.round(averageRating)
-                      ? 'fill-amber-400 text-amber-400'
+                      ? 'fill-rating text-rating'
                       : 'text-muted-foreground/30'
                     }`}
                 />
@@ -214,14 +214,14 @@ export default function ProviderReviewsPage() {
               تقييم معتمد
             </p>
 
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-2xs text-muted-foreground">
               التعليقات تظهر للعميلات فور اعتمادك لها
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-2 rounded-2xl border border-border bg-secondary/50 px-4 py-3 text-xs font-semibold">
-          <Clock3 className="size-4 text-amber-600" />
+          <Clock3 className="size-4 text-warning" />
           <span>
             {loading || hasLoadError ? '—' : (pendingMeta?.total ?? pendingReviews.length)}{' '}
             تعليقات بانتظار مراجعتك
@@ -242,7 +242,7 @@ export default function ProviderReviewsPage() {
           <span>التعليقات المعلقة</span>
 
           {!loading && !hasLoadError && (pendingMeta?.total ?? pendingReviews.length) > 0 && (
-            <span className="rounded-full bg-amber-500 px-2 py-0.5 text-[10px] font-bold text-white">
+            <span className="rounded-full bg-warning px-2 py-0.5 text-2xs font-bold text-warning-foreground">
               {pendingMeta?.total ?? pendingReviews.length}
             </span>
           )}
@@ -274,7 +274,7 @@ export default function ProviderReviewsPage() {
       ) : hasLoadError ? null : activeTab === 'PENDING' ? (
         pendingReviews.length === 0 ? (
           <div className="space-y-3 rounded-3xl border border-dashed border-border bg-card/60 p-12 text-center">
-            <CheckCircle2 className="mx-auto size-10 text-emerald-500/70" />
+            <CheckCircle2 className="mx-auto size-10 text-success/70" />
             <p className="text-sm font-bold text-foreground">
               لا توجد تعليقات معلقة حالياً
             </p>
@@ -298,9 +298,9 @@ export default function ProviderReviewsPage() {
               return (
                 <div
                   key={rev.id}
-                  className="space-y-4 rounded-3xl border border-amber-200 bg-card p-5 shadow-xs dark:border-amber-900/40"
+                  className="space-y-4 rounded-3xl border border-warning/30 bg-card p-5 shadow-xs"
                 >
-                  <div className="flex flex-col justify-between gap-3 border-b border-border/60 pb-3 sm:flex-row sm:items-center">
+                  <div className="flex flex-col justify-between gap-3 border-b border-border pb-3 sm:flex-row sm:items-center">
                     <div className="flex items-center gap-3">
                       <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-secondary text-xs font-bold text-primary">
                         {rev.customer?.profileImage ? (
@@ -318,7 +318,7 @@ export default function ProviderReviewsPage() {
                         <p className="text-sm font-bold text-foreground">
                           {customerName}
                         </p>
-                        <p className="text-[11px] text-muted-foreground">
+                        <p className="text-2xs text-muted-foreground">
                           {dateStr}
                         </p>
                       </div>
@@ -330,14 +330,14 @@ export default function ProviderReviewsPage() {
                           <Star
                             key={star}
                             className={`size-4 ${star <= rev.rating
-                                ? 'fill-amber-400 text-amber-400'
+                                ? 'fill-rating text-rating'
                                 : 'text-muted-foreground/30'
                               }`}
                           />
                         ))}
                       </div>
 
-                      <span className="rounded-full border border-amber-500/20 bg-amber-500/10 px-2.5 py-0.5 text-[10px] font-bold text-amber-700">
+                      <span className="rounded-full border border-warning/20 bg-warning/10 px-2.5 py-0.5 text-2xs font-bold text-warning">
                         معلق
                       </span>
                     </div>
@@ -358,7 +358,7 @@ export default function ProviderReviewsPage() {
                       type="button"
                       onClick={() => handleReject(rev.id)}
                       disabled={actionId !== null}
-                      className="inline-flex items-center gap-1.5 rounded-2xl border border-rose-300 bg-background px-4 py-2 text-xs font-bold text-rose-600 transition-colors hover:bg-rose-50 disabled:opacity-50 dark:hover:bg-rose-950/30"
+                      className="inline-flex items-center gap-1.5 rounded-2xl border border-destructive/30 bg-background px-4 py-2 text-xs font-bold text-destructive transition-colors hover:bg-destructive/5 disabled:opacity-50"
                     >
                       {actionId === rev.id ? (
                         <Loader2 className="size-3.5 animate-spin" />
@@ -372,7 +372,7 @@ export default function ProviderReviewsPage() {
                       type="button"
                       onClick={() => handleApprove(rev.id)}
                       disabled={actionId !== null}
-                      className="inline-flex items-center gap-1.5 rounded-2xl bg-emerald-600 px-5 py-2 text-xs font-bold text-white shadow-md transition-all hover:bg-emerald-700 disabled:opacity-50"
+                      className="inline-flex items-center gap-1.5 rounded-2xl bg-success px-5 py-2 text-xs font-bold text-success-foreground shadow-md transition-all hover:bg-success/90 disabled:opacity-50"
                     >
                       {actionId === rev.id ? (
                         <Loader2 className="size-3.5 animate-spin" />
@@ -428,7 +428,7 @@ export default function ProviderReviewsPage() {
                         <p className="text-xs font-bold text-foreground">
                           {customerName}
                         </p>
-                        <p className="text-[10px] text-muted-foreground">
+                        <p className="text-2xs text-muted-foreground">
                           {dateStr}
                         </p>
                       </div>
@@ -439,7 +439,7 @@ export default function ProviderReviewsPage() {
                         <Star
                           key={star}
                           className={`size-3.5 ${star <= rev.rating
-                              ? 'fill-amber-400 text-amber-400'
+                              ? 'fill-rating text-rating'
                               : 'text-muted-foreground/30'
                             }`}
                         />
@@ -454,14 +454,14 @@ export default function ProviderReviewsPage() {
                   )}
                 </div>
 
-                <div className="flex items-center justify-between border-t border-border/60 pt-2 text-[10px] font-semibold text-muted-foreground">
+                <div className="flex items-center justify-between border-t border-border pt-2 text-2xs font-semibold text-muted-foreground">
                   <span>حالة التعليق:</span>
                   <span
                     className={`rounded-full px-2 py-0.5 ${rev.commentStatus === 'APPROVED'
-                        ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400'
+                        ? 'bg-success/10 text-success'
                         : rev.commentStatus === 'REJECTED'
-                          ? 'bg-rose-100 text-rose-700 dark:bg-rose-950/40 dark:text-rose-400'
-                          : 'bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400'
+                          ? 'bg-destructive/10 text-destructive'
+                          : 'bg-warning/10 text-warning'
                       }`}
                   >
                     {rev.commentStatus === 'APPROVED'

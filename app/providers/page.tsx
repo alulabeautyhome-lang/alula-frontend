@@ -387,7 +387,7 @@ function ProvidersContent() {
               <SlidersHorizontal className="size-4" />
               <span>فلاتر متقدمة</span>
               {activeFiltersCount > 0 && (
-                <span className="flex size-5 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground">
+                <span className="flex size-5 items-center justify-center rounded-full bg-primary text-2xs font-bold text-primary-foreground">
                   {activeFiltersCount}
                 </span>
               )}
@@ -414,7 +414,7 @@ function ProvidersContent() {
               className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition-all ${
                 selectedCategoryId === ''
                   ? 'bg-primary text-primary-foreground shadow-xs'
-                  : 'border border-border/80 bg-card text-muted-foreground hover:bg-muted'
+                  : 'border border-border bg-card text-muted-foreground hover:bg-muted'
               }`}
             >
               جميع الأقسام
@@ -428,7 +428,7 @@ function ProvidersContent() {
                   className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition-all ${
                     isSelected
                       ? 'bg-primary text-primary-foreground shadow-xs'
-                      : 'border border-border/80 bg-card text-muted-foreground hover:bg-muted'
+                      : 'border border-border bg-card text-muted-foreground hover:bg-muted'
                   }`}
                 >
                   {cat.name}
@@ -441,7 +441,7 @@ function ProvidersContent() {
         {/* ── Collapsible Advanced Filters Drawer ── */}
         {isAdvancedFiltersOpen && (
           <div className="rounded-2xl border border-border bg-card p-5 shadow-sm space-y-5 animate-in fade-in slide-in-from-top-2 duration-200">
-            <div className="flex items-center justify-between border-b border-border/60 pb-3">
+            <div className="flex items-center justify-between border-b border-border pb-3">
               <div className="flex items-center gap-2 font-semibold text-sm text-foreground">
                 <SlidersHorizontal className="size-4 text-primary" />
                 <span>تصفية مخصصة حسب المتطلبات</span>
@@ -471,7 +471,7 @@ function ProvidersContent() {
                       setSelectedCityId(e.target.value)
                       setPage(1)
                     }}
-                    className="w-full appearance-none rounded-xl border border-border bg-muted/60 px-3.5 py-2.5 text-xs text-foreground outline-none transition-colors focus:border-primary focus:bg-background"
+                    className="w-full appearance-none rounded-xl border border-border bg-muted/60 px-3.5 py-2.5 text-xs text-foreground outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary/20 focus:bg-background"
                   >
                     <option value="">جميع المدن</option>
                     {cities.map((city) => (
@@ -497,7 +497,7 @@ function ProvidersContent() {
                       setSelectedServiceMode(e.target.value as ServiceMode | '')
                       setPage(1)
                     }}
-                    className="w-full appearance-none rounded-xl border border-border bg-muted/60 px-3.5 py-2.5 text-xs text-foreground outline-none transition-colors focus:border-primary focus:bg-background"
+                    className="w-full appearance-none rounded-xl border border-border bg-muted/60 px-3.5 py-2.5 text-xs text-foreground outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary/20 focus:bg-background"
                   >
                     <option value="">جميع الأماكن</option>
                     {SERVICE_MODES.map((mode) => (
@@ -523,7 +523,7 @@ function ProvidersContent() {
                       setSelectedServiceId(e.target.value)
                       setPage(1)
                     }}
-                    className="w-full appearance-none rounded-xl border border-border bg-muted/60 px-3.5 py-2.5 text-xs text-foreground outline-none transition-colors focus:border-primary focus:bg-background"
+                    className="w-full appearance-none rounded-xl border border-border bg-muted/60 px-3.5 py-2.5 text-xs text-foreground outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary/20 focus:bg-background"
                   >
                     <option value="">جميع الخدمات</option>
                     {availableServices.map((service) => (
@@ -552,7 +552,7 @@ function ProvidersContent() {
                       setMinPrice(e.target.value)
                       setPage(1)
                     }}
-                    className="w-1/2 rounded-xl border border-border bg-muted/60 px-3 py-2.5 text-xs text-foreground outline-none transition-colors focus:border-primary focus:bg-background placeholder:text-muted-foreground"
+                    className="w-1/2 rounded-xl border border-border bg-muted/60 px-3 py-2.5 text-xs text-foreground outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary/20 focus:bg-background placeholder:text-muted-foreground"
                   />
                   <span className="text-xs text-muted-foreground">-</span>
                   <input
@@ -564,7 +564,7 @@ function ProvidersContent() {
                       setMaxPrice(e.target.value)
                       setPage(1)
                     }}
-                    className="w-1/2 rounded-xl border border-border bg-muted/60 px-3 py-2.5 text-xs text-foreground outline-none transition-colors focus:border-primary focus:bg-background placeholder:text-muted-foreground"
+                    className="w-1/2 rounded-xl border border-border bg-muted/60 px-3 py-2.5 text-xs text-foreground outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary/20 focus:bg-background placeholder:text-muted-foreground"
                   />
                 </div>
               </div>
@@ -807,16 +807,16 @@ function ProvidersContent() {
                           </p>
                         </div>
                         {ratingsSummaries[provider.id] && ratingsSummaries[provider.id].totalReviews > 0 ? (
-                          <span className="flex items-center gap-1 text-xs font-semibold text-amber-500 shrink-0">
-                            <Star className="size-3.5 fill-amber-400 text-amber-400" />
+                          <span className="flex items-center gap-1 text-xs font-semibold text-warning shrink-0">
+                            <Star className="size-3.5 fill-rating text-rating" />
                             <span>{Number(ratingsSummaries[provider.id].averageRating).toFixed(1)}</span>
-                            <span className="text-[10px] text-muted-foreground font-normal">
+                            <span className="text-2xs text-muted-foreground font-normal">
                               ({ratingsSummaries[provider.id].totalReviews})
                             </span>
                           </span>
                         ) : (
-                          <span className="flex items-center gap-1 text-xs font-semibold text-amber-500 shrink-0">
-                            <Star className="size-3.5 fill-amber-400 text-amber-400" />
+                          <span className="flex items-center gap-1 text-xs font-semibold text-warning shrink-0">
+                            <Star className="size-3.5 fill-rating text-rating" />
                             جديدة
                           </span>
                         )}
@@ -844,7 +844,7 @@ function ProvidersContent() {
                             return (
                               <span
                                 key={ps.id}
-                                className={`rounded-lg px-2 py-0.5 text-[11px] font-medium transition-colors ${
+                                className={`rounded-lg px-2 py-0.5 text-2xs font-medium transition-colors ${
                                   isCurrentService
                                     ? 'bg-primary/15 text-primary border border-primary/30 font-semibold'
                                     : 'bg-muted text-muted-foreground'
@@ -855,7 +855,7 @@ function ProvidersContent() {
                             )
                           })}
                           {provider.providerServices.length > 3 && (
-                            <span className="rounded-lg bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">
+                            <span className="rounded-lg bg-muted px-2 py-0.5 text-2xs text-muted-foreground">
                               +{provider.providerServices.length - 3}
                             </span>
                           )}
@@ -870,7 +870,7 @@ function ProvidersContent() {
                       <div>
                         {matchedServiceItem ? (
                           <div>
-                            <span className="text-[11px] text-muted-foreground block">سعر الخدمة</span>
+                            <span className="text-2xs text-muted-foreground block">سعر الخدمة</span>
                             <span className="text-sm font-bold text-primary">
                               {matchedServiceItem.price} ر.س
                             </span>

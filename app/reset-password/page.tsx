@@ -104,7 +104,7 @@ function ResetPasswordForm() {
                     onChange={e => setNewPassword(e.target.value)}
                     placeholder="••••••••"
                     autoComplete="new-password"
-                    className={`w-full rounded-xl border bg-background py-3.5 ps-10 pe-12 text-sm placeholder:text-muted-foreground transition-colors focus:border-primary focus:outline-none ${
+                    className={`w-full rounded-xl border bg-background py-3.5 ps-10 pe-12 text-sm placeholder:text-muted-foreground transition-colors focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none ${
                       errors.newPassword ? 'border-destructive' : 'border-border'
                     }`}
                   />
@@ -134,7 +134,7 @@ function ResetPasswordForm() {
                     onChange={e => setConfirmPassword(e.target.value)}
                     placeholder="••••••••"
                     autoComplete="new-password"
-                    className={`w-full rounded-xl border bg-background py-3.5 ps-10 pe-12 text-sm placeholder:text-muted-foreground transition-colors focus:border-primary focus:outline-none ${
+                    className={`w-full rounded-xl border bg-background py-3.5 ps-10 pe-12 text-sm placeholder:text-muted-foreground transition-colors focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none ${
                       errors.confirmPassword ? 'border-destructive' : 'border-border'
                     }`}
                   />

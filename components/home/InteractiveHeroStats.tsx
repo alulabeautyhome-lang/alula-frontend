@@ -129,8 +129,8 @@ export function InteractiveHeroStats({ stats, loading }: InteractiveHeroStatsPro
               عميلة راضية
             </span>
           </div>
-          <div className="flex items-center text-[10px] text-amber-500 font-semibold opacity-0 scale-90 transition-all duration-200 group-hover/item:opacity-100 group-hover/item:scale-100">
-            <Star className="size-2.5 fill-amber-500 inline me-0.5" />
+          <div className="flex items-center text-2xs text-warning font-semibold opacity-0 scale-90 transition-all duration-200 group-hover/item:opacity-100 group-hover/item:scale-100">
+            <Star className="size-2.5 fill-warning inline me-0.5" />
             <span>4.9</span>
           </div>
         </button>

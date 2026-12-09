@@ -77,7 +77,7 @@ export function Header() {
   const isRoleAdmin = user?.role?.toUpperCase() === 'ADMIN'
   const isRoleProvider = user?.role?.toUpperCase() === 'PROVIDER'
 
-  return (<header className="sticky top-0 z-40 border-b border-border/70 bg-background/90 shadow-[0_6px_24px_rgba(73,51,31,0.04)] backdrop-blur-xl"> <div className="mx-auto flex h-[85px] lg:h-[100px] w-full items-center justify-between px-4 sm:px-6 lg:px-8"> <div className="flex items-center gap-10"> <Link
+  return (<header className="sticky top-0 z-40 border-b border-border bg-background/90 shadow-[0_6px_24px_rgba(73,51,31,0.04)] backdrop-blur-xl"> <div className="mx-auto flex h-[85px] lg:h-[100px] w-full items-center justify-between px-4 sm:px-6 lg:px-8"> <div className="flex items-center gap-10"> <Link
     href="/"
     className="group flex items-center"
     aria-label="الصفحة الرئيسية"
@@ -119,7 +119,7 @@ export function Header() {
 
       {/* Desktop Search Bar */}
       <form onSubmit={handleSearch} className="hidden md:flex items-center">
-        <div className="relative flex h-11 w-[280px] lg:w-[340px] items-center rounded-full border border-border/80 bg-background/60 shadow-sm backdrop-blur-md transition-all duration-300 focus-within:border-primary/50 focus-within:bg-background focus-within:ring-2 focus-within:ring-primary/15 focus-within:w-[320px] lg:focus-within:w-[380px]">
+        <div className="relative flex h-11 w-[280px] lg:w-[340px] items-center rounded-full border border-border bg-background/60 shadow-sm backdrop-blur-md transition-all duration-300 focus-within:border-primary/50 focus-within:bg-background focus-within:ring-2 focus-within:ring-primary/15 focus-within:w-[320px] lg:focus-within:w-[380px]">
           <Search className="pointer-events-none absolute start-4 size-4 shrink-0 text-muted-foreground/60" />
           <input
             type="search"
@@ -133,18 +133,18 @@ export function Header() {
           <button
             type="submit"
             aria-label="بحث"
-            className="group relative me-1.5 flex h-8 shrink-0 items-center gap-1.5 overflow-hidden rounded-full bg-gradient-to-l from-primary to-primary/85 px-3.5 text-[12.5px] font-semibold text-primary-foreground shadow-sm shadow-primary/25 transition-all duration-300 hover:shadow-md hover:shadow-primary/35 hover:from-primary/90 hover:to-primary active:scale-95"
+            className="group relative me-1.5 flex h-8 shrink-0 items-center gap-1.5 overflow-hidden rounded-full bg-gradient-to-l from-primary to-primary/85 px-3.5 text-xs font-semibold text-primary-foreground shadow-sm shadow-primary/25 transition-all duration-300 hover:shadow-md hover:shadow-primary/35 hover:from-primary/90 hover:to-primary active:scale-95"
           >
             <Search className="size-3 transition-transform duration-300 group-hover:scale-110" />
             <span>بحث</span>
-            <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-500 group-hover:translate-x-full" />
+            <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-card/20 to-transparent transition-transform duration-500 group-hover:translate-x-full" />
           </button>
         </div>
       </form>
 
       {/* Mobile Search Toggle */}
       <button
-        className="flex md:hidden rounded-full border border-border/80 bg-background/50 p-2.5 text-muted-foreground shadow-sm backdrop-blur-md transition-all duration-300 hover:border-primary/30 hover:bg-secondary hover:text-primary"
+        className="flex md:hidden rounded-full border border-border bg-background/50 p-2.5 text-muted-foreground shadow-sm backdrop-blur-md transition-all duration-300 hover:border-primary/30 hover:bg-secondary hover:text-primary"
         aria-label="البحث"
         onClick={() => setMobileSearchOpen(v => !v)}
       >
@@ -156,7 +156,7 @@ export function Header() {
         <div className="relative hidden md:block" ref={dropdownRef}>
           <button
             onClick={() => setUserDropdownOpen((prev) => !prev)}
-            className="flex items-center gap-2.5 rounded-full border border-primary/20 bg-secondary/80 py-1.5 pe-3 ps-1.5 text-[14px] font-semibold text-primary shadow-sm transition-all hover:bg-secondary focus:outline-none focus:ring-2 focus:ring-primary/20"
+            className="flex items-center gap-2.5 rounded-full border border-primary/20 bg-secondary/80 py-1.5 pe-3 ps-1.5 text-sm font-semibold text-primary shadow-sm transition-all hover:bg-secondary focus:outline-none focus:ring-2 focus:ring-primary/20"
             aria-expanded={userDropdownOpen}
             aria-haspopup="true"
           >
@@ -193,7 +193,7 @@ export function Header() {
 
           {userDropdownOpen && (
             <div className="absolute end-0 top-full z-50 mt-2 w-64 animate-in fade-in slide-in-from-top-2 duration-150 rounded-2xl border border-border bg-card p-2 shadow-xl ring-1 ring-black/5">
-              <div className="mb-1 border-b border-border/60 px-3 py-3">
+              <div className="mb-1 border-b border-border px-3 py-3">
                 <p className="truncate text-sm font-semibold text-foreground">
                   {user.name}
                 </p>
@@ -203,13 +203,13 @@ export function Header() {
                 </p>
 
                 {isRoleAdmin && (
-                  <span className="mt-1.5 inline-block rounded-full bg-primary/10 px-2.5 py-0.5 text-[11px] font-semibold text-primary">
+                  <span className="mt-1.5 inline-block rounded-full bg-primary/10 px-2.5 py-0.5 text-2xs font-semibold text-primary">
                     مسؤول النظام
                   </span>
                 )}
 
                 {isRoleProvider && (
-                  <span className="mt-1.5 inline-block rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                  <span className="mt-1.5 inline-block rounded-full bg-success/10 px-2.5 py-0.5 text-2xs font-semibold text-success">
                     خبيرة معتمدة
                   </span>
                 )}
@@ -258,7 +258,7 @@ export function Header() {
                   </Link>
                 )}
 
-                <div className="my-1 border-t border-border/60" />
+                <div className="my-1 border-t border-border" />
 
                 <button
                   onClick={() => {
@@ -285,7 +285,7 @@ export function Header() {
 
       <button
         onClick={() => setMobileMenu(!mobileMenu)}
-        className="rounded-full border border-border/80 bg-background/50 p-2.5 shadow-sm backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/30 hover:bg-secondary hover:text-primary hover:shadow-md lg:hidden"
+        className="rounded-full border border-border bg-background/50 p-2.5 shadow-sm backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/30 hover:bg-secondary hover:text-primary hover:shadow-md lg:hidden"
         aria-label="فتح القائمة"
       >
         {mobileMenu ? (
@@ -298,7 +298,7 @@ export function Header() {
   </div>
 
     {mobileMenu && (
-      <div className="border-t border-border/60 bg-background px-5 py-5 lg:hidden">
+      <div className="border-t border-border bg-background px-5 py-5 lg:hidden">
         <div className="flex flex-col gap-4">
           {navLinks.map(({ key, label }) => (
             <Link
@@ -402,9 +402,9 @@ export function Header() {
 
     {/* Mobile Search Bar (slide-in panel) */}
     {mobileSearchOpen && (
-      <div className="border-t border-border/60 bg-gradient-to-b from-background to-background/95 px-4 py-4 md:hidden backdrop-blur-xl animate-in slide-in-from-top-2 duration-200">
+      <div className="border-t border-border bg-gradient-to-b from-background to-background/95 px-4 py-4 md:hidden backdrop-blur-xl animate-in slide-in-from-top-2 duration-200">
         <form onSubmit={handleSearch} className="flex flex-col gap-3">
-          <div className="relative flex h-12 w-full items-center rounded-full border border-border/80 bg-background shadow-sm focus-within:border-primary/50 focus-within:ring-2 focus-within:ring-primary/15 transition-all duration-300">
+          <div className="relative flex h-12 w-full items-center rounded-full border border-border bg-background shadow-sm focus-within:border-primary/50 focus-within:ring-2 focus-within:ring-primary/15 transition-all duration-300">
             <Search className="pointer-events-none absolute start-4 size-4 shrink-0 text-muted-foreground/60" />
             <input
               type="search"
@@ -423,7 +423,7 @@ export function Header() {
             >
               <Search className="size-3.5 transition-transform duration-300 group-hover:scale-110" />
               <span>بحث</span>
-              <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-500 group-hover:translate-x-full" />
+              <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-card/20 to-transparent transition-transform duration-500 group-hover:translate-x-full" />
             </button>
           </div>
         </form>

@@ -153,7 +153,7 @@ function LocationPicker({
         className="w-full border border-border overflow-hidden"
       />
       {lat !== null && lng !== null && (
-        <p className="text-[11px] text-muted-foreground text-center">
+        <p className="text-2xs text-muted-foreground text-center">
           الموقع المحدد: {Number(lat).toFixed(6)}, {Number(lng).toFixed(6)}
         </p>
       )}
@@ -262,7 +262,7 @@ export default function ProviderAreasPage() {
   return (
     <div className="space-y-6 animate-fade-in pb-20">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-border/80 pb-6">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-border pb-6">
         <div>
           <h1 className="font-serif text-3xl font-bold text-foreground">المدينة ومكان الخدمة</h1>
           <p className="text-xs sm:text-sm text-muted-foreground mt-1">
@@ -287,7 +287,7 @@ export default function ProviderAreasPage() {
       </div>
 
       {error && (
-        <div className="rounded-2xl border border-rose-300 bg-rose-50 dark:bg-rose-950/30 px-4 py-3 text-sm text-rose-700 dark:text-rose-400">
+        <div className="rounded-2xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
           {error}
         </div>
       )}
@@ -302,7 +302,7 @@ export default function ProviderAreasPage() {
               <select
                 value={selectedCityId}
                 onChange={e => setSelectedCityId(e.target.value)}
-                className="w-full appearance-none rounded-xl border border-border bg-background px-4 py-2.5 text-sm focus:border-primary focus:outline-none"
+                className="w-full appearance-none rounded-xl border border-border bg-background px-4 py-2.5 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none"
               >
                 <option value="">— اختاري المدينة —</option>
                 {cities
@@ -376,7 +376,7 @@ export default function ProviderAreasPage() {
                 value={salonName}
                 onChange={e => setSalonName(e.target.value)}
                 placeholder="اسم الصالون"
-                className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm focus:border-primary focus:outline-none"
+                className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none"
               />
             </div>
           )}
@@ -429,7 +429,7 @@ export default function ProviderAreasPage() {
                     value={locationLat ?? ''}
                     onChange={e => setLocationLat(e.target.value ? parseFloat(e.target.value) : null)}
                     placeholder="26.6100"
-                    className="w-full rounded-xl border border-border bg-background px-3 py-2 text-sm focus:border-primary focus:outline-none"
+                    className="w-full rounded-xl border border-border bg-background px-3 py-2 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none"
                   />
                 </div>
                 <div className="space-y-1.5">
@@ -440,7 +440,7 @@ export default function ProviderAreasPage() {
                     value={locationLng ?? ''}
                     onChange={e => setLocationLng(e.target.value ? parseFloat(e.target.value) : null)}
                     placeholder="37.9222"
-                    className="w-full rounded-xl border border-border bg-background px-3 py-2 text-sm focus:border-primary focus:outline-none"
+                    className="w-full rounded-xl border border-border bg-background px-3 py-2 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none"
                   />
                 </div>
               </div>

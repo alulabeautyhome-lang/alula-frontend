@@ -265,16 +265,16 @@ export function BookingModal({ selection, onClose, onDone }: BookingModalProps) 
   // ── Success screen ──────────────────────────────────────────────────────
   if (done) {
     return (
-      <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 backdrop-blur-md sm:items-center sm:p-5">
+      <div className="fixed inset-0 z-50 flex items-end justify-center bg-foreground/50 p-0 backdrop-blur-md sm:items-center sm:p-5">
         <div className="w-full max-w-md overflow-hidden rounded-t-[32px] bg-background shadow-2xl sm:rounded-[32px]">
           {/* Success gradient header */}
           <div className="relative overflow-hidden bg-gradient-to-br from-primary via-primary/90 to-primary/70 px-8 py-12 text-center">
             <div className="absolute inset-0 opacity-20" style={{ backgroundImage: 'radial-gradient(circle at 30% 50%, white 0%, transparent 60%)' }} />
-            <div className="relative mx-auto grid size-20 place-items-center rounded-full bg-white/20 ring-4 ring-white/30 backdrop-blur-sm">
-              <Check className="size-10 text-white" strokeWidth={2.5} />
+            <div className="relative mx-auto grid size-20 place-items-center rounded-full bg-card/20 ring-4 ring-card/30 backdrop-blur-sm">
+              <Check className="size-10 text-primary-foreground" strokeWidth={2.5} />
             </div>
-            <h2 className="mt-5 font-serif text-2xl font-semibold text-white">تم إرسال الطلب!</h2>
-            <p className="mt-2 text-sm text-white/80">سيتم إشعارك فور موافقة الخبيرة</p>
+            <h2 className="mt-5 font-serif text-2xl font-semibold text-primary-foreground">تم إرسال الطلب!</h2>
+            <p className="mt-2 text-sm text-primary-foreground/80">سيتم إشعارك فور موافقة الخبيرة</p>
           </div>
           <div className="p-7">
             <div className="rounded-2xl border border-border bg-secondary/40 px-5 py-4">
@@ -301,7 +301,7 @@ export function BookingModal({ selection, onClose, onDone }: BookingModalProps) 
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 backdrop-blur-md sm:items-center sm:p-5">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-foreground/50 p-0 backdrop-blur-md sm:items-center sm:p-5">
       <div className="max-h-[94vh] w-full max-w-lg overflow-auto rounded-t-[32px] bg-background shadow-2xl sm:rounded-[32px]">
 
         {/* Decorative top bar */}
@@ -312,7 +312,7 @@ export function BookingModal({ selection, onClose, onDone }: BookingModalProps) 
           <div className="flex items-start justify-between">
             <div>
               <div className="flex items-center gap-2">
-                <span className="inline-flex size-6 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground">{step}</span>
+                <span className="inline-flex size-6 items-center justify-center rounded-full bg-primary text-2xs font-bold text-primary-foreground">{step}</span>
                 <p className="text-xs font-semibold text-muted-foreground">من {STEPS.length} خطوات</p>
               </div>
               <h2 className="mt-2 font-serif text-2xl font-semibold">{STEPS[step - 1]}</h2>
@@ -378,7 +378,7 @@ export function BookingModal({ selection, onClose, onDone }: BookingModalProps) 
                         }}
                         disabled={isOff}
                         className={`relative flex flex-col items-start gap-0.5 rounded-2xl border px-4 py-3.5 text-start transition-all ${isOff
-                            ? 'cursor-not-allowed border-border/40 bg-muted/30 opacity-60'
+                            ? 'cursor-not-allowed border-border bg-muted/30 opacity-60'
                             : isSelected
                               ? 'border-primary bg-primary text-primary-foreground shadow-md shadow-primary/25'
                               : 'border-border hover:border-primary/60 hover:bg-primary/5'
@@ -391,7 +391,7 @@ export function BookingModal({ selection, onClose, onDone }: BookingModalProps) 
                           {new Date(d.iso + 'T00:00:00').getDate()}
                         </span>
                         {isOff && (
-                          <span className="absolute end-2 top-2 flex items-center gap-0.5 rounded-full bg-muted px-1.5 py-0.5 text-[9px] font-semibold text-muted-foreground">
+                          <span className="absolute end-2 top-2 flex items-center gap-0.5 rounded-full bg-muted px-1.5 py-0.5 text-2xs font-semibold text-muted-foreground">
                             <Moon className="size-2.5" /> عطلة
                           </span>
                         )}
@@ -444,7 +444,7 @@ export function BookingModal({ selection, onClose, onDone }: BookingModalProps) 
                             if (available) setSelectedTime(time)
                           }}
                           className={`relative flex flex-col items-center justify-center gap-0.5 rounded-2xl border py-3.5 text-sm font-medium transition-all ${!available
-                              ? 'cursor-not-allowed border-border/40 bg-muted/40 text-muted-foreground opacity-60'
+                              ? 'cursor-not-allowed border-border bg-muted/40 text-muted-foreground opacity-60'
                               : isSelected
                                 ? 'border-primary bg-primary text-primary-foreground shadow-md shadow-primary/25'
                                 : 'border-border hover:border-primary/60 hover:bg-primary/5'

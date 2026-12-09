@@ -77,7 +77,7 @@ export default function RegisterPage() {
             className="group relative flex flex-col items-start gap-5 overflow-hidden rounded-3xl border-2 border-border bg-card p-8 text-start shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/50 hover:shadow-xl hover:shadow-primary/10"
           >
             {/* Ribbon */}
-            <div className="absolute end-0 top-0 overflow-hidden rounded-bl-2xl rounded-tr-3xl bg-primary px-3 py-1 text-[10px] font-bold text-primary-foreground">
+            <div className="absolute end-0 top-0 overflow-hidden rounded-bl-2xl rounded-tr-3xl bg-primary px-3 py-1 text-2xs font-bold text-primary-foreground">
               انضمي كخبيرة
             </div>
 

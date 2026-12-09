@@ -140,7 +140,7 @@ export default function ProviderBookingsPage() {
 
   return (
     <div className="animate-fade-in space-y-6">
-      <div className="flex flex-col items-start justify-between gap-4 border-b border-border/80 pb-6 sm:flex-row sm:items-center">
+      <div className="flex flex-col items-start justify-between gap-4 border-b border-border pb-6 sm:flex-row sm:items-center">
         <div>
           <h1 className="font-serif text-3xl font-bold text-foreground">
             إدارة الحجوزات والطلبات
@@ -157,7 +157,7 @@ export default function ProviderBookingsPage() {
             value={searchQuery}
             onChange={(e) => { setSearchQuery(e.target.value); setPage(1) }}
             placeholder="بحث باسم العميلة أو رقم الحجز..."
-            className="w-full rounded-2xl border border-border bg-card py-2.5 pe-4 ps-10 text-xs focus:border-primary focus:outline-none"
+            className="w-full rounded-2xl border border-border bg-card py-2.5 pe-4 ps-10 text-xs focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none"
           />
         </div>
       </div>
@@ -174,7 +174,7 @@ export default function ProviderBookingsPage() {
           >
             <span>{tab.label}</span>
             <span
-              className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${activeFilter === tab.id
+              className={`rounded-full px-2 py-0.5 text-2xs font-bold ${activeFilter === tab.id
                   ? 'bg-primary-foreground/20 text-primary-foreground'
                   : 'bg-muted text-muted-foreground'
                 }`}

@@ -189,7 +189,7 @@ export function TermsManagement() {
 
           <div>
             <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-bold text-emerald-600 dark:text-emerald-400">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-success/10 px-3 py-1 text-xs font-bold text-success">
                 <CheckCircle2 className="size-3.5" />
                 النسخة النشطة حالياً
               </span>
@@ -237,7 +237,7 @@ export function TermsManagement() {
                     onClick={() => handleSelectVersion(activeTerms.version)}
                     className="inline-flex items-center gap-2 rounded-2xl border border-border bg-card px-4 py-2.5 text-xs font-bold text-foreground transition-all hover:bg-muted"
                   >
-                    <UserCheck className="size-4 text-emerald-600" />
+                    <UserCheck className="size-4 text-success" />
                     عرض موافقات المستخدمين
                   </button>
                 </div>
@@ -269,7 +269,7 @@ export function TermsManagement() {
                 <p className="text-xs font-bold text-foreground">
                   {selectedFile ? selectedFile.name : 'اضغط لاختيار ملف PDF أو اسحبه هنا'}
                 </p>
-                <p className="mt-1 text-[11px] text-muted-foreground">
+                <p className="mt-1 text-2xs text-muted-foreground">
                   الصيغ المسموح بها: PDF فقط (حجم أقصى 10MB)
                 </p>
                 <input
@@ -290,7 +290,7 @@ export function TermsManagement() {
             )}
 
             {uploadSuccess && (
-              <div className="flex items-center gap-2 rounded-2xl border border-emerald-500/20 bg-emerald-500/10 p-3 text-xs text-emerald-600 dark:text-emerald-400">
+              <div className="flex items-center gap-2 rounded-2xl border border-success/20 bg-success/10 p-3 text-xs text-success">
                 <CheckCircle2 className="size-4 shrink-0" />
                 <span>{uploadSuccess}</span>
               </div>
@@ -361,11 +361,11 @@ export function TermsManagement() {
                         الإصدار v{t.version}
                       </span>
                       {t.isActive ? (
-                        <span className="rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
+                        <span className="rounded-full bg-success/10 px-2.5 py-0.5 text-2xs font-bold text-success">
                           نشط
                         </span>
                       ) : (
-                        <span className="rounded-full bg-muted px-2.5 py-0.5 text-[10px] font-semibold text-muted-foreground">
+                        <span className="rounded-full bg-muted px-2.5 py-0.5 text-2xs font-semibold text-muted-foreground">
                           أرشيف
                         </span>
                       )}
@@ -385,7 +385,7 @@ export function TermsManagement() {
                     )}
                   </div>
 
-                  <div className="text-[11px] text-muted-foreground space-y-1 pt-1 border-t border-border/50">
+                  <div className="text-2xs text-muted-foreground space-y-1 pt-1 border-t border-border">
                     <p>تاريخ الإضافة: {new Date(t.createdAt).toLocaleDateString('ar-SA')}</p>
                   </div>
                 </div>
@@ -421,7 +421,7 @@ export function TermsManagement() {
                   setUserSearchQuery(e.target.value)
                   if (acceptancesPage !== 1 && selectedVersion !== null) void handleSelectVersion(selectedVersion, 1)
                 }}
-                className="w-full rounded-2xl border border-border bg-card py-2 ps-9 pe-3 text-xs focus:border-primary focus:outline-none"
+                className="w-full rounded-2xl border border-border bg-card py-2 ps-9 pe-3 text-xs focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none"
               />
             </div>
           )}
@@ -468,16 +468,16 @@ export function TermsManagement() {
                     <td className="py-3.5 px-3 text-muted-foreground dir-ltr text-start">
                       <div>{item.user.email}</div>
                       {item.user.phone && (
-                        <div className="text-[11px] text-muted-foreground">{item.user.phone}</div>
+                        <div className="text-2xs text-muted-foreground">{item.user.phone}</div>
                       )}
                     </td>
                     <td className="py-3.5 px-3">
                       <div className="flex flex-wrap gap-1">
-                        <span className="rounded-lg bg-primary/10 px-2.5 py-1 text-[10px] font-bold text-primary">
+                        <span className="rounded-lg bg-primary/10 px-2.5 py-1 text-2xs font-bold text-primary">
                           {item.user.role}
                         </span>
                         {item.user.providerStatus && (
-                          <span className="rounded-lg bg-secondary px-2.5 py-1 text-[10px] font-semibold text-foreground">
+                          <span className="rounded-lg bg-secondary px-2.5 py-1 text-2xs font-semibold text-foreground">
                             {item.user.providerStatus}
                           </span>
                         )}

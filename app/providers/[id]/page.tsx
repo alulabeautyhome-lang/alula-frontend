@@ -125,7 +125,7 @@ function ProviderPortfolioSlider({ providerId }: { providerId: string }) {
   if (loading) {
     return (
       <section className="rounded-3xl border border-border bg-card p-5 sm:p-6 shadow-xs space-y-4">
-        <div className="flex items-center gap-2 border-b border-border/60 pb-3">
+        <div className="flex items-center gap-2 border-b border-border pb-3">
           <ImageIcon className="size-5 text-primary" />
           <h2 className="font-serif text-lg font-bold text-foreground">معرض أعمال الخبيرة</h2>
         </div>
@@ -142,7 +142,7 @@ function ProviderPortfolioSlider({ providerId }: { providerId: string }) {
 
   return (
     <section className="rounded-3xl border border-border bg-card p-5 sm:p-6 shadow-xs space-y-4">
-      <div className="flex items-center justify-between border-b border-border/60 pb-3">
+      <div className="flex items-center justify-between border-b border-border pb-3">
         <div className="flex items-center gap-2">
           <ImageIcon className="size-5 text-primary" />
           <h2 className="font-serif text-lg sm:text-xl font-bold text-foreground">
@@ -178,7 +178,7 @@ function ProviderPortfolioSlider({ providerId }: { providerId: string }) {
           <div
             key={item.id}
             onClick={() => item.imageUrl && setPreviewImage(item.imageUrl)}
-            className={`group relative size-56 sm:size-64 shrink-0 ${item.imageUrl ? 'cursor-pointer' : ''} overflow-hidden rounded-2xl border border-border/80 bg-muted shadow-xs transition-all hover:shadow-xl hover:border-primary/50 snap-start`}
+            className={`group relative size-56 sm:size-64 shrink-0 ${item.imageUrl ? 'cursor-pointer' : ''} overflow-hidden rounded-2xl border border-border bg-muted shadow-xs transition-all hover:shadow-xl hover:border-primary/50 snap-start`}
           >
             {item.imageUrl ? (
               <img
@@ -191,8 +191,8 @@ function ProviderPortfolioSlider({ providerId }: { providerId: string }) {
                 <ImageIcon className="size-10 text-muted-foreground" />
               </div>
             )}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-3.5">
-              <span className="inline-flex items-center gap-1.5 rounded-xl bg-white/25 backdrop-blur-md px-3.5 py-1.5 text-xs font-bold text-white shadow-xs">
+            <div className="absolute inset-0 bg-gradient-to-t from-foreground/80 via-foreground/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-3.5">
+              <span className="inline-flex items-center gap-1.5 rounded-xl bg-card/25 backdrop-blur-md px-3.5 py-1.5 text-xs font-bold text-primary-foreground shadow-xs">
                 <Eye className="size-4" />
                 تكبير الصورة
               </span>
@@ -205,7 +205,7 @@ function ProviderPortfolioSlider({ providerId }: { providerId: string }) {
       {previewImage && (
         <div
           onClick={() => setPreviewImage(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md animate-in fade-in"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-foreground/90 backdrop-blur-md animate-in fade-in"
         >
           <div
             onClick={(e) => e.stopPropagation()}
@@ -213,7 +213,7 @@ function ProviderPortfolioSlider({ providerId }: { providerId: string }) {
           >
             <button
               onClick={() => setPreviewImage(null)}
-              className="absolute -top-12 end-0 rounded-full bg-white/20 text-white p-2.5 hover:bg-white/40 transition-colors shadow-lg"
+              className="absolute -top-12 end-0 rounded-full bg-card/20 text-primary-foreground p-2.5 hover:bg-card/40 transition-colors shadow-lg"
             >
               <X className="size-6" />
             </button>
@@ -254,7 +254,7 @@ function ProviderExperienceCard({ providerId }: { providerId: string }) {
 
   return (
     <section className="h-full rounded-3xl border border-border bg-card p-5 sm:p-6 shadow-xs space-y-4">
-      <div className="flex items-center gap-2 border-b border-border/60 pb-3">
+      <div className="flex items-center gap-2 border-b border-border pb-3">
         <Briefcase className="size-5 text-primary" />
         <h2 className="font-serif text-lg font-bold text-foreground">الخبرة والسنوات المهنية</h2>
       </div>
@@ -273,7 +273,7 @@ function ProviderExperienceCard({ providerId }: { providerId: string }) {
         )}
 
         {exp.description && (
-          <div className="rounded-2xl border border-border/80 bg-secondary/30 p-4 space-y-1.5">
+          <div className="rounded-2xl border border-border bg-secondary/30 p-4 space-y-1.5">
             <p className="text-xs font-bold text-foreground">وصف خبرات الخبيرة:</p>
             <p className="text-xs sm:text-sm leading-6 text-muted-foreground whitespace-pre-line">
               {exp.description}
@@ -311,7 +311,7 @@ function ProviderCertificatesGrid({ providerId }: { providerId: string }) {
 
   return (
     <section className="h-full rounded-3xl border border-border bg-card p-5 sm:p-6 shadow-xs space-y-4">
-      <div className="flex items-center gap-2 border-b border-border/60 pb-3">
+      <div className="flex items-center gap-2 border-b border-border pb-3">
         <Award className="size-5 text-primary" />
         <h2 className="font-serif text-lg font-bold text-foreground">
           الشهادات والاعتمادات الرسمية ({certs.length})
@@ -328,22 +328,22 @@ function ProviderCertificatesGrid({ providerId }: { providerId: string }) {
             {cert.imageUrl ? (
               <div
                 onClick={() => setPreviewCertImage(cert.imageUrl)}
-                className="relative aspect-[4/3] w-full cursor-pointer overflow-hidden bg-muted border-b border-border/60"
+                className="relative aspect-[4/3] w-full cursor-pointer overflow-hidden bg-muted border-b border-border"
               >
                 <img
                   src={cert.imageUrl}
                   alt={cert.name}
                   className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
-                <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                  <span className="inline-flex items-center gap-1.5 rounded-xl bg-white/20 backdrop-blur-md px-3 py-1.5 text-xs font-bold text-white shadow-xs">
+                <div className="absolute inset-0 bg-foreground/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                  <span className="inline-flex items-center gap-1.5 rounded-xl bg-card/20 backdrop-blur-md px-3 py-1.5 text-xs font-bold text-primary-foreground shadow-xs">
                     <Eye className="size-4" />
                     معاينة الشهادة
                   </span>
                 </div>
               </div>
             ) : (
-              <div className="flex aspect-[4/3] w-full items-center justify-center bg-secondary/40 border-b border-border/60">
+              <div className="flex aspect-[4/3] w-full items-center justify-center bg-secondary/40 border-b border-border">
                 <FileText className="size-12 text-primary/60" />
               </div>
             )}
@@ -352,8 +352,8 @@ function ProviderCertificatesGrid({ providerId }: { providerId: string }) {
             <div className="p-3.5 space-y-2">
               <p className="font-serif font-bold text-sm text-foreground line-clamp-2">{cert.name}</p>
               <div className="flex items-center justify-between pt-1">
-                <span className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-500/20 px-2.5 py-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-400">
-                  <CheckCircle2 className="size-3.5 text-emerald-500 shrink-0" />
+                <span className="inline-flex items-center gap-1.5 rounded-lg bg-success/5 border border-success/20 px-2.5 py-1 text-2xs font-bold text-success">
+                  <CheckCircle2 className="size-3.5 text-success shrink-0" />
                   شهادة موثقة
                 </span>
 
@@ -361,7 +361,7 @@ function ProviderCertificatesGrid({ providerId }: { providerId: string }) {
                   <button
                     type="button"
                     onClick={() => setPreviewCertImage(cert.imageUrl)}
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline"
+                    className="inline-flex items-center gap-1 text-2xs font-semibold text-primary hover:underline"
                   >
                     <span>تكبير</span>
                     <Eye className="size-3" />
@@ -377,7 +377,7 @@ function ProviderCertificatesGrid({ providerId }: { providerId: string }) {
       {previewCertImage && (
         <div
           onClick={() => setPreviewCertImage(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm animate-in fade-in"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-foreground/85 backdrop-blur-sm animate-in fade-in"
         >
           <div
             onClick={(e) => e.stopPropagation()}
@@ -385,14 +385,14 @@ function ProviderCertificatesGrid({ providerId }: { providerId: string }) {
           >
             <button
               onClick={() => setPreviewCertImage(null)}
-              className="absolute -top-12 end-0 rounded-full bg-white/20 text-white p-2.5 hover:bg-white/40 transition-colors shadow-lg"
+              className="absolute -top-12 end-0 rounded-full bg-card/20 text-primary-foreground p-2.5 hover:bg-card/40 transition-colors shadow-lg"
             >
               <X className="size-6" />
             </button>
             <img
               src={previewCertImage}
               alt="صورة الشهادة"
-              className="max-h-[82vh] w-auto max-w-full rounded-2xl object-contain shadow-2xl border border-white/20"
+              className="max-h-[82vh] w-auto max-w-full rounded-2xl object-contain shadow-2xl border border-card/20"
             />
           </div>
         </div>
@@ -423,16 +423,16 @@ function ProviderReviewsSection({
 
   return (
     <section className="rounded-3xl border border-border bg-card p-5 sm:p-6 shadow-xs space-y-5">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/60 pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-4">
         <div className="flex items-center gap-2">
-          <Star className="size-5 text-amber-500 fill-amber-400" />
+          <Star className="size-5 text-rating fill-rating" />
           <h2 className="font-serif text-lg sm:text-xl font-bold text-foreground">
             تقييمات وآراء العميلات ({totalReviews})
           </h2>
         </div>
 
         {totalReviews > 0 && (
-          <div className="flex items-center gap-2 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/50 rounded-2xl px-4 py-2 text-xs font-bold text-amber-700 dark:text-amber-400">
+          <div className="flex items-center gap-2 bg-warning/5 border border-warning/30 rounded-2xl px-4 py-2 text-xs font-bold text-warning">
             <span className="text-base font-extrabold">{averageRating.toFixed(1)}</span>
             <div className="flex items-center gap-0.5">
               {[1, 2, 3, 4, 5].map((star) => (
@@ -440,7 +440,7 @@ function ProviderReviewsSection({
                   key={star}
                   className={`size-3.5 ${
                     star <= Math.round(averageRating)
-                      ? 'fill-amber-400 text-amber-400'
+                      ? 'fill-rating text-rating'
                       : 'text-muted-foreground/30'
                   }`}
                 />
@@ -472,7 +472,7 @@ function ProviderReviewsSection({
             return (
               <div
                 key={rev.id}
-                className="flex flex-col justify-between rounded-2xl border border-border/80 bg-background p-4 shadow-xs space-y-3"
+                className="flex flex-col justify-between rounded-2xl border border-border bg-background p-4 shadow-xs space-y-3"
               >
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
@@ -490,7 +490,7 @@ function ProviderReviewsSection({
                       </div>
                       <div>
                         <p className="font-bold text-xs text-foreground">{customerName}</p>
-                        <p className="text-[10px] text-muted-foreground">{formattedDate}</p>
+                        <p className="text-2xs text-muted-foreground">{formattedDate}</p>
                       </div>
                     </div>
 
@@ -500,7 +500,7 @@ function ProviderReviewsSection({
                           key={star}
                           className={`size-3.5 ${
                             star <= rev.rating
-                              ? 'fill-amber-400 text-amber-400'
+                              ? 'fill-rating text-rating'
                               : 'text-muted-foreground/30'
                           }`}
                         />
@@ -718,13 +718,13 @@ function ProviderDetailContent() {
   return (
     <div className="min-h-screen bg-background pb-24 lg:pb-16">
       {/* ─── Top Header Navigation Bar ─── */}
-      <div className="sticky top-[85px] lg:top-[100px] z-30 border-b border-border/60 bg-background/95 backdrop-blur-md">
+      <div className="sticky top-[85px] lg:top-[100px] z-30 border-b border-border bg-background/95 backdrop-blur-md">
         <div className="mx-auto flex max-w-[1440px] items-center justify-between px-4 py-3 sm:px-6 lg:px-10">
           {/* Breadcrumb / Back */}
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <button
               onClick={() => router.back()}
-              className="inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-secondary/50 px-3 py-1 text-xs font-semibold text-foreground transition-colors hover:bg-secondary"
+              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-secondary/50 px-3 py-1 text-xs font-semibold text-foreground transition-colors hover:bg-secondary"
             >
               <ArrowRight className="size-3.5" />
               <span>رجوع</span>
@@ -760,7 +760,7 @@ function ProviderDetailContent() {
             <button
               onClick={handleShare}
               title="مشاركة"
-              className="flex items-center gap-1.5 rounded-full border border-border/80 bg-secondary/50 px-3 py-1.5 text-xs font-semibold text-foreground transition-all hover:bg-secondary"
+              className="flex items-center gap-1.5 rounded-full border border-border bg-secondary/50 px-3 py-1.5 text-xs font-semibold text-foreground transition-all hover:bg-secondary"
             >
               <Share2 className="size-3.5" />
               <span className="hidden sm:inline">مشاركة</span>
@@ -780,10 +780,10 @@ function ProviderDetailContent() {
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-primary">
+                  <span className="text-2xs font-bold uppercase tracking-wider text-primary">
                     الخدمة المحددة للحجز
                   </span>
-                  <span className="rounded-full bg-primary/20 px-2 py-0.5 text-[10px] font-bold text-primary">
+                  <span className="rounded-full bg-primary/20 px-2 py-0.5 text-2xs font-bold text-primary">
                     جاهزة للحجز
                   </span>
                 </div>
@@ -856,13 +856,13 @@ function ProviderDetailContent() {
                   <span
                     className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium ${
                       isAvailableToday
-                        ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
-                        : 'border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400'
+                        ? 'border-success/30 bg-success/10 text-success'
+                        : 'border-warning/30 bg-warning/10 text-warning'
                     }`}
                   >
                     <span
                       className={`size-2 rounded-full ${
-                        isAvailableToday ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'
+                        isAvailableToday ? 'bg-success animate-pulse' : 'bg-warning'
                       }`}
                     />
                     {isAvailableToday ? 'تستقبل طلبات الحجز اليوم' : 'غير متاحة اليوم'}
@@ -895,17 +895,17 @@ function ProviderDetailContent() {
 
             {/* Left Desktop / Bottom Mobile: Highlights & CTA */}
             <div className="w-full lg:w-80 shrink-0 space-y-4">
-              <div className="grid grid-cols-2 gap-2.5 rounded-2xl border border-border/80 bg-background/80 p-3.5 text-center shadow-xs">
+              <div className="grid grid-cols-2 gap-2.5 rounded-2xl border border-border bg-background/80 p-3.5 text-center shadow-xs">
                 <div>
-                  <div className="flex items-center justify-center gap-1 text-amber-500 font-bold text-sm">
-                    <Star className="size-4 fill-amber-400 text-amber-400" />
+                  <div className="flex items-center justify-center gap-1 text-warning font-bold text-sm">
+                    <Star className="size-4 fill-rating text-rating" />
                     <span>
                       {ratingSummary && ratingSummary.totalReviews > 0
                         ? Number(ratingSummary.averageRating).toFixed(1)
                         : '5.0'}
                     </span>
                   </div>
-                  <p className="mt-1 text-[11px] text-muted-foreground font-medium">
+                  <p className="mt-1 text-2xs text-muted-foreground font-medium">
                     {ratingSummary && ratingSummary.totalReviews > 0
                       ? `(${ratingSummary.totalReviews} تقييم)`
                       : 'التقييم (جديدة)'}
@@ -919,7 +919,7 @@ function ProviderDetailContent() {
                       ? `${minPrice} ر.س`
                       : 'حسب الخدمة'}
                   </p>
-                  <p className="mt-1 text-[11px] text-muted-foreground font-medium">
+                  <p className="mt-1 text-2xs text-muted-foreground font-medium">
                     {matchedServiceItem ? 'سعر الخدمة المختارة' : 'الأسعار تبدأ من'}
                   </p>
                 </div>
@@ -951,7 +951,7 @@ function ProviderDetailContent() {
           {/* ─── Main Content Column (Services & Pricing List) ─── */}
           <main className="lg:col-span-7 xl:col-span-8 space-y-6 order-2 lg:order-1">
             <section id="services-section" className="scroll-mt-24 space-y-5">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border/60 pb-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-4">
                 <div>
                   <div className="flex items-center gap-2 text-primary font-bold text-sm">
                     <Scissors className="size-5" />
@@ -1049,7 +1049,7 @@ function ProviderDetailContent() {
                                   {serviceName}
                                 </h3>
                                 {categoryName && (
-                                  <span className="mt-1 inline-block rounded-md bg-secondary px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
+                                  <span className="mt-1 inline-block rounded-md bg-secondary px-2 py-0.5 text-2xs font-medium text-muted-foreground">
                                     {categoryName}
                                   </span>
                                 )}
@@ -1068,8 +1068,8 @@ function ProviderDetailContent() {
                         </div>
 
                         {/* Bottom Info Bar & Action Button */}
-                        <div className="mt-4 pt-3 border-t border-border/60 flex items-center justify-between gap-2">
-                          <span className="flex items-center gap-1 text-[11px] font-medium text-muted-foreground bg-secondary px-2.5 py-1 rounded-full">
+                        <div className="mt-4 pt-3 border-t border-border flex items-center justify-between gap-2">
+                          <span className="flex items-center gap-1 text-2xs font-medium text-muted-foreground bg-secondary px-2.5 py-1 rounded-full">
                             <Clock3 className="size-3.5 text-primary" />
                             {ps.duration} دقيقة
                           </span>
@@ -1106,7 +1106,7 @@ function ProviderDetailContent() {
 
             {/* Card 2: موقع الخدمة والنطاق (Service Mode & Location) */}
             <section className="rounded-3xl border border-border bg-card p-5 sm:p-6 shadow-xs space-y-4">
-              <div className="flex items-center gap-2 text-primary font-bold text-sm border-b border-border/60 pb-3">
+              <div className="flex items-center gap-2 text-primary font-bold text-sm border-b border-border pb-3">
                 <MapPin className="size-4" />
                 <h2 className="font-serif text-lg text-foreground">موقع الخدمة والنطاق</h2>
               </div>
@@ -1141,7 +1141,7 @@ function ProviderDetailContent() {
 
             {/* Card 3: أوقات العمل والجدول (Working Hours) */}
             <section className="rounded-3xl border border-border bg-card p-5 sm:p-6 shadow-xs">
-              <div className="flex items-center justify-between border-b border-border/60 pb-3">
+              <div className="flex items-center justify-between border-b border-border pb-3">
                 <div className="flex items-center gap-2 text-primary font-bold text-sm">
                   <Calendar className="size-4" />
                   <h2 className="font-serif text-lg text-foreground">أوقات وساعات العمل</h2>
@@ -1164,14 +1164,14 @@ function ProviderDetailContent() {
                   <Clock3 className="size-4 text-primary shrink-0" />
                   <span>الساعات: {formatWorkingTimeRange(provider.workingHours)}</span>
                 </div>
-                <span className="text-[11px] text-muted-foreground bg-background rounded-full px-3 py-1 border border-border/60 text-center">
+                <span className="text-2xs text-muted-foreground bg-background rounded-full px-3 py-1 border border-border text-center">
                   {formatWorkingHoursSummary(provider.workingHours)}
                 </span>
               </div>
 
               {/* Full Schedule Collapsible */}
               {showFullSchedule && (
-                <div className="mt-4 space-y-2 border-t border-border/60 pt-4">
+                <div className="mt-4 space-y-2 border-t border-border pt-4">
                   {DAY_ORDER.map((dayNum) => {
                     const dayConfig = provider.workingHours?.find((h) => h.dayOfWeek === dayNum)
                     const isActive = dayConfig ? dayConfig.isActive : false
@@ -1190,7 +1190,7 @@ function ProviderDetailContent() {
                           <span className="text-muted-foreground">{timeText}</span>
                           <span
                             className={`size-2 rounded-full ${
-                              isActive ? 'bg-emerald-500' : 'bg-muted-foreground/40'
+                              isActive ? 'bg-success' : 'bg-muted-foreground/40'
                             }`}
                           />
                         </div>
@@ -1204,7 +1204,7 @@ function ProviderDetailContent() {
         </div>
 
         {/* ─── Bottom Sections: 1. Portfolio Slider, 2. Experience + Certificates, 3. Reviews (Last at the bottom) ─── */}
-        <div className="space-y-8 pt-8 border-t border-border/60">
+        <div className="space-y-8 pt-8 border-t border-border">
           {/* 1. Portfolio Slider at Bottom */}
           <ProviderPortfolioSlider providerId={provider.id} />
 
@@ -1223,7 +1223,7 @@ function ProviderDetailContent() {
       <div className="fixed bottom-0 inset-x-0 z-40 border-t border-border bg-background/95 p-3.5 shadow-2xl backdrop-blur-md lg:hidden">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-3">
           <div>
-            <p className="text-[11px] font-medium text-muted-foreground">
+            <p className="text-2xs font-medium text-muted-foreground">
               {matchedServiceItem ? 'سعر الخدمة' : 'السعر يبدأ من'}
             </p>
             <p className="text-base font-extrabold text-primary">
@@ -1270,7 +1270,7 @@ function ProviderDetailContent() {
       {/* ─── Toast Notification ─── */}
       {toast && (
         <div className="fixed bottom-20 lg:bottom-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2.5 rounded-full bg-foreground px-5 py-3 text-xs font-semibold text-background shadow-2xl animate-in fade-in slide-in-from-bottom-3">
-          <Check className="size-4 text-emerald-400" />
+          <Check className="size-4 text-success" />
           <span>{toast}</span>
         </div>
       )}

@@ -81,7 +81,7 @@ export default function PendingPage() {
                   <div className="flex-1 rounded-2xl border border-border bg-card p-4 shadow-sm">
                     <div className="flex items-start justify-between gap-2">
                       <p className="text-sm font-semibold">{s.title}</p>
-                      <span className="shrink-0 rounded-full bg-secondary px-2.5 py-1 text-[10px] font-medium text-muted-foreground">
+                      <span className="shrink-0 rounded-full bg-secondary px-2.5 py-1 text-2xs font-medium text-muted-foreground">
                         {s.time}
                       </span>
                     </div>
@@ -106,7 +106,7 @@ export default function PendingPage() {
               <span>رسالة SMS على رقم جوالك</span>
             </div>
           </div>
-          <p className="mt-3 text-[10px] text-muted-foreground/70 leading-4">
+          <p className="mt-3 text-2xs text-muted-foreground/70 leading-4">
             إذا لم تصلك رسالة خلال ٣ أيام تواصلي معنا عبر واتساب.
           </p>
         </div>

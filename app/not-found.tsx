@@ -14,7 +14,7 @@ export default function NotFound() {
             404
           </span>
           <div className="absolute inset-0 flex items-center justify-center">
-            <span className="text-xl sm:text-2xl font-bold text-foreground">
+            <span className="whitespace-nowrap text-xl sm:text-2xl font-bold text-foreground">
               الصفحة غير موجودة
             </span>
           </div>

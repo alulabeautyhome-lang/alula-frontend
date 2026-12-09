@@ -17,30 +17,30 @@ export function BookingStatusBadge({ status, size = 'md' }: BookingStatusBadgePr
   > = {
     PENDING: {
       label: 'بانتظار الموافقة',
-      bg: 'bg-amber-500/10',
-      text: 'text-amber-700 dark:text-amber-400',
-      border: 'border-amber-500/20',
+      bg: 'bg-warning/10',
+      text: 'text-warning',
+      border: 'border-warning/20',
       icon: Clock,
     },
     ACCEPTED: {
       label: 'مؤكد',
-      bg: 'bg-emerald-500/10',
-      text: 'text-emerald-700 dark:text-emerald-400',
-      border: 'border-emerald-500/20',
+      bg: 'bg-success/10',
+      text: 'text-success',
+      border: 'border-success/20',
       icon: CheckCircle2,
     },
     REJECTED: {
       label: 'مرفوض',
-      bg: 'bg-rose-500/10',
-      text: 'text-rose-700 dark:text-rose-400',
-      border: 'border-rose-500/20',
+      bg: 'bg-destructive/10',
+      text: 'text-destructive',
+      border: 'border-destructive/20',
       icon: XCircle,
     },
     CANCELLED: {
       label: 'ملغي',
-      bg: 'bg-slate-500/10',
-      text: 'text-slate-600 dark:text-slate-400',
-      border: 'border-slate-500/20',
+      bg: 'bg-muted-foreground/10',
+      text: 'text-muted-foreground',
+      border: 'border-border',
       icon: AlertCircle,
     },
     COMPLETED: {
@@ -52,9 +52,9 @@ export function BookingStatusBadge({ status, size = 'md' }: BookingStatusBadgePr
     },
     EXPIRED: {
       label: 'منتهي',
-      bg: 'bg-gray-500/10',
-      text: 'text-gray-600 dark:text-gray-400',
-      border: 'border-gray-500/20',
+      bg: 'bg-muted-foreground/10',
+      text: 'text-muted-foreground',
+      border: 'border-border',
       icon: ArchiveX,
     },
   }
@@ -67,7 +67,7 @@ export function BookingStatusBadge({ status, size = 'md' }: BookingStatusBadgePr
   const Icon = current.icon
 
   const sizeClasses = {
-    sm: 'px-2 py-0.5 text-[11px] gap-1',
+    sm: 'px-2 py-0.5 text-2xs gap-1',
     md: 'px-2.5 py-1 text-xs gap-1.5',
     lg: 'px-3.5 py-1.5 text-sm gap-2',
   }

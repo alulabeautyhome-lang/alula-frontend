@@ -66,11 +66,11 @@ function ToggleSwitch({ checked, loading, onChange, label }: {
       onClick={onChange}
       className={[
         'relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50',
-        checked ? 'bg-emerald-500 dark:bg-emerald-600' : 'bg-muted-foreground/30',
+        checked ? 'bg-success' : 'bg-muted-foreground/30',
       ].join(' ')}
     >
       <span className={[
-        'pointer-events-none block h-4 w-4 rounded-full bg-white shadow-md ring-0 transition-transform duration-300',
+        'pointer-events-none block h-4 w-4 rounded-full bg-card shadow-md ring-0 transition-transform duration-300',
         checked ? 'translate-x-5 rtl:-translate-x-5' : 'translate-x-0.5 rtl:-translate-x-0.5',
         loading ? 'animate-pulse' : '',
       ].join(' ')} />
@@ -101,9 +101,9 @@ function ProviderRow({
   })
 
   const statusMap: Record<string, { label: string; color: string; dot: string }> = {
-    PENDING: { label: 'قيد المراجعة', color: 'bg-amber-500/10 text-amber-600', dot: 'bg-amber-500' },
-    APPROVED: { label: 'معتمدة', color: 'bg-emerald-500/10 text-emerald-600', dot: 'bg-emerald-500' },
-    REJECTED: { label: 'مرفوضة', color: 'bg-rose-500/10 text-rose-600', dot: 'bg-rose-500' },
+    PENDING: { label: 'قيد المراجعة', color: 'bg-warning/10 text-warning', dot: 'bg-warning' },
+    APPROVED: { label: 'معتمدة', color: 'bg-success/10 text-success', dot: 'bg-success' },
+    REJECTED: { label: 'مرفوضة', color: 'bg-destructive/10 text-destructive', dot: 'bg-destructive' },
     SUSPENDED: { label: 'موقوفة', color: 'bg-muted text-muted-foreground', dot: 'bg-muted-foreground/50' },
   }
   const statusInfo = statusMap[provider.providerStatus] || { label: provider.providerStatus, color: 'bg-muted text-muted-foreground', dot: 'bg-muted-foreground/50' }
@@ -121,14 +121,14 @@ function ProviderRow({
             {provider.email} · {formattedDate}
           </p>
           {provider.providerStatus === 'REJECTED' && rejectionReason && (
-            <p className="mt-1 text-xs text-rose-600 dark:text-rose-400 font-medium">
+            <p className="mt-1 text-xs text-destructive font-medium">
               <span className="font-bold">سبب الرفض: </span>
               {rejectionReason}
             </p>
           )}
         </div>
       </div>
-      <div className="flex items-center justify-between sm:justify-end gap-3 pt-2 sm:pt-0 border-t sm:border-t-0 border-border/50">
+      <div className="flex items-center justify-between sm:justify-end gap-3 pt-2 sm:pt-0 border-t sm:border-t-0 border-border">
         {/* Status: dot on mobile, full badge on sm+ */}
         <span className={`inline-flex sm:hidden size-2.5 rounded-full shrink-0 ${statusInfo.dot}`} title={statusInfo.label} />
         <span className={`hidden sm:inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold ${statusInfo.color}`}>
@@ -136,8 +136,8 @@ function ProviderRow({
         </span>
         {provider.providerStatus === 'PENDING' ? (
           <div className="flex items-center gap-2">
-            <Button size="sm" variant="outline" onClick={onReject} disabled={isActioning} className="h-8 text-rose-600 hover:bg-rose-50 hover:text-rose-700 border-rose-200">رفض</Button>
-            <Button size="sm" onClick={onApprove} disabled={isActioning} className="h-8 bg-emerald-600 hover:bg-emerald-700 text-white">قبول</Button>
+            <Button size="sm" variant="outline" onClick={onReject} disabled={isActioning} className="h-8 text-destructive hover:bg-destructive/5 hover:text-destructive border-destructive/30">رفض</Button>
+            <Button size="sm" onClick={onApprove} disabled={isActioning} className="h-8 bg-success hover:bg-success/90 text-success-foreground">قبول</Button>
           </div>
         ) : (
           <div className="flex items-center gap-2">
@@ -200,7 +200,7 @@ function CategoryRow({
       {/* Status badge */}
       <Badge
         variant={cat.isActive ? 'secondary' : 'outline'}
-        className={cat.isActive ? 'text-emerald-600 dark:text-emerald-400' : 'text-muted-foreground'}
+        className={cat.isActive ? 'text-success' : 'text-muted-foreground'}
       >
         {cat.isActive ? 'نشط' : 'غير نشط'}
       </Badge>
@@ -348,7 +348,7 @@ function ServiceRow({
       {/* Status badge */}
       <Badge
         variant={service.isActive ? 'secondary' : 'outline'}
-        className={service.isActive ? 'text-emerald-600 dark:text-emerald-400' : 'text-muted-foreground'}
+        className={service.isActive ? 'text-success' : 'text-muted-foreground'}
       >
         {service.isActive ? 'نشط' : 'غير نشط'}
       </Badge>
@@ -883,7 +883,7 @@ export function AdminManagement({ kind }: { kind: Kind }) {
         <div className="fixed inset-0 z-50 grid place-items-center bg-foreground/30 p-4 animate-in fade-in">
           <Card className="w-full max-w-md shadow-2xl">
             <CardHeader className="flex-row items-center justify-between pb-2">
-              <CardTitle className="text-base font-bold text-rose-600">رفض طلب الخبيرة</CardTitle>
+              <CardTitle className="text-base font-bold text-destructive">رفض طلب الخبيرة</CardTitle>
               <Button variant="ghost" size="icon" onClick={() => setRejectingProv(null)} aria-label="إغلاق">
                 <X />
               </Button>
@@ -894,7 +894,7 @@ export function AdminManagement({ kind }: { kind: Kind }) {
               </p>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-foreground">سبب الرفض <span className="text-rose-500">*</span></label>
+                <label className="text-xs font-semibold text-foreground">سبب الرفض <span className="text-destructive">*</span></label>
                 <textarea
                   rows={3}
                   value={rejectionReasonInput}
@@ -918,7 +918,7 @@ export function AdminManagement({ kind }: { kind: Kind }) {
                     handleRejectProvider(rejectingProv.id, trimmed)
                     setRejectingProv(null)
                   }}
-                  className="bg-rose-600 hover:bg-rose-700 text-white"
+                  className="bg-destructive hover:bg-destructive/90 text-destructive-foreground"
                 >
                   تأكيد الرفض
                 </Button>

@@ -322,7 +322,7 @@ export function RegistrationWizard() {
                 </div>
 
                 <span
-                  className={`hidden text-[10px] font-semibold sm:block ${isActive
+                  className={`hidden text-2xs font-semibold sm:block ${isActive
                     ? 'text-primary'
                     : 'text-muted-foreground'
                     }`}
@@ -366,15 +366,15 @@ export function RegistrationWizard() {
                     })
                   }
                   placeholder="example@alulabeauty.sa"
-                  className={`w-full rounded-2xl border bg-card py-3.5 ps-10 pe-4 text-xs placeholder:text-muted-foreground focus:border-primary focus:outline-none ${errors.email
-                    ? 'border-rose-500'
+                  className={`w-full rounded-2xl border bg-card py-3.5 ps-10 pe-4 text-xs placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none ${errors.email
+                    ? 'border-destructive'
                     : 'border-border'
                     }`}
                 />
               </div>
 
               {errors.email && (
-                <p className="mt-1 text-xs text-rose-500">
+                <p className="mt-1 text-xs text-destructive">
                   {errors.email}
                 </p>
               )}
@@ -397,8 +397,8 @@ export function RegistrationWizard() {
                     })
                   }
                   placeholder="٨ أحرف على الأقل"
-                  className={`w-full rounded-2xl border bg-card py-3.5 ps-10 pe-12 text-xs placeholder:text-muted-foreground focus:border-primary focus:outline-none ${errors.password
-                    ? 'border-rose-500'
+                  className={`w-full rounded-2xl border bg-card py-3.5 ps-10 pe-12 text-xs placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none ${errors.password
+                    ? 'border-destructive'
                     : 'border-border'
                     }`}
                 />
@@ -419,7 +419,7 @@ export function RegistrationWizard() {
               </div>
 
               {errors.password && (
-                <p className="mt-1 text-xs text-rose-500">
+                <p className="mt-1 text-xs text-destructive">
                   {errors.password}
                 </p>
               )}
@@ -442,8 +442,8 @@ export function RegistrationWizard() {
                     })
                   }
                   placeholder="أعيدي كتابة كلمة المرور"
-                  className={`w-full rounded-2xl border bg-card py-3.5 ps-10 pe-12 text-xs placeholder:text-muted-foreground focus:border-primary focus:outline-none ${errors.confirmPassword
-                    ? 'border-rose-500'
+                  className={`w-full rounded-2xl border bg-card py-3.5 ps-10 pe-12 text-xs placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none ${errors.confirmPassword
+                    ? 'border-destructive'
                     : 'border-border'
                     }`}
                 />
@@ -464,7 +464,7 @@ export function RegistrationWizard() {
               </div>
 
               {errors.confirmPassword && (
-                <p className="mt-1 text-xs text-rose-500">
+                <p className="mt-1 text-xs text-destructive">
                   {errors.confirmPassword}
                 </p>
               )}
@@ -491,15 +491,15 @@ export function RegistrationWizard() {
                     })
                   }
                   placeholder="الاسم الثلاثي أو الرباعي"
-                  className={`w-full rounded-2xl border bg-card py-3.5 ps-10 pe-4 text-xs placeholder:text-muted-foreground focus:border-primary focus:outline-none ${errors.name
-                    ? 'border-rose-500'
+                  className={`w-full rounded-2xl border bg-card py-3.5 ps-10 pe-4 text-xs placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none ${errors.name
+                    ? 'border-destructive'
                     : 'border-border'
                     }`}
                 />
               </div>
 
               {errors.name && (
-                <p className="mt-1 text-xs text-rose-500">
+                <p className="mt-1 text-xs text-destructive">
                   {errors.name}
                 </p>
               )}
@@ -524,15 +524,15 @@ export function RegistrationWizard() {
                     })
                   }
                   placeholder="0555123456"
-                  className={`w-full rounded-2xl border bg-card py-3.5 ps-10 pe-4 text-xs placeholder:text-muted-foreground focus:border-primary focus:outline-none ${errors.phone
-                    ? 'border-rose-500'
+                  className={`w-full rounded-2xl border bg-card py-3.5 ps-10 pe-4 text-xs placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none ${errors.phone
+                    ? 'border-destructive'
                     : 'border-border'
                     }`}
                 />
               </div>
 
               {errors.phone && (
-                <p className="mt-1 text-xs text-rose-500">
+                <p className="mt-1 text-xs text-destructive">
                   {errors.phone}
                 </p>
               )}
@@ -552,14 +552,14 @@ export function RegistrationWizard() {
                   })
                 }
                 placeholder="تحدثي عن تخصصك وخبرتك في مجال التجميل..."
-                className={`w-full resize-none rounded-2xl border bg-card p-4 text-xs placeholder:text-muted-foreground focus:border-primary focus:outline-none ${errors.bio
-                  ? 'border-rose-500'
+                className={`w-full resize-none rounded-2xl border bg-card p-4 text-xs placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none ${errors.bio
+                  ? 'border-destructive'
                   : 'border-border'
                   }`}
               />
 
               {errors.bio && (
-                <p className="mt-1 text-xs text-rose-500">
+                <p className="mt-1 text-xs text-destructive">
                   {errors.bio}
                 </p>
               )}
@@ -625,7 +625,7 @@ export function RegistrationWizard() {
               )}
 
               {errors.city && (
-                <p className="mt-2 text-xs text-rose-500">
+                <p className="mt-2 text-xs text-destructive">
                   {errors.city}
                 </p>
               )}
@@ -663,7 +663,7 @@ export function RegistrationWizard() {
               </label>
 
               {errors.terms && (
-                <p className="text-xs text-rose-500 font-semibold">{errors.terms}</p>
+                <p className="text-xs text-destructive font-semibold">{errors.terms}</p>
               )}
             </div>
 

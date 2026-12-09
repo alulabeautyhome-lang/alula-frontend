@@ -110,7 +110,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           </button>
           <div>
             <p className="font-serif text-xl font-bold text-primary">العلا بيوتي هوم</p>
-            <p className="hidden text-[11px] text-muted-foreground sm:block">لوحة إدارة المنصة</p>
+            <p className="hidden text-2xs text-muted-foreground sm:block">لوحة إدارة المنصة</p>
           </div>
         </div>
 
@@ -129,7 +129,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             </span>
             <div className="hidden sm:block">
               <p className="text-sm font-semibold">{user.name}</p>
-              <p className="text-[11px] text-muted-foreground">مسؤول النظام (أدمن)</p>
+              <p className="text-2xs text-muted-foreground">مسؤول النظام (أدمن)</p>
             </div>
             <button
               onClick={logout}

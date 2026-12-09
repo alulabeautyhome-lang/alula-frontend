@@ -26,7 +26,7 @@ export function WorkingHoursForm({ workingHours, onUpdateDay }: WorkingHoursForm
             className={`flex flex-wrap items-center justify-between gap-4 rounded-2xl border p-4 transition-all ${
               day.isWorking
                 ? 'border-border bg-card'
-                : 'border-border/60 bg-muted/40 text-muted-foreground'
+                : 'border-border bg-muted/40 text-muted-foreground'
             }`}
           >
             {/* Day name & toggle */}
@@ -35,7 +35,7 @@ export function WorkingHoursForm({ workingHours, onUpdateDay }: WorkingHoursForm
                 type="button"
                 onClick={() => onUpdateDay(day.dayIndex, { isWorking: !day.isWorking })}
                 className={`grid size-6 place-items-center rounded-lg border transition-colors ${
-                  day.isWorking ? 'border-emerald-500 bg-emerald-500 text-white' : 'border-border bg-card'
+                  day.isWorking ? 'border-success bg-success text-success-foreground' : 'border-border bg-card'
                 }`}
               >
                 {day.isWorking && <Check className="size-4" strokeWidth={3} />}
@@ -44,7 +44,7 @@ export function WorkingHoursForm({ workingHours, onUpdateDay }: WorkingHoursForm
                 {day.dayName}
               </span>
               {!day.isWorking && (
-                <span className="text-[10px] font-semibold text-rose-500 bg-rose-50 px-2 py-0.5 rounded-full">
+                <span className="text-2xs font-semibold text-destructive bg-destructive/5 px-2 py-0.5 rounded-full">
                   إجازة
                 </span>
               )}

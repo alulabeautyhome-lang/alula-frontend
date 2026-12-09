@@ -231,7 +231,7 @@ export default function ProviderServicesPage() {
         )}
 
         {successMsg && (
-          <div className="mb-6 flex items-center gap-3 rounded-2xl border border-emerald-500/20 bg-emerald-500/10 p-4 text-sm text-emerald-600">
+          <div className="mb-6 flex items-center gap-3 rounded-2xl border border-success/20 bg-success/10 p-4 text-sm text-success">
             <CheckCircle2 className="size-5 shrink-0" />
             <span>{successMsg}</span>
           </div>
@@ -256,7 +256,7 @@ export default function ProviderServicesPage() {
                   key={pService.id}
                   className={`flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 rounded-2xl border p-5 transition-all ${pService.isActive
                     ? 'border-border bg-background/60 hover:border-primary/40'
-                    : 'border-border/60 bg-muted/20 opacity-75'
+                    : 'border-border bg-muted/20 opacity-75'
                     }`}
                 >
                   <div className="space-y-1.5 flex-1 min-w-0">
@@ -266,14 +266,14 @@ export default function ProviderServicesPage() {
                         {name}
                       </h4>
                       {categoryName && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-0.5 text-[10px] font-semibold text-primary">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-0.5 text-2xs font-semibold text-primary">
                           <Tag className="size-3" />
                           {categoryName}
                         </span>
                       )}
                       <span
-                        className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${pService.isActive
-                          ? 'bg-emerald-500/10 text-emerald-600'
+                        className={`rounded-full px-2.5 py-0.5 text-2xs font-bold ${pService.isActive
+                          ? 'bg-success/10 text-success'
                           : 'bg-muted text-muted-foreground'
                           }`}
                       >
@@ -301,7 +301,7 @@ export default function ProviderServicesPage() {
                   </div>
 
                   {/* Actions */}
-                  <div className="flex items-center gap-2 w-full sm:w-auto justify-end border-t sm:border-t-0 border-border/60 pt-3 sm:pt-0">
+                  <div className="flex items-center gap-2 w-full sm:w-auto justify-end border-t sm:border-t-0 border-border pt-3 sm:pt-0">
                     <button
                       type="button"
                       onClick={() => handleOpenEditModal(pService)}
@@ -318,7 +318,7 @@ export default function ProviderServicesPage() {
                       disabled={togglingId === pService.id}
                       className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors ${pService.isActive
                         ? 'bg-destructive/10 text-destructive hover:bg-destructive/20'
-                        : 'bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20'
+                        : 'bg-success/10 text-success hover:bg-success/20'
                         }`}
                     >
                       {togglingId === pService.id ? (
@@ -360,7 +360,7 @@ export default function ProviderServicesPage() {
 
       {/* ── Add / Edit Modal Overlay ─────────────────────────────────── */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-foreground/50 backdrop-blur-sm animate-in fade-in duration-200">
           <div className="w-full max-w-md rounded-3xl border border-border bg-card p-6 shadow-xl space-y-5 animate-in zoom-in-95 duration-200">
             {/* Modal Header */}
             <div className="flex items-center justify-between border-b border-border pb-4">
@@ -404,7 +404,7 @@ export default function ProviderServicesPage() {
                     required
                     value={formData.serviceId}
                     onChange={(e) => setFormData({ ...formData, serviceId: e.target.value })}
-                    className="w-full rounded-xl border border-border bg-background p-3 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-colors"
+                    className="w-full rounded-xl border border-border bg-background p-3 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-colors"
                   >
                     <option value="" disabled>
                       -- اختر خدمة من القائمة --
@@ -436,7 +436,7 @@ export default function ProviderServicesPage() {
                     placeholder="مثال: 150"
                     value={formData.price}
                     onChange={(e) => setFormData({ ...formData, price: e.target.value })}
-                    className="w-full rounded-xl border border-border bg-background p-3 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-colors pl-12"
+                    className="w-full rounded-xl border border-border bg-background p-3 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-colors pl-12"
                   />
                   <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-muted-foreground pointer-events-none">
                     ر.س
@@ -458,7 +458,7 @@ export default function ProviderServicesPage() {
                     placeholder="مثال: 45"
                     value={formData.duration}
                     onChange={(e) => setFormData({ ...formData, duration: e.target.value })}
-                    className="w-full rounded-xl border border-border bg-background p-3 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-colors pl-16"
+                    className="w-full rounded-xl border border-border bg-background p-3 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-colors pl-16"
                   />
                   <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-muted-foreground pointer-events-none">
                     دقيقة

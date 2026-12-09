@@ -98,7 +98,7 @@ export default function ProviderCalendarPage() {
   return (
     <div className="space-y-6 animate-fade-in pb-20">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-border/80 pb-6">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-border pb-6">
         <div>
           <h1 className="font-serif text-3xl font-bold text-foreground">أوقات العمل الأسبوعية</h1>
           <p className="text-xs sm:text-sm text-muted-foreground mt-1">
@@ -116,7 +116,7 @@ export default function ProviderCalendarPage() {
       </div>
 
       {error && (
-        <div className="rounded-2xl border border-rose-300 bg-rose-50 dark:bg-rose-950/30 px-4 py-3 text-sm text-rose-700 dark:text-rose-400">
+        <div className="rounded-2xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
           {error}
         </div>
       )}
@@ -149,14 +149,14 @@ export default function ProviderCalendarPage() {
                   }`}
                 >
                   <span
-                    className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow-md transition-all duration-300 ${
+                    className={`absolute top-0.5 h-6 w-6 rounded-full bg-card shadow-md transition-all duration-300 ${
                       day.isActive ? 'translate-x-[1.75rem] rtl:-translate-x-[1.75rem]' : 'translate-x-0.5 rtl:-translate-x-0.5'
                     }`}
                   />
-                  <span className={`absolute text-[9px] font-bold transition-opacity ${day.isActive ? 'right-2 text-white opacity-100' : 'opacity-0'}`}>
+                  <span className={`absolute text-2xs font-bold transition-opacity ${day.isActive ? 'right-2 text-primary-foreground opacity-100' : 'opacity-0'}`}>
                     ON
                   </span>
-                  <span className={`absolute text-[9px] font-bold text-muted-foreground transition-opacity ${!day.isActive ? 'left-2 opacity-100' : 'opacity-0'}`}>
+                  <span className={`absolute text-2xs font-bold text-muted-foreground transition-opacity ${!day.isActive ? 'left-2 opacity-100' : 'opacity-0'}`}>
                     OFF
                   </span>
                 </button>
@@ -173,7 +173,7 @@ export default function ProviderCalendarPage() {
                         type="time"
                         value={day.startTime ?? '09:00'}
                         onChange={e => updateTime(day.dayOfWeek, 'startTime', e.target.value)}
-                        className="rounded-xl border border-border bg-background px-3 py-1.5 text-sm focus:border-primary focus:outline-none"
+                        className="rounded-xl border border-border bg-background px-3 py-1.5 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none"
                       />
                     </div>
                     <div className="flex items-center gap-2">
@@ -182,7 +182,7 @@ export default function ProviderCalendarPage() {
                         type="time"
                         value={day.endTime ?? '17:00'}
                         onChange={e => updateTime(day.dayOfWeek, 'endTime', e.target.value)}
-                        className="rounded-xl border border-border bg-background px-3 py-1.5 text-sm focus:border-primary focus:outline-none"
+                        className="rounded-xl border border-border bg-background px-3 py-1.5 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none"
                       />
                     </div>
                   </div>

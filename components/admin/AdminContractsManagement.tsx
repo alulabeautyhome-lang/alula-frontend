@@ -308,7 +308,7 @@ export function AdminContractsManagement() {
       ) : (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {filteredContracts.map((contract) => (
-            <Card key={contract.id} className="flex flex-col justify-between border-border/80 transition-all hover:shadow-md">
+            <Card key={contract.id} className="flex flex-col justify-between border-border transition-all hover:shadow-md">
               <CardHeader className="pb-3">
                 <div className="flex items-start justify-between gap-2">
                   <div className="space-y-1">
@@ -326,7 +326,7 @@ export function AdminContractsManagement() {
               </CardHeader>
 
               <CardContent className="space-y-4 flex-1 flex flex-col justify-between">
-                <div className="space-y-2 text-xs text-muted-foreground bg-muted/40 p-3 rounded-xl border border-border/60">
+                <div className="space-y-2 text-xs text-muted-foreground bg-muted/40 p-3 rounded-xl border border-border">
                   <div className="flex items-center justify-between">
                     <span className="flex items-center gap-1">
                       <Calendar className="size-3.5 text-primary" />
@@ -389,7 +389,7 @@ export function AdminContractsManagement() {
 
       {/* 1. Modal Create Contract */}
       {isCreateModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-foreground/60 backdrop-blur-xs animate-in fade-in">
           <div className="w-full max-w-md bg-card rounded-2xl border border-border shadow-2xl overflow-hidden">
             <div className="flex items-center justify-between border-b border-border p-5">
               <div className="flex items-center gap-2">
@@ -410,7 +410,7 @@ export function AdminContractsManagement() {
             <form onSubmit={handleCreateSubmit} className="p-5 space-y-4">
               <div className="space-y-2">
                 <label className="text-xs font-bold text-foreground">
-                  عنوان العقد <span className="text-rose-500">*</span>
+                  عنوان العقد <span className="text-destructive">*</span>
                 </label>
                 <Input
                   type="text"
@@ -424,7 +424,7 @@ export function AdminContractsManagement() {
 
               <div className="space-y-2">
                 <label className="text-xs font-bold text-foreground">
-                  تاريخ سريان / بدء العقد <span className="text-rose-500">*</span>
+                  تاريخ سريان / بدء العقد <span className="text-destructive">*</span>
                 </label>
                 <Input
                   type="date"
@@ -437,7 +437,7 @@ export function AdminContractsManagement() {
 
               <div className="space-y-2">
                 <label className="text-xs font-bold text-foreground">
-                  ملف العقد بصيغة (PDF) <span className="text-rose-500">*</span>
+                  ملف العقد بصيغة (PDF) <span className="text-destructive">*</span>
                 </label>
                 <input
                   type="file"
@@ -483,7 +483,7 @@ export function AdminContractsManagement() {
 
       {/* 2. Modal Send Contract */}
       {selectedContractForSend && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-foreground/60 backdrop-blur-xs animate-in fade-in">
           <div className="w-full max-w-md bg-card rounded-2xl border border-border shadow-2xl overflow-hidden">
             <div className="flex items-center justify-between border-b border-border p-5">
               <div className="flex items-center gap-2">
@@ -508,7 +508,7 @@ export function AdminContractsManagement() {
 
             <form onSubmit={handleSendSubmit} className="p-5 space-y-4">
               {sendError && (
-                <div className="flex items-center gap-2 p-3 text-xs font-medium text-rose-600 bg-rose-50 border border-rose-200 rounded-xl dark:bg-rose-950/40 dark:border-rose-900/60 dark:text-rose-400">
+                <div className="flex items-center gap-2 p-3 text-xs font-medium text-destructive bg-destructive/5 border border-destructive/30 rounded-xl">
                   <AlertCircle className="size-4 shrink-0" />
                   <span>{sendError}</span>
                 </div>
@@ -516,7 +516,7 @@ export function AdminContractsManagement() {
 
               <div className="space-y-2">
                 <label className="text-xs font-bold text-foreground">
-                  اختر الخبيرة <span className="text-rose-500">*</span>
+                  اختر الخبيرة <span className="text-destructive">*</span>
                 </label>
                 {loadingProviders ? (
                   <div className="flex items-center gap-2 text-xs text-muted-foreground p-3 border rounded-xl">
@@ -579,7 +579,7 @@ export function AdminContractsManagement() {
 
       {/* 3. Modal Recipients & Signatures */}
       {selectedContractForRecipients && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-foreground/60 backdrop-blur-xs animate-in fade-in">
           <div className="w-full max-w-2xl bg-card rounded-2xl border border-border shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
             <div className="flex items-center justify-between border-b border-border p-5">
               <div className="flex items-center gap-2">
@@ -625,7 +625,7 @@ export function AdminContractsManagement() {
                         <div className="flex items-center gap-2">
                           <p className="font-bold text-sm text-foreground">{rec.user?.name || 'خبيرة'}</p>
                           {rec.user?.providerStatus && (
-                            <Badge variant="outline" className="text-[10px] py-0">
+                            <Badge variant="outline" className="text-2xs py-0">
                               {rec.user.providerStatus}
                             </Badge>
                           )}
@@ -634,7 +634,7 @@ export function AdminContractsManagement() {
                         {rec.user?.phone && (
                           <p className="text-xs text-muted-foreground">{rec.user.phone}</p>
                         )}
-                        <p className="text-[11px] text-muted-foreground/80">
+                        <p className="text-2xs text-muted-foreground/80">
                           تاريخ الإرسال: {formatBookingDate(rec.createdAt)}
                         </p>
                       </div>
@@ -660,7 +660,7 @@ export function AdminContractsManagement() {
 
       {/* 4. Modal View Specific Provider Signature */}
       {selectedRecipientSignature && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-foreground/60 backdrop-blur-xs animate-in fade-in">
           <div className="w-full max-w-md bg-card rounded-2xl border border-border shadow-2xl overflow-hidden">
             <div className="flex items-center justify-between border-b border-border p-5">
               <div className="flex items-center gap-2">
@@ -691,40 +691,40 @@ export function AdminContractsManagement() {
                   </p>
                 </div>
               ) : selectedRecipientSignature.error ? (
-                <div className="rounded-xl bg-amber-50 dark:bg-amber-950/30 p-4 border border-amber-200 dark:border-amber-900/50 text-center space-y-2">
-                  <AlertCircle className="size-8 text-amber-600 mx-auto" />
-                  <p className="text-sm font-semibold text-amber-800 dark:text-amber-300">
+                <div className="rounded-xl bg-warning/5 p-4 border border-warning/30 text-center space-y-2">
+                  <AlertCircle className="size-8 text-warning mx-auto" />
+                  <p className="text-sm font-semibold text-warning">
                     {selectedRecipientSignature.error}
                   </p>
-                  <p className="text-xs text-amber-700/80 dark:text-amber-400">
+                  <p className="text-xs text-warning/80">
                     لم يكتمل توقيع هذا العقد من قِبل الخبيرة بعد.
                   </p>
                 </div>
               ) : selectedRecipientSignature.signature ? (
                 <div className="space-y-4">
-                  <div className="rounded-xl bg-emerald-50 dark:bg-emerald-950/30 p-3.5 border border-emerald-200 dark:border-emerald-900/50 flex items-center gap-2.5 text-emerald-800 dark:text-emerald-300">
-                    <CheckCircle2 className="size-5 shrink-0 text-emerald-600" />
+                  <div className="rounded-xl bg-success/5 p-3.5 border border-success/30 flex items-center gap-2.5 text-success">
+                    <CheckCircle2 className="size-5 shrink-0 text-success" />
                     <span className="text-xs font-semibold">
                       العقد موقّع رسمياً ومقبول إلكترونياً
                     </span>
                   </div>
 
                   <div className="space-y-2.5 text-xs text-muted-foreground bg-muted/40 p-4 rounded-xl border border-border">
-                    <div className="flex items-center justify-between border-b border-border/50 pb-2">
+                    <div className="flex items-center justify-between border-b border-border pb-2">
                       <span>الاسم الكامل للتوقيع:</span>
                       <span className="font-bold text-foreground">
                         {selectedRecipientSignature.signature.fullName}
                       </span>
                     </div>
-                    <div className="flex items-center justify-between border-b border-border/50 pb-2">
+                    <div className="flex items-center justify-between border-b border-border pb-2">
                       <span>رقم الهوية الوطنية / الإقامة:</span>
                       <span className="font-mono font-semibold text-foreground">
                         {selectedRecipientSignature.signature.identityNumber}
                       </span>
                     </div>
-                    <div className="flex items-center justify-between border-b border-border/50 pb-2">
+                    <div className="flex items-center justify-between border-b border-border pb-2">
                       <span>إقرار القبول والموافقة:</span>
-                      <span className="font-semibold text-emerald-600 flex items-center gap-1">
+                      <span className="font-semibold text-success flex items-center gap-1">
                         <Check className="size-3.5" />
                         تم القبول
                       </span>
@@ -743,7 +743,7 @@ export function AdminContractsManagement() {
                   {selectedRecipientSignature.signature.signedPdfUrl && (
                     <Button
                       variant="default"
-                      className="w-full gap-2 bg-emerald-600 hover:bg-emerald-700 text-white"
+                      className="w-full gap-2 bg-success hover:bg-success/90 text-success-foreground"
                       onClick={() =>
                         window.open(
                           getFileUrl(selectedRecipientSignature.signature?.signedPdfUrl),

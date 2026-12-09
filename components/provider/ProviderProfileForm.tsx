@@ -53,7 +53,7 @@ export function ProviderProfileForm({ provider, onSave }: ProviderProfileFormPro
           ) : (
             <User className="size-10 text-primary" />
           )}
-          <button className="absolute bottom-0 inset-x-0 bg-black/60 py-1 text-center text-[10px] text-white hover:bg-black/80">
+          <button className="absolute bottom-0 inset-x-0 bg-foreground/60 py-1 text-center text-2xs text-primary-foreground hover:bg-foreground/80">
             تغيير
           </button>
         </div>
@@ -61,7 +61,7 @@ export function ProviderProfileForm({ provider, onSave }: ProviderProfileFormPro
         <div className="flex-1 min-w-0 text-center sm:text-start">
           <div className="flex items-center gap-2">
             <h2 className="font-serif text-2xl font-bold">{provider.name}</h2>
-            <span className="rounded-full bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
+            <span className="rounded-full bg-success/10 border border-success/20 px-2.5 py-0.5 text-xs font-semibold text-success">
               معتمدة
             </span>
           </div>
@@ -109,7 +109,7 @@ export function ProviderProfileForm({ provider, onSave }: ProviderProfileFormPro
                   type="text"
                   value={name}
                   onChange={e => setName(e.target.value)}
-                  className="w-full rounded-2xl border border-border bg-card py-3.5 ps-10 pe-4 text-xs focus:border-primary focus:outline-none"
+                  className="w-full rounded-2xl border border-border bg-card py-3.5 ps-10 pe-4 text-xs focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none"
                 />
               </div>
             </div>
@@ -123,7 +123,7 @@ export function ProviderProfileForm({ provider, onSave }: ProviderProfileFormPro
                   dir="ltr"
                   value={phone}
                   onChange={e => setPhone(e.target.value)}
-                  className="w-full rounded-2xl border border-border bg-card py-3.5 ps-10 pe-4 text-xs focus:border-primary focus:outline-none"
+                  className="w-full rounded-2xl border border-border bg-card py-3.5 ps-10 pe-4 text-xs focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none"
                 />
               </div>
             </div>
@@ -137,7 +137,7 @@ export function ProviderProfileForm({ provider, onSave }: ProviderProfileFormPro
                   dir="ltr"
                   value={email}
                   onChange={e => setEmail(e.target.value)}
-                  className="w-full rounded-2xl border border-border bg-card py-3.5 ps-10 pe-4 text-xs focus:border-primary focus:outline-none"
+                  className="w-full rounded-2xl border border-border bg-card py-3.5 ps-10 pe-4 text-xs focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none"
                 />
               </div>
             </div>
@@ -150,7 +150,7 @@ export function ProviderProfileForm({ provider, onSave }: ProviderProfileFormPro
                   type="text"
                   value={experience}
                   onChange={e => setExperience(e.target.value)}
-                  className="w-full rounded-2xl border border-border bg-card py-3.5 ps-10 pe-4 text-xs focus:border-primary focus:outline-none"
+                  className="w-full rounded-2xl border border-border bg-card py-3.5 ps-10 pe-4 text-xs focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none"
                 />
               </div>
             </div>
@@ -162,7 +162,7 @@ export function ProviderProfileForm({ provider, onSave }: ProviderProfileFormPro
               rows={4}
               value={bio}
               onChange={e => setBio(e.target.value)}
-              className="w-full rounded-2xl border border-border bg-card p-4 text-xs focus:border-primary focus:outline-none resize-none"
+              className="w-full rounded-2xl border border-border bg-card p-4 text-xs focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none resize-none"
             />
           </div>
 
@@ -193,7 +193,7 @@ export function ProviderProfileForm({ provider, onSave }: ProviderProfileFormPro
                 <img src={img} alt={`عمل ${i + 1}`} className="h-full w-full object-cover" />
                 <button
                   onClick={() => setPortfolio(portfolio.filter((_, idx) => idx !== i))}
-                  className="absolute top-2 end-2 bg-rose-600 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                  className="absolute top-2 end-2 bg-destructive text-destructive-foreground rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
                 >
                   ✕
                 </button>

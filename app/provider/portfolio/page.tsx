@@ -139,7 +139,7 @@ export default function ProviderPortfolioPage() {
   return (
     <div className="space-y-8 animate-fade-in pb-20 max-w-6xl">
       {/* Top Banner & Header */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-border/80 pb-6">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-border pb-6">
         <div>
           <span className="text-xs font-bold text-primary tracking-widest uppercase flex items-center gap-2">
             <Sparkles className="size-4" />
@@ -177,14 +177,14 @@ export default function ProviderPortfolioPage() {
 
       {/* Notifications / Alerts */}
       {error && (
-        <div className="flex items-center gap-3 rounded-2xl border border-rose-300 bg-rose-50 dark:bg-rose-950/30 p-4 text-sm text-rose-700 dark:text-rose-400 animate-in fade-in">
+        <div className="flex items-center gap-3 rounded-2xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive animate-in fade-in">
           <AlertCircle className="size-5 shrink-0" />
           <span>{error}</span>
         </div>
       )}
 
       {success && (
-        <div className="flex items-center gap-3 rounded-2xl border border-emerald-300 bg-emerald-50 dark:bg-emerald-950/30 p-4 text-sm text-emerald-700 dark:text-emerald-400 animate-in fade-in">
+        <div className="flex items-center gap-3 rounded-2xl border border-success/30 bg-success/5 p-4 text-sm text-success animate-in fade-in">
           <CheckCircle2 className="size-5 shrink-0" />
           <span>{success}</span>
         </div>
@@ -292,7 +292,7 @@ export default function ProviderPortfolioPage() {
                 )}
 
                 {/* Dark Hover Overlay with Actions */}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-between p-4">
+                <div className="absolute inset-0 bg-gradient-to-t from-foreground/80 via-foreground/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-between p-4">
                   <div className="flex items-center justify-end gap-2">
                     <button
                       onClick={(e) => {
@@ -300,14 +300,14 @@ export default function ProviderPortfolioPage() {
                         setDeleteConfirmItem(item)
                       }}
                       title="حذف الصورة"
-                      className="rounded-full bg-rose-600/90 text-white p-2 hover:bg-rose-700 transition-colors shadow-sm"
+                      className="rounded-full bg-destructive/90 text-primary-foreground p-2 hover:bg-destructive/90 transition-colors shadow-sm"
                     >
                       <Trash2 className="size-4" />
                     </button>
                   </div>
 
                   <div className="flex items-center justify-between">
-                    <span className="inline-flex items-center gap-1.5 rounded-2xl bg-white/25 backdrop-blur-md text-white px-3.5 py-1.5 text-xs font-semibold shadow-xs">
+                    <span className="inline-flex items-center gap-1.5 rounded-2xl bg-card/25 backdrop-blur-md text-primary-foreground px-3.5 py-1.5 text-xs font-semibold shadow-xs">
                       <Eye className="size-4" />
                       تكبير الصورة
                     </span>
@@ -323,7 +323,7 @@ export default function ProviderPortfolioPage() {
       {previewItem && (
         <div
           onClick={() => setPreviewItem(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-8 bg-black/90 backdrop-blur-md animate-in fade-in"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-8 bg-foreground/90 backdrop-blur-md animate-in fade-in"
         >
           <div
             onClick={(e) => e.stopPropagation()}
@@ -331,13 +331,13 @@ export default function ProviderPortfolioPage() {
           >
             <button
               onClick={() => setPreviewItem(null)}
-              className="absolute -top-12 end-0 rounded-full bg-white/20 text-white p-2.5 hover:bg-white/40 transition-colors shadow-lg"
+              className="absolute -top-12 end-0 rounded-full bg-card/20 text-primary-foreground p-2.5 hover:bg-card/40 transition-colors shadow-lg"
               title="إغلاق"
             >
               <X className="size-6" />
             </button>
 
-            <div className="overflow-hidden rounded-3xl border border-white/20 bg-black/40 shadow-2xl p-2 max-h-[85vh] flex items-center justify-center">
+            <div className="overflow-hidden rounded-3xl border border-card/20 bg-foreground/40 shadow-2xl p-2 max-h-[85vh] flex items-center justify-center">
               {previewItem.imageUrl && (
                 <img
                   src={previewItem.imageUrl}
@@ -352,10 +352,10 @@ export default function ProviderPortfolioPage() {
 
       {/* Delete Confirmation Modal */}
       {deleteConfirmItem && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-foreground/60 backdrop-blur-xs animate-in fade-in">
           <div className="w-full max-w-md rounded-3xl bg-card border border-border p-6 shadow-2xl space-y-5 animate-in zoom-in-95">
             <div className="flex items-start gap-4">
-              <div className="rounded-2xl bg-rose-500/10 p-3 text-rose-600 shrink-0">
+              <div className="rounded-2xl bg-destructive/10 p-3 text-destructive shrink-0">
                 <Trash2 className="size-6" />
               </div>
               <div>
@@ -391,7 +391,7 @@ export default function ProviderPortfolioPage() {
               <button
                 onClick={handleDeleteConfirm}
                 disabled={deletingId !== null}
-                className="inline-flex items-center gap-2 rounded-2xl bg-rose-600 px-5 py-2.5 text-xs font-bold text-white hover:bg-rose-700 shadow-md transition-all disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-2xl bg-destructive px-5 py-2.5 text-xs font-bold text-destructive-foreground hover:bg-destructive/90 shadow-md transition-all disabled:opacity-50"
               >
                 {deletingId ? <Loader2 className="size-4 animate-spin" /> : <Trash2 className="size-4" />}
                 {deletingId ? 'جاري الحذف...' : 'حذف الصورة'}

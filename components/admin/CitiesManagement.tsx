@@ -33,11 +33,11 @@ function ToggleSwitch({ checked, loading, onChange, label }: {
       onClick={onChange}
       className={[
         'relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50',
-        checked ? 'bg-emerald-500 dark:bg-emerald-600' : 'bg-muted-foreground/30',
+        checked ? 'bg-success' : 'bg-muted-foreground/30',
       ].join(' ')}
     >
       <span className={[
-        'pointer-events-none block h-4 w-4 rounded-full bg-white shadow-md ring-0 transition-transform duration-300',
+        'pointer-events-none block h-4 w-4 rounded-full bg-card shadow-md ring-0 transition-transform duration-300',
         checked ? 'translate-x-5 rtl:-translate-x-5' : 'translate-x-0.5 rtl:-translate-x-0.5',
         loading ? 'animate-pulse' : '',
       ].join(' ')} />
@@ -88,7 +88,7 @@ function CityRow({
       {/* Status badge */}
       <Badge
         variant={city.isActive ? 'secondary' : 'outline'}
-        className={city.isActive ? 'text-emerald-600 dark:text-emerald-400' : 'text-muted-foreground'}
+        className={city.isActive ? 'text-success' : 'text-muted-foreground'}
       >
         {city.isActive ? 'نشطة' : 'غير نشطة'}
       </Badge>

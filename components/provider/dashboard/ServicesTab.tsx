@@ -134,7 +134,7 @@ export function ServicesTab() {
       </div>
 
       {successMsg && (
-        <div className="p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-emerald-600 flex items-center gap-3">
+        <div className="p-4 bg-success/10 border border-success/20 rounded-xl text-success flex items-center gap-3">
           <CheckCircle2 className="size-5" />
           <span className="font-semibold text-sm">{successMsg}</span>
         </div>
@@ -153,7 +153,7 @@ export function ServicesTab() {
               <select
                 value={selectedCategoryId}
                 onChange={(e) => setSelectedCategoryId(e.target.value)}
-                className="w-full rounded-xl border border-border bg-background px-3 py-2.5 text-sm outline-none focus:border-primary transition-all"
+                className="w-full rounded-xl border border-border bg-background px-3 py-2.5 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
                 required
               >
                 <option value="">اختاري القسم...</option>
@@ -168,7 +168,7 @@ export function ServicesTab() {
               <select
                 value={selectedServiceId}
                 onChange={(e) => setSelectedServiceId(e.target.value)}
-                className="w-full rounded-xl border border-border bg-background px-3 py-2.5 text-sm outline-none focus:border-primary transition-all"
+                className="w-full rounded-xl border border-border bg-background px-3 py-2.5 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
                 required
                 disabled={!selectedCategoryId || allServices.length === 0}
               >
@@ -185,7 +185,7 @@ export function ServicesTab() {
                 type="number"
                 value={price}
                 onChange={(e) => setPrice(e.target.value)}
-                className="w-full rounded-xl border border-border bg-background px-3 py-2.5 text-sm outline-none focus:border-primary transition-all"
+                className="w-full rounded-xl border border-border bg-background px-3 py-2.5 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
                 required
                 min="0"
                 step="0.01"
@@ -198,7 +198,7 @@ export function ServicesTab() {
                 type="number"
                 value={duration}
                 onChange={(e) => setDuration(e.target.value)}
-                className="w-full rounded-xl border border-border bg-background px-3 py-2.5 text-sm outline-none focus:border-primary transition-all"
+                className="w-full rounded-xl border border-border bg-background px-3 py-2.5 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
                 required
                 min="5"
                 step="5"
@@ -238,14 +238,14 @@ export function ServicesTab() {
             <div
               key={item.id}
               className={`rounded-2xl border bg-background p-4 relative group transition-colors ${
-                item.isActive ? 'border-border hover:border-primary/50' : 'border-border/50 opacity-60'
+                item.isActive ? 'border-border hover:border-primary/50' : 'border-border opacity-60'
               }`}
             >
               {item.isActive && (
                 <div className="absolute top-4 left-4 opacity-0 group-hover:opacity-100 transition-opacity">
                   <button
                     onClick={() => handleDeactivateService(item.id)}
-                    className="p-1.5 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition-colors"
+                    className="p-1.5 bg-destructive/5 text-destructive rounded-lg hover:bg-destructive/10 transition-colors"
                     title="إيقاف الخدمة"
                   >
                     <Trash2 className="size-4" />

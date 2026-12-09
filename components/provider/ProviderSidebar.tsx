@@ -68,14 +68,14 @@ export function ProviderSidebar({ mobileOpen, onCloseMobile }: ProviderSidebarPr
         )
       })}
 
-      <div className="my-4 border-t border-border/60" />
+      <div className="my-4 border-t border-border" />
 
       <button
         onClick={() => {
           onClick?.()
           logout()
         }}
-        className="flex items-center gap-3.5 rounded-2xl px-4 py-3.5 text-sm font-semibold text-rose-600 transition-colors hover:bg-rose-50 dark:hover:bg-rose-950/30"
+        className="flex items-center gap-3.5 rounded-2xl px-4 py-3.5 text-sm font-semibold text-destructive transition-colors hover:bg-destructive/5"
       >
         <LogOut className="size-5" />
         <span>تسجيل الخروج</span>
@@ -86,7 +86,7 @@ export function ProviderSidebar({ mobileOpen, onCloseMobile }: ProviderSidebarPr
   return (
     <>
       {/* Desktop Fixed Sidebar */}
-      <aside className="hidden w-64 shrink-0 border-e border-border/80 bg-card lg:block">
+      <aside className="hidden w-64 shrink-0 border-e border-border bg-card lg:block">
         <div className="sticky top-20 flex h-[calc(100vh-5rem)] flex-col justify-between overflow-y-auto">
           {renderNav()}
         </div>
@@ -96,7 +96,7 @@ export function ProviderSidebar({ mobileOpen, onCloseMobile }: ProviderSidebarPr
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div
-            className="fixed inset-0 bg-black/50 backdrop-blur-xs transition-opacity"
+            className="fixed inset-0 bg-foreground/50 backdrop-blur-xs transition-opacity"
             onClick={onCloseMobile}
           />
           <div className="fixed inset-y-0 start-0 z-50 w-72 max-w-[80vw] bg-card border-e border-border shadow-2xl flex flex-col justify-between animate-in slide-in-from-start">

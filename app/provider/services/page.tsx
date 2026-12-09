@@ -45,20 +45,20 @@ function ServiceCard({
   return (
     <div
       className={`rounded-3xl border bg-card p-5 shadow-sm flex flex-col gap-3 transition-all ${
-        svc.isActive ? 'border-border' : 'border-border/50 opacity-60'
+        svc.isActive ? 'border-border' : 'border-border opacity-60'
       }`}
     >
       <div className="flex items-start justify-between gap-2">
         <div className="flex-1 min-w-0">
           <p className="font-bold text-sm text-foreground truncate">{svc.serviceName}</p>
-          <span className="inline-block mt-0.5 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
+          <span className="inline-block mt-0.5 rounded-full bg-primary/10 px-2 py-0.5 text-2xs font-semibold text-primary">
             {svc.categoryName}
           </span>
         </div>
         <span
-          className={`shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+          className={`shrink-0 rounded-full px-2.5 py-0.5 text-2xs font-bold ${
             svc.isActive
-              ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+              ? 'bg-success/10 text-success'
               : 'bg-muted text-muted-foreground'
           }`}
         >
@@ -95,8 +95,8 @@ function ServiceCard({
           onClick={() => onToggle(svc)}
           className={`flex-1 flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-semibold transition-colors ${
             svc.isActive
-              ? 'border border-rose-300 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30'
-              : 'border border-emerald-300 text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/30'
+              ? 'border border-destructive/30 text-destructive hover:bg-destructive/5'
+              : 'border border-success/30 text-success hover:bg-success/5'
           }`}
         >
           {svc.isActive ? (
@@ -204,7 +204,7 @@ function ServiceModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-foreground/50 backdrop-blur-sm p-4">
       <div className="w-full max-w-md rounded-3xl border border-border bg-card shadow-2xl animate-in fade-in slide-in-from-bottom-4">
         {/* Modal Header */}
         <div className="flex items-center justify-between border-b border-border px-6 py-4">
@@ -232,7 +232,7 @@ function ServiceModal({
                     value={selectedCategoryId}
                     onChange={e => handleCategoryChange(e.target.value)}
                     disabled={catLoading}
-                    className="w-full appearance-none rounded-xl border border-border bg-background px-4 py-2.5 text-sm focus:border-primary focus:outline-none disabled:opacity-60"
+                    className="w-full appearance-none rounded-xl border border-border bg-background px-4 py-2.5 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none disabled:opacity-60"
                     dir="rtl"
                   >
                     <option value="">
@@ -259,7 +259,7 @@ function ServiceModal({
                     value={selectedServiceId}
                     onChange={e => setSelectedServiceId(e.target.value)}
                     disabled={!selectedCategoryId}
-                    className="w-full appearance-none rounded-xl border border-border bg-background px-4 py-2.5 text-sm focus:border-primary focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="w-full appearance-none rounded-xl border border-border bg-background px-4 py-2.5 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed"
                     dir="rtl"
                   >
                     <option value="">
@@ -299,7 +299,7 @@ function ServiceModal({
               value={price}
               onChange={e => setPrice(e.target.value)}
               placeholder="مثال: 350"
-              className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm focus:border-primary focus:outline-none"
+              className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none"
             />
           </div>
 
@@ -310,7 +310,7 @@ function ServiceModal({
               <select
                 value={duration}
                 onChange={e => setDuration(e.target.value === '' ? '' : Number(e.target.value))}
-                className="w-full appearance-none rounded-xl border border-border bg-background px-4 py-2.5 text-sm focus:border-primary focus:outline-none"
+                className="w-full appearance-none rounded-xl border border-border bg-background px-4 py-2.5 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none"
                 dir="rtl"
               >
                 <option value="">— اختاري المدة —</option>
@@ -323,7 +323,7 @@ function ServiceModal({
           </div>
 
           {err && (
-            <p className="text-xs text-rose-600 bg-rose-50 dark:bg-rose-950/30 rounded-xl px-3 py-2">
+            <p className="text-xs text-destructive bg-destructive/5 rounded-xl px-3 py-2">
               {err}
             </p>
           )}
@@ -412,7 +412,7 @@ export default function ProviderServicesPage() {
   return (
     <div className="space-y-6 animate-fade-in pb-20">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-border/80 pb-6">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-border pb-6">
         <div>
           <h1 className="font-serif text-3xl font-bold text-foreground">خدماتي</h1>
           <p className="text-xs sm:text-sm text-muted-foreground mt-1">
@@ -430,7 +430,7 @@ export default function ProviderServicesPage() {
       </div>
 
       {error && (
-        <div className="rounded-2xl border border-rose-300 bg-rose-50 dark:bg-rose-950/30 px-4 py-3 text-sm text-rose-700 dark:text-rose-400 flex items-center justify-between">
+        <div className="rounded-2xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive flex items-center justify-between">
           <span>{error}</span>
           <button onClick={load} className="text-xs font-bold underline ms-4">
             إعادة المحاولة

@@ -112,7 +112,7 @@ export default function ProviderLocationPage() {
         )}
         
         {successMsg && (
-          <div className="mb-6 flex items-center gap-3 rounded-2xl border border-emerald-500/20 bg-emerald-500/10 p-4 text-sm text-emerald-600">
+          <div className="mb-6 flex items-center gap-3 rounded-2xl border border-success/20 bg-success/10 p-4 text-sm text-success">
             <CheckCircle2 className="size-5 shrink-0" />
             <span>{successMsg}</span>
           </div>
@@ -128,7 +128,7 @@ export default function ProviderLocationPage() {
               <div className="space-y-2">
                 <label className="text-sm font-medium">نمط تقديم الخدمة <span className="text-destructive">*</span></label>
                 <select
-                  className="w-full rounded-xl border border-border bg-background p-3 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none"
+                  className="w-full rounded-xl border border-border bg-background p-3 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none"
                   value={profile.serviceMode || 'SALON'}
                   onChange={(e) => setProfile({ ...profile, serviceMode: e.target.value as ServiceMode })}
                   required
@@ -145,7 +145,7 @@ export default function ProviderLocationPage() {
                   <label className="text-sm font-medium">اسم الصالون (إن وجد)</label>
                   <input
                     type="text"
-                    className="w-full rounded-xl border border-border bg-background p-3 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none"
+                    className="w-full rounded-xl border border-border bg-background p-3 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none"
                     value={profile.salonName || ''}
                     onChange={(e) => setProfile({ ...profile, salonName: e.target.value })}
                     placeholder="ادخلي اسم الصالون"
@@ -156,7 +156,7 @@ export default function ProviderLocationPage() {
               <div className="space-y-2">
                 <label className="text-sm font-medium">مدينة تقديم الخدمة <span className="text-destructive">*</span></label>
                 <select
-                  className="w-full rounded-xl border border-border bg-background p-3 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none"
+                  className="w-full rounded-xl border border-border bg-background p-3 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none"
                   value={profile.serviceCityId || ''}
                   onChange={(e) => setProfile({ ...profile, serviceCityId: e.target.value })}
                   required
@@ -195,7 +195,7 @@ export default function ProviderLocationPage() {
             <div className="space-y-2">
               <label className="text-sm font-medium">نبذة تعريفية (Bio)</label>
               <textarea
-                className="w-full rounded-xl border border-border bg-background p-3 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none min-h-[100px]"
+                className="w-full rounded-xl border border-border bg-background p-3 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none min-h-[100px]"
                 value={profile.bio || ''}
                 onChange={(e) => setProfile({ ...profile, bio: e.target.value })}
                 placeholder="تحدثي عن خبراتك وخدماتك..."

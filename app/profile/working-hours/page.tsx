@@ -114,9 +114,9 @@ function PremiumTimePicker({ label, icon: Icon, value, onChange }: ArabicTimePic
   const minutesList = ['00', '15', '30', '45']
 
   return (
-    <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-sm space-y-3">
+    <div className="rounded-2xl border border-border bg-card p-4 shadow-sm space-y-3">
       {/* Label & Active Preview Badge */}
-      <div className="flex items-center justify-between border-b border-border/40 pb-2.5">
+      <div className="flex items-center justify-between border-b border-border pb-2.5">
         <span className="flex items-center gap-2 text-xs font-semibold text-foreground">
           <Icon className="size-4 text-primary shrink-0" />
           {label}
@@ -130,7 +130,7 @@ function PremiumTimePicker({ label, icon: Icon, value, onChange }: ArabicTimePic
       <div className="flex items-center gap-2">
         {/* Hour Select */}
         <div className="flex-1 space-y-1">
-          <span className="text-[10px] font-medium text-muted-foreground block">الساعة</span>
+          <span className="text-2xs font-medium text-muted-foreground block">الساعة</span>
           <select
             value={hour}
             onChange={(e) => handleHourChange(e.target.value)}
@@ -148,7 +148,7 @@ function PremiumTimePicker({ label, icon: Icon, value, onChange }: ArabicTimePic
 
         {/* Minute Select */}
         <div className="flex-1 space-y-1">
-          <span className="text-[10px] font-medium text-muted-foreground block">الدقيقة</span>
+          <span className="text-2xs font-medium text-muted-foreground block">الدقيقة</span>
           <select
             value={minutesList.includes(minute) ? minute : minute}
             onChange={(e) => handleMinuteChange(e.target.value)}
@@ -164,7 +164,7 @@ function PremiumTimePicker({ label, icon: Icon, value, onChange }: ArabicTimePic
 
         {/* Segmented Period Toggle (صباحاً / مساءً) */}
         <div className="space-y-1">
-          <span className="text-[10px] font-medium text-muted-foreground block">الفترة</span>
+          <span className="text-2xs font-medium text-muted-foreground block">الفترة</span>
           <div className="flex rounded-xl border border-border bg-muted/40 p-1 gap-1">
             <button
               type="button"
@@ -314,7 +314,7 @@ export default function WorkingHoursPage() {
           </div>
         )}
         {successMsg && (
-          <div className="mb-6 flex items-center gap-3 rounded-2xl border border-emerald-500/20 bg-emerald-500/10 p-4 text-sm text-emerald-600">
+          <div className="mb-6 flex items-center gap-3 rounded-2xl border border-success/20 bg-success/10 p-4 text-sm text-success">
             <CheckCircle2 className="size-5 shrink-0" />
             <span>{successMsg}</span>
           </div>
@@ -330,7 +330,7 @@ export default function WorkingHoursPage() {
           <form onSubmit={handleSave} className="space-y-6">
 
             {/* ── Quick Days Filter Chips ───────────────────────────── */}
-            <div className="flex flex-wrap items-center justify-between gap-2 bg-muted/30 p-3 rounded-2xl border border-border/50">
+            <div className="flex flex-wrap items-center justify-between gap-2 bg-muted/30 p-3 rounded-2xl border border-border">
               <span className="text-xs font-semibold text-foreground">الأيام المفعلة:</span>
               <div className="flex flex-wrap gap-1.5">
                 {hours.map((h) => (
@@ -358,11 +358,11 @@ export default function WorkingHoursPage() {
                   className={`rounded-3xl border transition-all duration-300 overflow-hidden ${
                     h.isActive
                       ? 'border-primary/40 bg-gradient-to-b from-primary/5 via-background to-background shadow-xs'
-                      : 'border-border/60 bg-muted/10 opacity-75'
+                      : 'border-border bg-muted/10 opacity-75'
                   }`}
                 >
                   {/* Row header: toggle + day name */}
-                  <div className="flex items-center justify-between px-5 py-4 bg-background/50 border-b border-border/40">
+                  <div className="flex items-center justify-between px-5 py-4 bg-background/50 border-b border-border">
                     <div className="flex items-center gap-3">
                       <CalendarDays
                         className={`size-5 ${
@@ -375,7 +375,7 @@ export default function WorkingHoursPage() {
                       <span
                         className={`rounded-full px-3 py-0.5 text-xs font-bold ${
                           h.isActive
-                            ? 'bg-emerald-500/10 text-emerald-600'
+                            ? 'bg-success/10 text-success'
                             : 'bg-muted text-muted-foreground'
                         }`}
                       >
@@ -472,7 +472,7 @@ export default function WorkingHoursPage() {
             {activeDays.map((h) => (
               <div
                 key={h.dayOfWeek}
-                className="flex items-center justify-between rounded-xl border border-border/60 bg-background/60 p-3 text-xs"
+                className="flex items-center justify-between rounded-xl border border-border bg-background/60 p-3 text-xs"
               >
                 <span className="font-semibold text-foreground flex items-center gap-2">
                   <CalendarDays className="size-3.5 text-primary" />

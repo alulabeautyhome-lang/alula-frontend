@@ -126,7 +126,7 @@ export default function HowItWorksPage() {
                   </p>
                 </div>
 
-                <div className="mt-6 flex items-center gap-2 text-xs font-semibold text-primary pt-4 border-t border-border/60">
+                <div className="mt-6 flex items-center gap-2 text-xs font-semibold text-primary pt-4 border-t border-border">
                   <CheckCircle2 className="size-4" />
                   <span>خطوة مؤكدة وسلسة</span>
                 </div>
@@ -155,7 +155,7 @@ export default function HowItWorksPage() {
             {tips.map((tip, i) => (
               <div
                 key={i}
-                className="rounded-2xl border border-border/70 bg-background/50 p-5 space-y-2"
+                className="rounded-2xl border border-border bg-background/50 p-5 space-y-2"
               >
                 <h4 className="text-sm font-bold text-foreground">{tip.title}</h4>
                 <p className="text-xs leading-6 text-muted-foreground">{tip.text}</p>
