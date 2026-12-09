@@ -1,4 +1,5 @@
 import { httpClient } from '../../http/http.client';
+import { withAuthCookieMutation } from '@/lib/auth/auth-cookie-mutation'
 import type {
     LoginRequest,
     LoginResponse,
@@ -14,9 +15,11 @@ import type {
 
 export const authService = {
     login(data: LoginRequest) {
-        return httpClient.post<LoginResponse>(
-            '/auth/login',
-            data,
+        return withAuthCookieMutation('login', () =>
+            httpClient.post<LoginResponse>(
+                '/auth/login',
+                data,
+            ),
         );
     },
 

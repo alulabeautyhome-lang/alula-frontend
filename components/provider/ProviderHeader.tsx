@@ -31,7 +31,7 @@ function getRoleLabel(role?: string) {
 }
 
 export function ProviderHeader({ onToggleMobileSidebar }: ProviderHeaderProps) {
-  const { user, logout } = useAuth()
+  const { user, logout, isLoggingOut } = useAuth()
 
   const [menuOpen, setMenuOpen] = useState(false)
 
@@ -103,11 +103,12 @@ export function ProviderHeader({ onToggleMobileSidebar }: ProviderHeaderProps) {
                     الملف الشخصي
                   </Link>
                   <button
+                    disabled={isLoggingOut}
                     onClick={() => { setMenuOpen(false); logout() }}
-                    className="w-full flex items-center gap-2.5 rounded-xl px-3 py-2 text-destructive transition-colors hover:bg-destructive/5"
+                    className="w-full flex items-center gap-2.5 rounded-xl px-3 py-2 text-destructive transition-colors hover:bg-destructive/5 disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     <LogOut className="size-4" />
-                    تسجيل الخروج
+                    {isLoggingOut ? 'جاري تسجيل الخروج...' : 'تسجيل الخروج'}
                   </button>
                 </div>
               </div>
