@@ -12,7 +12,7 @@ import {
   CheckCircle2,
 } from 'lucide-react'
 import { PageWrap } from '@/components/shared-components'
-
+// test
 export const metadata: Metadata = {
   title: 'عن المنصة | العلا بيوتي هوم',
   description:
