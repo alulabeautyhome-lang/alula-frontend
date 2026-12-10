@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react'
 import { portfolioService } from '@/lib/api/services/portfolio/portfolio.service'
 import type { PortfolioItem } from '@/lib/api/services/portfolio/portfolio.type'
+import { getErrorMessage } from '@/lib/utils'
 import {
   Upload,
   Trash2,
@@ -49,9 +50,9 @@ export default function ProviderPortfolioPage() {
     try {
       const res = await portfolioService.getMyPortfolio()
       setItems(res.data || [])
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Failed to load portfolio:', err)
-      showError('تعذّر تحميل معرض الأعمال. يرجى المحاولة مرة أخرى.')
+      showError(getErrorMessage(err, 'تعذّر تحميل معرض الأعمال. يرجى المحاولة مرة أخرى.'))
     } finally {
       setLoading(false)
     }
@@ -80,9 +81,9 @@ export default function ProviderPortfolioPage() {
       const res = await portfolioService.create(file)
       setItems(prev => [res.data, ...prev])
       showSuccess('تم إضافة الصورة إلى معرض الأعمال بنجاح ✨')
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Failed to upload portfolio item:', err)
-      showError(err.response?.data?.message || 'حدث خطأ أثناء رفع الصورة. يرجى التثبت من الاتصال والمحاولة مجدداً.')
+      showError(getErrorMessage(err, 'حدث خطأ أثناء رفع الصورة. يرجى التثبت من الاتصال والمحاولة مجدداً.'))
     } finally {
       setUploading(false)
       if (fileInputRef.current) fileInputRef.current.value = ''
@@ -128,9 +129,9 @@ export default function ProviderPortfolioPage() {
       setItems(prev => prev.filter(item => item.id !== targetId))
       showSuccess('تم حذف الصورة من معرض الأعمال.')
       setDeleteConfirmItem(null)
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Failed to delete portfolio item:', err)
-      showError(err.response?.data?.message || 'تعذّر حذف الصورة. يرجى المحاولة لاحقاً.')
+      showError(getErrorMessage(err, 'تعذّر حذف الصورة. يرجى المحاولة لاحقاً.'))
     } finally {
       setDeletingId(null)
     }

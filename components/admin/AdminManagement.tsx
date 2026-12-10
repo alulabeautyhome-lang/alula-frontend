@@ -736,7 +736,20 @@ export function AdminManagement({ kind }: { kind: Kind }) {
             <p className="py-14 text-center text-sm text-muted-foreground animate-pulse">جارٍ التحميل…</p>
           )}
           {dataError && (
-            <p className="py-14 text-center text-sm text-destructive">{dataError}</p>
+            <div className="flex flex-col items-center gap-3 py-14 text-center">
+              <p className="text-sm text-destructive">{dataError}</p>
+              <button
+                type="button"
+                onClick={() => {
+                  if (kind === 'providers') { setProvError(null); setProvLoading(true); getAllProvidersForAdmin({ page: providerPage }).then((response) => { setProviders(readPaginatedData(response)); setProviderMeta(response.meta) }).catch((err) => setProvError(getErrorMessage(err, 'تعذّر تحميل الخبيرات'))).finally(() => setProvLoading(false)) }
+                  if (kind === 'categories') { setCatError(null); setCatLoading(true); getAllCategoriesForAdmin().then(setCategories).catch((err) => setCatError(getErrorMessage(err, 'تعذّر تحميل التصنيفات'))).finally(() => setCatLoading(false)) }
+                  if (kind === 'services') { setSvcError(null); setSvcLoading(true); getAllServicesForAdmin().then(setServices).catch((err) => setSvcError(getErrorMessage(err, 'تعذّر تحميل الخدمات'))).finally(() => setSvcLoading(false)) }
+                }}
+                className="inline-flex items-center gap-2 rounded-xl border border-destructive/30 px-4 py-2 text-xs font-semibold text-destructive hover:bg-destructive/10"
+              >
+                إعادة المحاولة
+              </button>
+            </div>
           )}
           {!isLoading && !dataError && (
             <div className="flex flex-col gap-2">

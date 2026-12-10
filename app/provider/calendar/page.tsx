@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useCallback } from 'react'
 import { getMyWorkingHours, updateMyWorkingHours } from '@/lib/api/services/providers/providers.service'
 import type { WorkingHour, UpdateWorkingHoursData } from '@/lib/api/services/providers/providers.type'
 import { Loader2, Save, Clock, CheckCircle2 } from 'lucide-react'
@@ -35,19 +35,20 @@ export default function ProviderCalendarPage() {
   const [saved, setSaved] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  useEffect(() => {
-    const load = async () => {
-      try {
-        const data = await getMyWorkingHours()
-        setDays(buildFullWeek(data))
-      } catch {
-        setError('تعذّر تحميل بيانات أوقات العمل')
-      } finally {
-        setLoading(false)
-      }
+  const load = useCallback(async () => {
+    setLoading(true)
+    setError(null)
+    try {
+      const data = await getMyWorkingHours()
+      setDays(buildFullWeek(data))
+    } catch {
+      setError('تعذّر تحميل بيانات أوقات العمل')
+    } finally {
+      setLoading(false)
     }
-    load()
   }, [])
+
+  useEffect(() => { load() }, [load])
 
   const toggleDay = (index: number) => {
     setDays(prev =>
@@ -116,8 +117,15 @@ export default function ProviderCalendarPage() {
       </div>
 
       {error && (
-        <div className="rounded-2xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
-          {error}
+        <div className="rounded-2xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive flex items-center justify-between">
+          <span>{error}</span>
+          <button
+            type="button"
+            onClick={() => load()}
+            className="inline-flex items-center gap-1.5 text-xs font-semibold underline ms-4"
+          >
+            إعادة المحاولة
+          </button>
         </div>
       )}
 

@@ -13,6 +13,7 @@ import { getCategories } from '@/lib/api/services/categories/categories.service'
 import type { ProviderService } from '@/lib/api/services/provider-services/provider-services.type'
 import type { Service } from '@/lib/api/services/services/services.type'
 import type { Category } from '@/lib/api/services/categories/categories.type'
+import { getErrorMessage } from '@/lib/utils'
 import {
   Plus,
   Loader2,
@@ -196,8 +197,8 @@ function ServiceModal({
     try {
       await onSave(selectedServiceId, priceNum, durNum)
       onClose()
-    } catch {
-      setErr('حدث خطأ أثناء الحفظ، يرجى المحاولة مجدداً')
+    } catch (err) {
+      setErr(getErrorMessage(err, 'حدث خطأ أثناء الحفظ، يرجى المحاولة مجدداً'))
     } finally {
       setSaving(false)
     }

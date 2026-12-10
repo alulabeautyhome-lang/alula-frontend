@@ -19,6 +19,7 @@ import type {
 import { PaginationControls } from '@/components/ui/pagination-controls'
 import type { PaginationMeta } from '@/lib/api/pagination'
 import { readPaginatedData } from '@/lib/api/pagination'
+import { getErrorMessage } from '@/lib/utils'
 
 export default function ProviderReviewsPage() {
   const { user } = useAuth()
@@ -91,7 +92,7 @@ export default function ProviderReviewsPage() {
       await loadData()
     } catch (err) {
       console.error('Failed to approve review:', err)
-      notify('حدث خطأ أثناء موافقة التعليق')
+      notify(getErrorMessage(err, 'حدث خطأ أثناء موافقة التعليق'))
     } finally {
       setActionId(null)
     }
@@ -106,7 +107,7 @@ export default function ProviderReviewsPage() {
       await loadData()
     } catch (err) {
       console.error('Failed to reject review:', err)
-      notify('حدث خطأ أثناء رفض التعليق')
+      notify(getErrorMessage(err, 'حدث خطأ أثناء رفض التعليق'))
     } finally {
       setActionId(null)
     }
