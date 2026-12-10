@@ -46,6 +46,7 @@ import { readPaginatedData } from '@/lib/api/pagination'
 export function AdminContractsManagement() {
   const [contracts, setContracts] = useState<Contract[]>([])
   const [loadingContracts, setLoadingContracts] = useState(true)
+  const [contractsError, setContractsError] = useState<string | null>(null)
   const [searchQuery, setSearchQuery] = useState('')
 
   // Create Contract Modal
@@ -84,11 +85,14 @@ export function AdminContractsManagement() {
 
   const fetchContractsList = async () => {
     setLoadingContracts(true)
+    setContractsError(null)
     try {
       const data = await getContracts()
       setContracts(data || [])
     } catch (err) {
-      toast.error(getErrorMessage(err, 'تعذر تحميل قائمة العقود'))
+      const msg = getErrorMessage(err, 'تعذر تحميل قائمة العقود')
+      toast.error(msg)
+      setContractsError(msg)
     } finally {
       setLoadingContracts(false)
     }
@@ -292,6 +296,18 @@ export function AdminContractsManagement() {
           <p className="mt-3 text-sm font-medium text-muted-foreground">
             جاري تحميل العقود...
           </p>
+        </div>
+      ) : contractsError ? (
+        <div className="flex flex-col items-center gap-3 py-16 text-center">
+          <AlertCircle className="size-8 text-destructive" />
+          <p className="text-sm text-destructive">{contractsError}</p>
+          <button
+            type="button"
+            onClick={fetchContractsList}
+            className="inline-flex items-center gap-2 rounded-xl border border-destructive/30 px-4 py-2 text-xs font-semibold text-destructive hover:bg-destructive/10"
+          >
+            إعادة المحاولة
+          </button>
         </div>
       ) : filteredContracts.length === 0 ? (
         <Card className="border-dashed">

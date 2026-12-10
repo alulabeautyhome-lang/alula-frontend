@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useCallback } from 'react'
 import { getMyWorkingHours, updateMyWorkingHours } from '@/lib/api/services/providers/providers.service'
 import type { WorkingHour, UpdateWorkingHoursData } from '@/lib/api/services/providers/providers.type'
 import { Loader2, Save, Clock, CheckCircle2 } from 'lucide-react'
@@ -33,21 +33,23 @@ export default function ProviderCalendarPage() {
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const [saveError, setSaveError] = useState<string | null>(null)
 
-  useEffect(() => {
-    const load = async () => {
-      try {
-        const data = await getMyWorkingHours()
-        setDays(buildFullWeek(data))
-      } catch {
-        setError('تعذّر تحميل بيانات أوقات العمل')
-      } finally {
-        setLoading(false)
-      }
+  const load = useCallback(async () => {
+    setLoading(true)
+    setLoadError(null)
+    try {
+      const data = await getMyWorkingHours()
+      setDays(buildFullWeek(data))
+    } catch {
+      setLoadError('تعذّر تحميل بيانات أوقات العمل')
+    } finally {
+      setLoading(false)
     }
-    load()
   }, [])
+
+  useEffect(() => { load() }, [load])
 
   const toggleDay = (index: number) => {
     setDays(prev =>
@@ -65,7 +67,7 @@ export default function ProviderCalendarPage() {
 
   const handleSave = async () => {
     setSaving(true)
-    setError(null)
+    setSaveError(null)
     try {
       const payload: UpdateWorkingHoursData = {
         workingHours: days.map(d => ({
@@ -80,7 +82,7 @@ export default function ProviderCalendarPage() {
       setSaved(true)
       setTimeout(() => setSaved(false), 3000)
     } catch {
-      setError('حدث خطأ أثناء الحفظ، يرجى المحاولة مجدداً')
+      setSaveError('حدث خطأ أثناء الحفظ، يرجى المحاولة مجدداً')
     } finally {
       setSaving(false)
     }
@@ -115,9 +117,22 @@ export default function ProviderCalendarPage() {
         </button>
       </div>
 
-      {error && (
+      {loadError && (
+        <div className="rounded-2xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive flex items-center justify-between">
+          <span>{loadError}</span>
+          <button
+            type="button"
+            onClick={() => load()}
+            className="inline-flex items-center gap-1.5 text-xs font-semibold underline ms-4"
+          >
+            إعادة المحاولة
+          </button>
+        </div>
+      )}
+
+      {saveError && (
         <div className="rounded-2xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
-          {error}
+          {saveError}
         </div>
       )}
 
