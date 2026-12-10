@@ -8,7 +8,10 @@ import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 import test from 'node:test'
 import '../tests/helpers/local-only-network.cjs'
-import { withAuthCookieMutation } from '../lib/auth/auth-cookie-mutation.ts'
+import {
+  withAuthCookieMutation,
+  withAuthSessionCheck,
+} from '../lib/auth/auth-cookie-mutation.ts'
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const guardPath = path.join(projectRoot, 'tests', 'helpers', 'local-only-network.cjs')
@@ -87,7 +90,9 @@ test('local BFF auth integration blocks external networking and verifies cookie/
 
   let loginCount = 0
   let logoutBehavior = { status: 200 }
+  let sessionBehavior = { status: 401 }
   let slow401Gate = null
+  let sessionGate = null
   let logoutGate = null
   const backendRequests = []
 
@@ -130,8 +135,13 @@ test('local BFF auth integration blocks external networking and verifies cookie/
       }
 
       if (request.method === 'GET' && request.url === '/api/users/me') {
-        response.statusCode = 401
-        response.end(JSON.stringify({ message: 'synthetic invalid session' }))
+        if (sessionGate) await sessionGate.promise
+        if (sessionBehavior.networkError) {
+          response.destroy()
+          return
+        }
+        response.statusCode = sessionBehavior.status
+        response.end(JSON.stringify({ message: 'synthetic session response' }))
         return
       }
 
@@ -252,11 +262,74 @@ test('local BFF auth integration blocks external networking and verifies cookie/
     assert.notEqual(cookieA, cookieB)
   })
 
-  await t.test('an invalid old session returns 401 without clearing any current cookie', async () => {
+  await t.test('an invalid session returns 401 and clears the auth cookie', async () => {
     const oldCookie = authCookie(getSetCookies(await login())).cookie
     const response = await requestApp('/api/auth/session', { headers: { cookie: oldCookie } })
     assert.equal(response.status, 401)
-    assert.equal(hasAuthCookieMutation(response), false)
+    const deleted = authCookie(getSetCookies(response)).header
+    for (const attribute of [/Max-Age=0/i, /Expires=Thu, 01 Jan 1970/i, /HttpOnly/i, /SameSite=Lax/i, /Path=\//i]) {
+      assert.match(deleted, attribute)
+    }
+  })
+
+  await t.test('session verification preserves cookies for 403, 500, and network failures', async () => {
+    for (const behavior of [
+      { status: 403 },
+      { status: 500 },
+      { networkError: true },
+    ]) {
+      sessionBehavior = behavior
+      const sessionCookie = authCookie(getSetCookies(await login())).cookie
+      const response = await requestApp('/api/auth/session', {
+        headers: { cookie: sessionCookie },
+      })
+      assert.equal(response.status, behavior.networkError ? 502 : behavior.status)
+      assert.equal(hasAuthCookieMutation(response), false)
+    }
+    sessionBehavior = { status: 401 }
+  })
+
+  await t.test('session checks serialize with login so an older check cannot clear a newer login', async () => {
+    const startingCookie = authCookie(getSetCookies(await login())).cookie
+    const gate = deferred()
+    sessionGate = gate
+    const requestLock = lockProvider()
+    let loginStarted = false
+    let sessionResponse
+    let loginResponse
+
+    const sessionCheck = withAuthSessionCheck(async () => {
+      sessionResponse = await requestApp('/api/auth/session', {
+        headers: { cookie: startingCookie },
+      })
+    }, requestLock)
+
+    await waitFor(
+      () => backendRequests.some((request) =>
+        request.url === '/api/users/me'
+        && request.authorization === `Bearer ${startingCookie.slice('auth-token='.length)}`),
+      'session check did not reach local Backend',
+    )
+
+    const newerLogin = withAuthCookieMutation('login', async () => {
+      loginStarted = true
+      loginResponse = await login()
+    }, requestLock)
+
+    await delay(50)
+    assert.equal(loginStarted, false)
+    gate.resolve()
+    await Promise.all([sessionCheck, newerLogin])
+    sessionGate = null
+
+    assert.equal(sessionResponse.status, 401)
+    assert.equal(loginResponse.status, 200)
+    assert.equal(hasAuthCookieMutation(sessionResponse), true)
+    assert.equal(hasAuthCookieMutation(loginResponse), true)
+    assert.notEqual(
+      startingCookie,
+      authCookie(getSetCookies(loginResponse)).cookie,
+    )
   })
 
   await t.test('logout sends the HttpOnly cookie JWT and clears cookies only on 200 or 401', async () => {

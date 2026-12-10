@@ -30,6 +30,14 @@ export async function GET() {
       cache: 'no-store',
     })
 
+    if (backendResponse.status === 401) {
+      const response = NextResponse.json({ user: null }, { status: 401 })
+      response.headers.set('Cache-Control', 'no-store')
+      clearAuthSessionCookie(response)
+      clearLegacyUserCookie(response)
+      return response
+    }
+
     if (!backendResponse.ok) {
       const response = NextResponse.json({ user: null }, { status: backendResponse.status })
       response.headers.set('Cache-Control', 'no-store')

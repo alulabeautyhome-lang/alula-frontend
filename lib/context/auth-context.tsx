@@ -4,7 +4,11 @@ import React, { createContext, useContext, useEffect, useRef, useState } from 'r
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import type { LoginUser } from '@/lib/api/services/auth/auth.types'
-import { withAuthCookieMutation, subscribeToAuthCookieMutations } from '@/lib/auth/auth-cookie-mutation'
+import {
+  subscribeToAuthCookieMutations,
+  withAuthCookieMutation,
+  withAuthSessionCheck,
+} from '@/lib/auth/auth-cookie-mutation'
 import { requestSessionLogout } from '@/lib/auth/logout-session'
 import { AuthOperationGuard } from '@/lib/auth/auth-operation'
 import { getMyProfile } from '@/lib/api/services/users/users.service'
@@ -41,10 +45,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(nextUser)
   }
 
+  const requestSession = () => withAuthSessionCheck(() =>
+    fetch('/api/auth/session', { cache: 'no-store' }),
+  )
+
   const refreshSession = async () => {
     const operation = authGuardRef.current.beginLogin()
     try {
-      const response = await fetch('/api/auth/session', { cache: 'no-store' })
+      const response = await requestSession()
       if (!authGuardRef.current.isCurrent(operation)) return
 
       if (response.ok) {
@@ -79,7 +87,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     let cancelled = false
     const operation = authGuardRef.current.beginLogin()
 
-    fetch('/api/auth/session', { cache: 'no-store' })
+    requestSession()
       .then(async (response) => {
         if (response.status === 401) return null
         if (!response.ok) throw new Error('Session verification unavailable')

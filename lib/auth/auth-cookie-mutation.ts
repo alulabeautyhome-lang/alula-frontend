@@ -92,3 +92,12 @@ export async function withAuthCookieMutation<T>(
     }
   })
 }
+
+export async function withAuthSessionCheck<T>(
+  operation: () => Promise<T>,
+  requestLock?: AuthCookieLockRequest,
+): Promise<T> {
+  if (typeof window === 'undefined' && !requestLock) return operation()
+
+  return (requestLock ?? getBrowserLockRequest())(LOCK_NAME, operation)
+}
