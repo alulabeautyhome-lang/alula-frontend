@@ -8,6 +8,7 @@ import {
 import { getCities } from '@/lib/api/services/cities/cities.service'
 import type { ServiceMode, ProviderProfile } from '@/lib/api/services/providers/providers.type'
 import type { City } from '@/lib/api/services/cities/cities.type'
+import { getErrorMessage } from '@/lib/utils'
 import {
   Loader2,
   Save,
@@ -240,9 +241,7 @@ export default function ProviderAreasPage() {
       setSaved(true)
       setTimeout(() => setSaved(false), 3000)
     } catch (err: unknown) {
-      const msg =
-        err instanceof Error ? err.message : 'حدث خطأ أثناء الحفظ، يرجى المحاولة مجدداً'
-      setError(msg)
+      setError(getErrorMessage(err, 'حدث خطأ أثناء الحفظ، يرجى المحاولة مجدداً'))
     } finally {
       setSaving(false)
     }

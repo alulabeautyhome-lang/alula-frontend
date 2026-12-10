@@ -20,6 +20,7 @@ import {
 } from 'lucide-react'
 import { statsService } from '@/lib/api/services/stats/stats.service'
 import type { ProviderDashboardStats } from '@/lib/api/services/stats/stats.type'
+import { getErrorMessage } from '@/lib/utils'
 
 /* ── Stat Card ─────────────────────────────── */
 interface StatCardProps {
@@ -83,7 +84,7 @@ export default function ProviderDashboardPage() {
       const data = await statsService.getProviderDashboardStats()
       setStats(data)
     } catch (err) {
-      setStatsError(err instanceof Error ? err.message : 'تعذّر تحميل الإحصائيات')
+      setStatsError(getErrorMessage(err, 'تعذّر تحميل الإحصائيات'))
     } finally {
       setLoadingStats(false)
     }

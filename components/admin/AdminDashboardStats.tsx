@@ -15,6 +15,7 @@ import {
 } from 'lucide-react'
 import { statsService } from '@/lib/api/services/stats/stats.service'
 import type { AdminDashboardStats } from '@/lib/api/services/stats/stats.type'
+import { getErrorMessage } from '@/lib/utils'
 
 interface MetricCardProps {
   icon: React.ElementType
@@ -113,7 +114,7 @@ export function AdminDashboardStats() {
       const data = await statsService.getAdminDashboardStats()
       setStats(data)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'تعذر تحميل الاحصائيات')
+      setError(getErrorMessage(err, 'تعذر تحميل الاحصائيات'))
     } finally {
       setLoading(false)
     }

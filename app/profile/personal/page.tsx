@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react'
 import Image from 'next/image'
 import { useAuth } from '@/lib/context/auth-context'
 import { updateMyProfile, requestMyEmailChange, updateMyPassword, updateMyProfileImage, removeMyProfileImage } from '@/lib/api/services/users/users.service'
+import { getErrorMessage } from '@/lib/utils'
 import {
   User as UserIcon,
   Mail,
@@ -78,9 +79,9 @@ export default function PersonalProfilePage() {
       } else {
         setProfileSuccessMsg('تم حفظ البيانات الشخصية بنجاح!')
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Failed to update profile:', err)
-      const msg = err.response?.data?.message || 'حدث خطأ أثناء حفظ التغييرات. يرجى المحاولة لاحقاً.'
+      const msg = getErrorMessage(err, 'حدث خطأ أثناء حفظ التغييرات. يرجى المحاولة لاحقاً.')
       setProfileErrorMsg(Array.isArray(msg) ? msg.join(', ') : msg)
     } finally {
       setIsSavingProfile(false)
@@ -99,9 +100,9 @@ export default function PersonalProfilePage() {
       const updatedUser = await updateMyProfileImage(file)
       updateUser({ profileImage: updatedUser.profileImage })
       setProfileSuccessMsg('تم تحديث الصورة الشخصية بنجاح')
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Failed to update profile image:', err)
-      const msg = err.response?.data?.message || 'فشل تحديث الصورة. حاول مرة أخرى.'
+      const msg = getErrorMessage(err, 'فشل تحديث الصورة. حاول مرة أخرى.')
       setProfileErrorMsg(Array.isArray(msg) ? msg.join(', ') : msg)
     } finally {
       setIsUploadingImage(false)
@@ -123,9 +124,9 @@ export default function PersonalProfilePage() {
       const updatedUser = await removeMyProfileImage()
       updateUser({ profileImage: null })
       setProfileSuccessMsg('تم إزالة الصورة الشخصية بنجاح')
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Failed to remove profile image:', err)
-      const msg = err.response?.data?.message || 'فشل إزالة الصورة. حاول مرة أخرى.'
+      const msg = getErrorMessage(err, 'فشل إزالة الصورة. حاول مرة أخرى.')
       setProfileErrorMsg(Array.isArray(msg) ? msg.join(', ') : msg)
     } finally {
       setIsUploadingImage(false)
@@ -152,9 +153,9 @@ export default function PersonalProfilePage() {
       setPasswordSuccessMsg(res.message || 'تم تحديث كلمة المرور بنجاح!')
       setCurrentPassword('')
       setNewPassword('')
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Failed to update password:', err)
-      const msg = err.response?.data?.message || 'فشل تحديث كلمة المرور. تحقق من كلمة المرور الحالية.'
+      const msg = getErrorMessage(err, 'فشل تحديث كلمة المرور. تحقق من كلمة المرور الحالية.')
       setPasswordErrorMsg(Array.isArray(msg) ? msg.join(', ') : msg)
     } finally {
       setIsSavingPassword(false)

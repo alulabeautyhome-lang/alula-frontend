@@ -364,8 +364,15 @@ export function TermsManagement() {
             جاري تحميل سجل النسخ...
           </div>
         ) : termsError ? (
-          <div className="p-4 rounded-2xl border border-destructive/20 bg-destructive/5 text-xs text-destructive">
-            {termsError}
+          <div className="flex flex-col items-center gap-3 p-4 rounded-2xl border border-destructive/20 bg-destructive/5 text-xs text-destructive">
+            <p>{termsError}</p>
+            <button
+              type="button"
+              onClick={() => fetchTerms()}
+              className="inline-flex items-center gap-2 rounded-xl border border-destructive/30 px-4 py-2 text-xs font-semibold text-destructive hover:bg-destructive/10"
+            >
+              إعادة المحاولة
+            </button>
           </div>
         ) : termsList.length === 0 ? (
           <div className="py-10 text-center text-xs text-muted-foreground">

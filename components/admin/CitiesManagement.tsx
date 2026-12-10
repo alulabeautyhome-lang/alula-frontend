@@ -204,12 +204,18 @@ export function CitiesManagement() {
   const [adding, setAdding] = useState(false)
 
   /* ── fetch ── */
-  useEffect(() => {
+  const fetchCities = () => {
     setLoading(true)
+    setError(null)
     getAllCitiesForAdmin()
       .then(setCities)
       .catch((err) => setError(getErrorMessage(err, 'تعذّر تحميل المدن')))
       .finally(() => setLoading(false))
+  }
+
+  useEffect(() => {
+    fetchCities()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   /* ── filter ── */
@@ -296,7 +302,16 @@ export function CitiesManagement() {
             <p className="py-14 text-center text-sm text-muted-foreground animate-pulse">جارٍ التحميل…</p>
           )}
           {error && (
-            <p className="py-14 text-center text-sm text-destructive">{error}</p>
+            <div className="flex flex-col items-center gap-3 py-14 text-center">
+              <p className="text-sm text-destructive">{error}</p>
+              <button
+                type="button"
+                onClick={() => fetchCities()}
+                className="inline-flex items-center gap-2 rounded-xl border border-destructive/30 px-4 py-2 text-xs font-semibold text-destructive hover:bg-destructive/10"
+              >
+                إعادة المحاولة
+              </button>
+            </div>
           )}
           {!loading && !error && (
             <div className="flex flex-col gap-2">
