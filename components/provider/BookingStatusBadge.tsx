@@ -2,11 +2,10 @@
 
 import React from 'react'
 import { BookingStatus } from '@/lib/api/services/bookings/bookings.type'
-import { BookingStatus as MockBookingStatus } from '@/lib/mock/types'
 import { CheckCircle2, Clock, XCircle, AlertCircle, CheckCheck, ArchiveX } from 'lucide-react'
 
 interface BookingStatusBadgeProps {
-  status: BookingStatus | MockBookingStatus
+  status: BookingStatus
   size?: 'sm' | 'md' | 'lg'
 }
 
@@ -59,9 +58,7 @@ export function BookingStatusBadge({ status, size = 'md' }: BookingStatusBadgePr
     },
   }
 
-  const normalizedStatus = (
-    status === 'confirmed' ? 'ACCEPTED' : String(status).toUpperCase()
-  ) as BookingStatus
+  const normalizedStatus = String(status).toUpperCase() as BookingStatus
 
   const current = config[normalizedStatus] || config.PENDING
   const Icon = current.icon

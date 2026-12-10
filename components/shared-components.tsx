@@ -17,7 +17,6 @@ import {
   Wallet,
   X,
 } from 'lucide-react'
-import { providers, alulaAreas, getMockDates } from '@/lib/data'
 import { bookingsService } from '@/lib/api/services/bookings/bookings.service'
 import type { WorkingHour } from '@/lib/api/services/providers/providers.type'
 import { getErrorMessage } from '@/lib/utils'
@@ -43,86 +42,6 @@ export function PageWrap({
   )
 }
 
-// ─── ProviderCard ───────────────────────────────────────────────────────────
-
-type ProviderType = (typeof providers)[number]
-
-export function ProviderCard({
-  provider,
-  onBook,
-  onViewProfile,
-  priceOverride,
-  durationOverride,
-}: {
-  provider: ProviderType
-  onBook: () => void
-  onViewProfile?: () => void
-  priceOverride?: string   // e.g. "٥٠٠ ر.س" – shown instead of provider.price
-  durationOverride?: string
-}) {
-  const displayPrice = priceOverride ?? provider.price
-
-  return (
-    <article className="group overflow-hidden rounded-[26px] border border-border bg-card shadow-sm transition-all hover:-translate-y-1 hover:shadow-md">
-      <div className="relative h-56 w-full overflow-hidden bg-muted">
-        <img
-          src={provider.image.startsWith('/') ? provider.image : '/def.png'}
-          alt={provider.name}
-          onError={(e) => {
-            const t = e.currentTarget as HTMLImageElement
-            if (!t.src.endsWith('/def.png')) t.src = '/def.png'
-          }}
-          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-        />
-      </div>
-      <div className="p-5">
-        <div className="flex items-start justify-between">
-          <div>
-            <h3 className="font-serif text-xl font-semibold">{provider.name}</h3>
-            <p className="mt-1 text-sm text-muted-foreground">{provider.role}</p>
-          </div>
-          <span className="flex items-center gap-1 text-sm font-semibold">
-            <Star className="size-4 fill-primary text-primary" />
-            {provider.rating}
-          </span>
-        </div>
-        <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-          <MapPin className="size-3.5" />
-          {provider.location}
-          <span className="mx-0.5">•</span>
-          {provider.reviews} تقييم
-          {durationOverride && (
-            <>
-              <span className="mx-0.5">•</span>
-              <Clock3 className="size-3.5" />
-              {durationOverride}
-            </>
-          )}
-        </div>
-        <div className="mt-5 flex items-center justify-between gap-3 border-t border-border pt-4">
-          <span className="text-sm font-medium text-primary">{displayPrice}</span>
-          <div className="flex items-center gap-2">
-            {onViewProfile && (
-              <button
-                onClick={onViewProfile}
-                className="rounded-full border border-primary/30 px-3 py-2 text-xs font-semibold text-primary transition-colors hover:bg-primary/5"
-              >
-                عرض الملف
-              </button>
-            )}
-            <button
-              onClick={onBook}
-              className="rounded-full bg-primary px-4 py-2.5 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
-            >
-              اختيار الخبيرة
-            </button>
-          </div>
-        </div>
-      </div>
-    </article>
-  )
-}
-
 // ─── BookingModal ───────────────────────────────────────────────────────────
 
 export interface BookingSelection {
@@ -143,13 +62,37 @@ interface BookingModalProps {
 
 const STEPS = ['التاريخ', 'الوقت', 'المراجعة']
 
+function getBookingDates() {
+  const days = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت']
+  const months = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر']
+  const out: { label: string; iso: string; dayOfWeek: number; dayName: string }[] = []
+
+  for (let i = 0; i < 10; i++) {
+    const date = new Date()
+    date.setDate(date.getDate() + i)
+    const year = date.getFullYear()
+    const month = String(date.getMonth() + 1).padStart(2, '0')
+    const day = String(date.getDate()).padStart(2, '0')
+    const dayOfWeek = date.getDay()
+
+    out.push({
+      label: `${days[dayOfWeek]}، ${date.getDate()} ${months[date.getMonth()]}`,
+      iso: `${year}-${month}-${day}`,
+      dayOfWeek,
+      dayName: days[dayOfWeek],
+    })
+  }
+
+  return out
+}
+
 export function BookingModal({ selection, onClose, onDone }: BookingModalProps) {
   const router = useRouter()
   const [step, setStep] = useState(1)
   const [done, setDone] = useState(false)
 
   // Step 1 — Date
-  const dates = getMockDates()
+  const dates = getBookingDates()
   const [selectedDate, setSelectedDate] = useState<{ label: string; iso: string; dayOfWeek: number; dayName: string } | null>(null)
 
   // Step 2 — Time
