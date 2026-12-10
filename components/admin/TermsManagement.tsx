@@ -20,6 +20,7 @@ import {
   getTermsAcceptances,
   uploadTerms,
 } from '@/lib/api/services/terms/terms-service'
+import { uploadTermsPdf } from '@/lib/terms-pdf-validation'
 import type {
   Terms,
   TermsAcceptancesResponse,
@@ -39,6 +40,10 @@ export function TermsManagement() {
   const [uploading, setUploading] = useState<boolean>(false)
   const [uploadError, setUploadError] = useState<string>('')
   const [uploadSuccess, setUploadSuccess] = useState<string>('')
+  const [validatingFile, setValidatingFile] = useState<boolean>(false)
+  const fileInputRef = useRef<HTMLInputElement>(null)
+  const fileValidationId = useRef(0)
+  const uploadInProgress = useRef(false)
 
   // Selected Version Acceptances State
   const [selectedVersion, setSelectedVersion] = useState<number | null>(null)
@@ -100,46 +105,69 @@ export function TermsManagement() {
 
   const acceptanceMeta: PaginationMeta | null = acceptancesData?.meta ?? null
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const input = e.currentTarget
+    const file = input.files?.[0]
     setUploadError('')
     setUploadSuccess('')
-    if (e.target.files && e.target.files[0]) {
-      const file = e.target.files[0]
-      if (file.type !== 'application/pdf') {
-        setUploadError('يرجى اختيار ملف صيغته PDF فقط.')
-        setSelectedFile(null)
+    if (!file) return
+
+    const validationId = ++fileValidationId.current
+    setValidatingFile(true)
+    try {
+      const result = await uploadTermsPdf(file, async () => file)
+      if (validationId !== fileValidationId.current) return
+
+      if (!result.ok) {
+        setUploadError(result.error)
+        input.value = ''
         return
       }
+
       setSelectedFile(file)
+    } catch {
+      if (validationId === fileValidationId.current) {
+        setUploadError('يرجى اختيار ملف PDF صالح.')
+        input.value = ''
+      }
+    } finally {
+      if (validationId === fileValidationId.current) setValidatingFile(false)
     }
   }
 
   const handleUploadSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (uploadInProgress.current || validatingFile) return
     if (!selectedFile) {
       setUploadError('يرجى اختيار ملف PDF لرفعه.')
       return
     }
 
+    uploadInProgress.current = true
     setUploading(true)
     setUploadError('')
     setUploadSuccess('')
 
     try {
-      const newTerms = await uploadTerms(selectedFile)
+      const result = await uploadTermsPdf(selectedFile, uploadTerms)
+      if (!result.ok) {
+        setUploadError(result.error)
+        return
+      }
+
+      const newTerms = result.data
       setUploadSuccess(`تم رفع النسخة الجديدة v${newTerms.version} بنجاح!`)
       setSelectedFile(null)
       // Reset file input element
-      const fileInput = document.getElementById('terms-pdf-input') as HTMLInputElement
-      if (fileInput) fileInput.value = ''
+      if (fileInputRef.current) fileInputRef.current.value = ''
 
       // Refresh terms list and select the newly created version
       await fetchTerms()
       handleSelectVersion(newTerms.version)
     } catch (error) {
-      console.error('Failed to upload new terms:', error)
-      setUploadError(getErrorMessage(error, 'حدث خطأ أثناء رفع ملف الشروط والأحكام.'))
+      setUploadError(getErrorMessage(error, 'تعذر رفع الملف، يرجى المحاولة مرة أخرى.'))
     } finally {
+      uploadInProgress.current = false
       setUploading(false)
     }
   }
@@ -273,10 +301,12 @@ export function TermsManagement() {
                   الصيغ المسموح بها: PDF فقط (حجم أقصى 10MB)
                 </p>
                 <input
+                  ref={fileInputRef}
                   id="terms-pdf-input"
                   type="file"
                   accept="application/pdf"
                   onChange={handleFileChange}
+                  disabled={uploading}
                   className="hidden"
                 />
               </label>
@@ -298,7 +328,7 @@ export function TermsManagement() {
 
             <button
               type="submit"
-              disabled={uploading || !selectedFile}
+              disabled={uploading || validatingFile || !selectedFile}
               className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-primary px-6 py-3 text-xs font-bold text-primary-foreground shadow-md transition-all hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {uploading ? (
