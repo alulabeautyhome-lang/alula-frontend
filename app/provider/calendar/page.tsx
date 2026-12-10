@@ -33,16 +33,17 @@ export default function ProviderCalendarPage() {
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const [saveError, setSaveError] = useState<string | null>(null)
 
   const load = useCallback(async () => {
     setLoading(true)
-    setError(null)
+    setLoadError(null)
     try {
       const data = await getMyWorkingHours()
       setDays(buildFullWeek(data))
     } catch {
-      setError('تعذّر تحميل بيانات أوقات العمل')
+      setLoadError('تعذّر تحميل بيانات أوقات العمل')
     } finally {
       setLoading(false)
     }
@@ -66,7 +67,7 @@ export default function ProviderCalendarPage() {
 
   const handleSave = async () => {
     setSaving(true)
-    setError(null)
+    setSaveError(null)
     try {
       const payload: UpdateWorkingHoursData = {
         workingHours: days.map(d => ({
@@ -81,7 +82,7 @@ export default function ProviderCalendarPage() {
       setSaved(true)
       setTimeout(() => setSaved(false), 3000)
     } catch {
-      setError('حدث خطأ أثناء الحفظ، يرجى المحاولة مجدداً')
+      setSaveError('حدث خطأ أثناء الحفظ، يرجى المحاولة مجدداً')
     } finally {
       setSaving(false)
     }
@@ -116,9 +117,9 @@ export default function ProviderCalendarPage() {
         </button>
       </div>
 
-      {error && (
+      {loadError && (
         <div className="rounded-2xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive flex items-center justify-between">
-          <span>{error}</span>
+          <span>{loadError}</span>
           <button
             type="button"
             onClick={() => load()}
@@ -126,6 +127,12 @@ export default function ProviderCalendarPage() {
           >
             إعادة المحاولة
           </button>
+        </div>
+      )}
+
+      {saveError && (
+        <div className="rounded-2xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
+          {saveError}
         </div>
       )}
 
