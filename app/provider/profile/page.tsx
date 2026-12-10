@@ -19,6 +19,8 @@ import type { User, UpdateUserProfileData } from '@/lib/api/services/users/users
 import type { ProviderProfile } from '@/lib/api/services/providers/providers.type'
 import { useAuth } from '@/lib/context/auth-context'
 import { getErrorMessage } from '@/lib/utils'
+import { getProfileImageErrorMessage, runProfileImageMutation } from '@/lib/profile-image-mutation'
+import { toast } from 'sonner'
 import {
   Loader2,
   Save,
@@ -71,28 +73,46 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
 function ProfileImageUploader({ user, onUpdated }: { user: User; onUpdated: (u: User) => void }) {
   const [uploading, setUploading] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
+  const mutationInProgressRef = useRef(false)
 
   const handleFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
-    if (!file) return
-    setUploading(true)
+    if (!file || mutationInProgressRef.current) return
     try {
-      const updated = await updateMyProfileImage(file)
-      onUpdated(updated)
-    } catch { /* silent */ } finally {
-      setUploading(false)
+      await runProfileImageMutation(
+        mutationInProgressRef,
+        setUploading,
+        () => updateMyProfileImage(file),
+        updated => {
+          onUpdated(updated)
+          toast.success('تم رفع صورة الملف الشخصي بنجاح')
+        },
+        error => toast.error(getProfileImageErrorMessage(
+          error,
+          'تعذر رفع الصورة. تأكدي من نوع الملف وحجمه ثم حاولي مرة أخرى.',
+          getErrorMessage,
+        )),
+      )
+    } finally {
       if (fileRef.current) fileRef.current.value = ''
     }
   }
 
   const handleRemove = async () => {
-    setUploading(true)
-    try {
-      const updated = await removeMyProfileImage()
-      onUpdated(updated)
-    } catch { /* silent */ } finally {
-      setUploading(false)
-    }
+    await runProfileImageMutation(
+      mutationInProgressRef,
+      setUploading,
+      removeMyProfileImage,
+      updated => {
+        onUpdated(updated)
+        toast.success('تم حذف صورة الملف الشخصي بنجاح')
+      },
+      error => toast.error(getProfileImageErrorMessage(
+        error,
+        'تعذر حذف الصورة. يرجى المحاولة مرة أخرى.',
+        getErrorMessage,
+      )),
+    )
   }
 
   return (
@@ -113,7 +133,7 @@ function ProfileImageUploader({ user, onUpdated }: { user: User; onUpdated: (u: 
       </div>
 
       <div className="flex flex-col gap-2">
-        <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleFile} />
+        <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleFile} disabled={uploading} />
         <button
           type="button"
           onClick={() => fileRef.current?.click()}
