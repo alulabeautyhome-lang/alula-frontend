@@ -256,7 +256,7 @@ export function RegistrationWizard() {
       <div className="mx-auto flex min-h-[70vh] max-w-lg flex-col items-center justify-center px-5 py-16 text-center">
         <div className="grid size-20 place-items-center rounded-full bg-primary/10 text-primary"><Mail className="size-9" /></div>
         <h1 className="mt-6 font-serif text-3xl font-bold">أكّدي بريدك الإلكتروني</h1>
-        <p className="mt-3 text-sm leading-7 text-muted-foreground">تم استلام طلب التسجيل كمزودة خدمة. أرسلنا رسالة تأكيد إلى <span dir="ltr" className="font-medium">{registrationData.email}</span>. أكّدي البريد أولًا، وستراجع الإدارة طلب الانضمام بشكل مستقل بعد ذلك.</p>
+        <p className="mt-3 text-sm leading-7 text-muted-foreground">تم استلام طلب التسجيل كخبيرة. إذا لم تصلك رسالة تأكيد إلى <span dir="ltr" className="font-medium">{registrationData.email}</span>، استخدمي إعادة الإرسال. بعد تأكيد البريد، تراجع الإدارة طلب الانضمام.</p>
         <button type="button" onClick={handleResendVerification} disabled={resending} className="mt-6 w-full rounded-2xl border border-primary/30 bg-primary/5 py-3.5 text-sm font-semibold text-primary disabled:opacity-60">{resending ? 'جارٍ الإرسال…' : 'إعادة إرسال رسالة التأكيد'}</button>
         {resendMessage && <p role="status" className="mt-3 text-xs text-muted-foreground">{resendMessage}</p>}
         <button type="button" onClick={() => router.push('/login')} className="mt-4 text-sm font-semibold text-primary hover:underline">الانتقال إلى تسجيل الدخول</button>

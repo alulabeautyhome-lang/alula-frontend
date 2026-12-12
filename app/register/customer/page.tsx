@@ -141,7 +141,7 @@ export default function CustomerRegisterPage() {
           </h1>
 
           <p className="mt-3 text-sm text-muted-foreground">
-            أنشأنا حسابك. أرسلنا رسالة تأكيد إلى <span dir="ltr" className="font-medium">{form.email}</span>. أكّدي بريدك قبل تسجيل الدخول.
+            تم إنشاء الحساب. إذا لم تصلك رسالة تأكيد إلى <span dir="ltr" className="font-medium">{form.email}</span>، استخدمي إعادة الإرسال. أكّدي بريدك قبل تسجيل الدخول.
           </p>
 
           <button disabled={resending} onClick={handleResend} className="mt-5 w-full rounded-2xl border border-primary/30 bg-primary/5 py-3 text-sm font-semibold text-primary disabled:opacity-60">
