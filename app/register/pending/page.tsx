@@ -1,7 +1,9 @@
 'use client'
 
+import { useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { Clock, Home, Mail, Phone, Sparkles } from 'lucide-react'
+import { useAuth } from '@/lib/context/auth-context'
 
 const REVIEW_STEPS = [
   {
@@ -26,6 +28,19 @@ const REVIEW_STEPS = [
 
 export default function PendingPage() {
   const router = useRouter()
+  const { user, isLoading } = useAuth()
+
+  useEffect(() => {
+    if (isLoading) return
+    if (!user) router.replace('/login')
+    else if (user.role?.toUpperCase() !== 'PROVIDER') router.replace('/')
+    else if (user.providerStatus?.toUpperCase() === 'APPROVED') router.replace('/provider/dashboard')
+    else if (['REJECTED', 'SUSPENDED'].includes(user.providerStatus?.toUpperCase() ?? '')) router.replace('/provider/profile')
+  }, [user, isLoading, router])
+
+  if (isLoading || !user || user.role?.toUpperCase() !== 'PROVIDER' || user.providerStatus?.toUpperCase() !== 'PENDING') {
+    return <div className="flex min-h-[70vh] items-center justify-center text-sm text-muted-foreground">جارٍ التحقق من حالة طلبك…</div>
+  }
 
   return (
     <div className="relative min-h-[80vh] overflow-hidden">

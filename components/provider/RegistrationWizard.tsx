@@ -25,6 +25,7 @@ import { getCurrentTerms } from '@/lib/api/services/terms/terms-service'
 import type { Terms } from '@/lib/api/services/terms/terms-type'
 import { useProviderStore } from '@/lib/providers/provider-context'
 import { getErrorMessage } from '@/lib/utils'
+import { getPasswordPolicyError } from '@/lib/auth/password-policy'
 
 const STEPS = [
   { step: 1, label: 'معلومات الحساب', icon: Mail },
@@ -85,6 +86,7 @@ export function RegistrationWizard() {
         const data = await getCurrentTerms()
 
         setCurrentTerms(data)
+        updateRegistrationData({ termsAccepted: false })
       } catch (error) {
         console.error('Failed to load current terms:', error)
 
@@ -109,13 +111,8 @@ export function RegistrationWizard() {
         errs.email = 'يرجى إدخال بريد إلكتروني صحيح'
       }
 
-      if (
-        !registrationData.password ||
-        registrationData.password.length < 8
-      ) {
-        errs.password =
-          'كلمة المرور يجب أن تكون ٨ أحرف على الأقل'
-      }
+      const passwordError = getPasswordPolicyError(registrationData.password)
+      if (passwordError) errs.password = passwordError
 
       if (
         !registrationData.confirmPassword ||
@@ -128,8 +125,8 @@ export function RegistrationWizard() {
     }
 
     if (step === 2) {
-      if (!registrationData.name.trim()) {
-        errs.name = 'الاسم الكامل مطلوب'
+      if (registrationData.name.trim().split(/\s+/u).filter(Boolean).length < 2) {
+        errs.name = 'أدخلي الاسم من مقطعين على الأقل'
       }
 
       if (
@@ -157,6 +154,8 @@ export function RegistrationWizard() {
       if (!registrationData.termsAccepted) {
         errs.terms = 'يجب الموافقة على الشروط والأحكام للإكمال'
       }
+      if (termsLoading) errs.terms = 'يرجى الانتظار حتى يتم تحميل الشروط الحالية.'
+      else if (termsError || !currentTerms?.pdfUrl) errs.terms = 'تعذر تحميل الشروط الحالية. أُعيدي المحاولة لاحقًا قبل إكمال التسجيل.'
     }
 
     setErrors(errs)
@@ -180,6 +179,11 @@ export function RegistrationWizard() {
       setErrors({
         submit: 'يرجى اختيار مدينة الخدمة قبل إرسال الطلب.',
       })
+      return
+    }
+
+    if (termsLoading || termsError || !currentTerms?.pdfUrl) {
+      setErrors({ submit: 'لا يمكن إرسال الطلب قبل تحميل الشروط والأحكام الحالية بنجاح.' })
       return
     }
 
@@ -633,10 +637,14 @@ export function RegistrationWizard() {
 
             {/* Terms and Conditions agreement checkbox */}
             <div className="mt-6 pt-6 border-t border-border space-y-3">
+              {termsLoading && <p role="status" className="rounded-xl bg-muted px-4 py-3 text-xs text-muted-foreground">جارٍ تحميل الشروط والأحكام الحالية…</p>}
+              {termsError && <div role="alert" className="rounded-xl border border-destructive/20 bg-destructive/5 px-4 py-3 text-xs text-destructive">{termsError}<button type="button" className="ms-2 font-bold underline" onClick={() => { setTermsError(''); setTermsLoading(true); getCurrentTerms().then(setCurrentTerms).catch(() => setTermsError('تعذر تحميل الشروط والأحكام الحالية. يرجى المحاولة مجددًا.')).finally(() => setTermsLoading(false)) }}>إعادة المحاولة</button></div>}
+              {!termsLoading && !termsError && !currentTerms?.pdfUrl && <p role="alert" className="rounded-xl border border-destructive/20 bg-destructive/5 px-4 py-3 text-xs text-destructive">الشروط الحالية لا تحتوي على ملف متاح، لذلك لا يمكن تسجيل الموافقة.</p>}
               <label className="flex items-start gap-3 rounded-2xl border border-border bg-muted/20 p-4 cursor-pointer hover:bg-muted/40 transition-colors">
                 <input
                   type="checkbox"
                   checked={registrationData.termsAccepted}
+                  disabled={termsLoading || Boolean(termsError) || !currentTerms?.pdfUrl}
                   onChange={(e) =>
                     updateRegistrationData({
                       termsAccepted: e.target.checked,
@@ -699,7 +707,7 @@ export function RegistrationWizard() {
         <button
           type="button"
           onClick={handleNext}
-          disabled={loading || (step === STEPS.length && !registrationData.termsAccepted)}
+          disabled={loading || (step === STEPS.length && (!registrationData.termsAccepted || termsLoading || Boolean(termsError) || !currentTerms?.pdfUrl))}
           className="ms-auto flex items-center gap-2 rounded-2xl bg-primary px-8 py-3.5 text-xs font-bold text-primary-foreground shadow-md transition-all hover:bg-primary/90 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-muted disabled:text-muted-foreground disabled:shadow-none"
         >
           <span>
