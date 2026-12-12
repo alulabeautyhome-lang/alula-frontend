@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { CheckCircle, Eye, EyeOff, Lock, LockKeyhole } from 'lucide-react'
 import { authService } from '@/lib/api/services/auth/auth.service'
 import { getErrorMessage } from '@/lib/utils'
+import { getPasswordPolicyError } from '@/lib/auth/password-policy'
 
 function ResetPasswordForm() {
   const router = useRouter()
@@ -21,9 +22,8 @@ function ResetPasswordForm() {
 
   const validate = () => {
     const errs: typeof errors = {}
-    if (!newPassword || newPassword.length < 8) {
-      errs.newPassword = 'كلمة المرور يجب أن تكون 8 أحرف على الأقل'
-    }
+    const passwordError = getPasswordPolicyError(newPassword)
+    if (passwordError) errs.newPassword = passwordError
     if (newPassword !== confirmPassword) {
       errs.confirmPassword = 'كلمتا المرور غير متطابقتين'
     }

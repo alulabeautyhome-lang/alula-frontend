@@ -54,11 +54,13 @@ export default function LoginPage() {
       const { user } = response.data
       await login(user)
 
-      if (user?.role?.toUpperCase() === 'ADMIN') {
-        router.push('/admin/providers')
-      } else {
-        router.push('/')
-      }
+      const role = user?.role?.toUpperCase()
+      const providerStatus = user?.providerStatus?.toUpperCase()
+      if (role === 'ADMIN') router.push('/admin')
+      else if (role === 'PROVIDER' && providerStatus === 'APPROVED') router.push('/provider/dashboard')
+      else if (role === 'PROVIDER' && providerStatus === 'PENDING') router.push('/register/pending')
+      else if (role === 'PROVIDER') router.push('/provider/profile')
+      else router.push('/')
     } catch (error) {
       console.error('Login failed')
 

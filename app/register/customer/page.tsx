@@ -16,6 +16,7 @@ import {
 } from 'lucide-react'
 import { authService } from '@/lib/api/services/auth/auth.service'
 import { getErrorMessage } from '@/lib/utils'
+import { getPasswordPolicyError } from '@/lib/auth/password-policy'
 
 interface FormData {
   name: string
@@ -52,8 +53,8 @@ export default function CustomerRegisterPage() {
   const validate = (): boolean => {
     const errs: FieldError = {}
 
-    if (!form.name.trim()) {
-      errs.name = 'الاسم مطلوب'
+    if (form.name.trim().split(/\s+/u).filter(Boolean).length < 2) {
+      errs.name = 'أدخلي الاسم من مقطعين على الأقل'
     }
 
     if (form.phone.trim() && !/^05\d{8}$/.test(form.phone.trim())) {
@@ -64,9 +65,8 @@ export default function CustomerRegisterPage() {
       errs.email = 'أدخلي بريد إلكتروني صحيح'
     }
 
-    if (!form.password || form.password.length < 8) {
-      errs.password = 'كلمة المرور يجب أن تكون ٨ أحرف على الأقل'
-    }
+    const passwordError = getPasswordPolicyError(form.password)
+    if (passwordError) errs.password = passwordError
 
     if (form.password !== form.confirmPassword) {
       errs.confirmPassword = 'كلمتا المرور غير متطابقتين'
