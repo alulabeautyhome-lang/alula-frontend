@@ -6,6 +6,7 @@ export interface Contract {
     title: string
     pdfUrl: string
     startDate: string
+    endDate: string | null
     isActive: boolean
     createdAt: string
 }
@@ -16,6 +17,7 @@ export interface ContractsListResponse extends ItemsPaginatedData<Contract> {}
 export interface CreateContractPayload {
     title: string
     startDate: string
+    endDate: string
     file: File
 }
 
@@ -42,6 +44,7 @@ export interface ContractRecipient {
         title: string
         pdfUrl: string
         startDate: string
+        endDate: string | null
         isActive: boolean
     }
 }
@@ -64,6 +67,7 @@ export interface ContractSignature {
         title: string
         pdfUrl: string
         startDate: string
+        endDate: string | null
         isActive: boolean
         createdAt: string
     }
