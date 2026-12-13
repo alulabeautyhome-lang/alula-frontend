@@ -12,6 +12,11 @@ export interface PaginatedData<T> {
   meta: PaginationMeta
 }
 
+export interface ItemsPaginatedData<T> {
+  items: T[]
+  meta: PaginationMeta
+}
+
 export interface PaginationParams {
   page?: number
   limit?: number
@@ -32,6 +37,10 @@ export function canRequestNextPage(meta: PaginationMeta): boolean {
 
 export function readPaginatedData<T>(response: PaginatedData<T>): T[] {
   return response.data
+}
+
+export function readItems<T>(response: ItemsPaginatedData<T>): T[] {
+  return response.items
 }
 
 export function readBookings<T>(response: { bookings: T[]; meta: PaginationMeta }): T[] {

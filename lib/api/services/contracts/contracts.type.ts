@@ -1,3 +1,5 @@
+import type { ItemsPaginatedData } from '@/lib/api/pagination'
+
 export interface Contract {
     id: string
     version: number
@@ -7,6 +9,9 @@ export interface Contract {
     isActive: boolean
     createdAt: string
 }
+
+/** Response shape used by GET /contracts. */
+export interface ContractsListResponse extends ItemsPaginatedData<Contract> {}
 
 export interface CreateContractPayload {
     title: string

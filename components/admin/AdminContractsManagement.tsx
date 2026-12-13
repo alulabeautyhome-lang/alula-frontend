@@ -41,12 +41,14 @@ import { toast } from 'sonner'
 import { formatBookingDate, getErrorMessage, getFileUrl } from '@/lib/utils'
 import { PaginationControls } from '@/components/ui/pagination-controls'
 import type { PaginationMeta } from '@/lib/api/pagination'
-import { readPaginatedData } from '@/lib/api/pagination'
+import { readItems, readPaginatedData } from '@/lib/api/pagination'
 
 export function AdminContractsManagement() {
   const [contracts, setContracts] = useState<Contract[]>([])
   const [loadingContracts, setLoadingContracts] = useState(true)
   const [contractsError, setContractsError] = useState<string | null>(null)
+  const [contractsMeta, setContractsMeta] = useState<PaginationMeta | null>(null)
+  const [contractsPage, setContractsPage] = useState(1)
   const [searchQuery, setSearchQuery] = useState('')
 
   // Create Contract Modal
@@ -83,12 +85,16 @@ export function AdminContractsManagement() {
     error: string | null
   } | null>(null)
 
-  const fetchContractsList = async () => {
+  const fetchContractsList = async (page = contractsPage) => {
     setLoadingContracts(true)
     setContractsError(null)
     try {
-      const data = await getContracts()
-      setContracts(data || [])
+      const response = await getContracts({ page })
+      if (!Array.isArray(response.items) || !response.meta) {
+        throw new Error('استجابة قائمة العقود غير متوافقة مع التنسيق المتوقع')
+      }
+      setContracts(readItems(response))
+      setContractsMeta(response.meta)
     } catch (err) {
       const msg = getErrorMessage(err, 'تعذر تحميل قائمة العقود')
       toast.error(msg)
@@ -99,8 +105,8 @@ export function AdminContractsManagement() {
   }
 
   useEffect(() => {
-    fetchContractsList()
-  }, [])
+    void fetchContractsList(contractsPage)
+  }, [contractsPage])
 
   // 1. Create Contract Handler
   const handleCreateSubmit = async (e: React.FormEvent) => {
@@ -130,7 +136,7 @@ export function AdminContractsManagement() {
       setCreateTitle('')
       setCreateStartDate('')
       setCreateFile(null)
-      fetchContractsList()
+      void fetchContractsList(contractsPage)
     } catch (err) {
       toast.error(getErrorMessage(err, 'فشل إنشاء العقد'))
     } finally {
@@ -303,13 +309,13 @@ export function AdminContractsManagement() {
           <p className="text-sm text-destructive">{contractsError}</p>
           <button
             type="button"
-            onClick={fetchContractsList}
+            onClick={() => void fetchContractsList()}
             className="inline-flex items-center gap-2 rounded-xl border border-destructive/30 px-4 py-2 text-xs font-semibold text-destructive hover:bg-destructive/10"
           >
             إعادة المحاولة
           </button>
         </div>
-      ) : filteredContracts.length === 0 ? (
+      ) : contracts.length === 0 && (contractsMeta?.total ?? 0) === 0 ? (
         <Card className="border-dashed">
           <CardContent className="flex flex-col items-center justify-center py-16 text-center">
             <FileText className="size-12 text-muted-foreground/60 mb-3" />
@@ -319,6 +325,14 @@ export function AdminContractsManagement() {
             <p className="mt-1 text-sm text-muted-foreground max-w-sm">
               لم يتم إنشاء أي عقود بعد. قم بنقر زر "إنشاء عقد جديد" للبدء.
             </p>
+          </CardContent>
+        </Card>
+      ) : filteredContracts.length === 0 ? (
+        <Card className="border-dashed">
+          <CardContent className="flex flex-col items-center justify-center py-12 text-center">
+            <Search className="mb-3 size-10 text-muted-foreground/60" />
+            <h3 className="font-serif text-lg font-bold text-foreground">لا توجد نتائج مطابقة</h3>
+            <p className="mt-1 text-sm text-muted-foreground">جرّبي تعديل عبارة البحث.</p>
           </CardContent>
         </Card>
       ) : (
@@ -401,6 +415,10 @@ export function AdminContractsManagement() {
             </Card>
           ))}
         </div>
+      )}
+
+      {!loadingContracts && !contractsError && contracts.length > 0 && (
+        <PaginationControls meta={contractsMeta} onPageChange={setContractsPage} />
       )}
 
       {/* 1. Modal Create Contract */}
