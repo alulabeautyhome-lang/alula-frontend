@@ -19,6 +19,7 @@ interface BookingDetailsModalProps {
   onReject?: (bookingId: string) => void
   onCancel?: (bookingId: string) => void
   onComplete?: (bookingId: string) => void
+  isSuspended?: boolean
 }
 
 export function BookingDetailsModal({
@@ -28,6 +29,7 @@ export function BookingDetailsModal({
   onReject,
   onCancel,
   onComplete,
+  isSuspended = false,
 }: BookingDetailsModalProps) {
   const [showRejectConfirm, setShowRejectConfirm] = useState(false)
   const [showCancelConfirm, setShowCancelConfirm] = useState(false)
@@ -126,6 +128,11 @@ export function BookingDetailsModal({
 
         {/* Modal Actions */}
         <div className="border-t border-border p-5 bg-muted/30">
+          {isSuspended && (
+            <div role="status" className="mb-3 rounded-xl border border-warning/30 bg-warning/10 p-3 text-xs text-warning">
+              الحساب موقوف إدارياً. يمكنك إلغاء الحجز المؤكد إذا سمحت قواعد الإلغاء؛ بقية الإجراءات التشغيلية غير متاحة.
+            </div>
+          )}
           {showRejectConfirm ? (
             <div className="space-y-3">
               <div className="flex items-center gap-2 text-xs font-semibold text-destructive">
@@ -168,7 +175,7 @@ export function BookingDetailsModal({
                 </button>
               </div>
             </div>
-          ) : booking.status === 'PENDING' ? (
+          ) : booking.status === 'PENDING' && !isSuspended ? (
             <div className="flex gap-3">
               <button
                 onClick={() => {
@@ -188,7 +195,7 @@ export function BookingDetailsModal({
             </div>
           ) : booking.status === 'ACCEPTED' ? (
             <div className="flex gap-3">
-              <button
+              {!isSuspended && <button
                 onClick={() => {
                   onComplete?.(booking.id)
                   onClose()
@@ -196,7 +203,7 @@ export function BookingDetailsModal({
                 className="flex-1 rounded-2xl bg-primary py-3 text-sm font-semibold text-primary-foreground hover:bg-primary/90 shadow-md"
               >
                 إكمال الطلب
-              </button>
+              </button>}
               <button
                 onClick={() => setShowCancelConfirm(true)}
                 className="flex-1 rounded-2xl border border-destructive/30 bg-destructive/5 py-3 text-sm font-semibold text-destructive hover:bg-destructive/10"

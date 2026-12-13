@@ -155,7 +155,7 @@ export function RegistrationWizard() {
         errs.terms = 'يجب الموافقة على الشروط والأحكام للإكمال'
       }
       if (termsLoading) errs.terms = 'يرجى الانتظار حتى يتم تحميل الشروط الحالية.'
-      else if (termsError || !currentTerms?.pdfUrl) errs.terms = 'تعذر تحميل الشروط الحالية. أُعيدي المحاولة لاحقًا قبل إكمال التسجيل.'
+      else if (termsError || (!currentTerms?.pdfUrl && !currentTerms?.content)) errs.terms = 'تعذر تحميل الشروط الحالية. أُعيدي المحاولة لاحقًا قبل إكمال التسجيل.'
     }
 
     setErrors(errs)
@@ -182,7 +182,7 @@ export function RegistrationWizard() {
       return
     }
 
-    if (termsLoading || termsError || !currentTerms?.pdfUrl) {
+    if (termsLoading || termsError || (!currentTerms?.pdfUrl && !currentTerms?.content)) {
       setErrors({ submit: 'لا يمكن إرسال الطلب قبل تحميل الشروط والأحكام الحالية بنجاح.' })
       return
     }
@@ -639,12 +639,12 @@ export function RegistrationWizard() {
             <div className="mt-6 pt-6 border-t border-border space-y-3">
               {termsLoading && <p role="status" className="rounded-xl bg-muted px-4 py-3 text-xs text-muted-foreground">جارٍ تحميل الشروط والأحكام الحالية…</p>}
               {termsError && <div role="alert" className="rounded-xl border border-destructive/20 bg-destructive/5 px-4 py-3 text-xs text-destructive">{termsError}<button type="button" className="ms-2 font-bold underline" onClick={() => { setTermsError(''); setTermsLoading(true); getCurrentTerms().then(setCurrentTerms).catch(() => setTermsError('تعذر تحميل الشروط والأحكام الحالية. يرجى المحاولة مجددًا.')).finally(() => setTermsLoading(false)) }}>إعادة المحاولة</button></div>}
-              {!termsLoading && !termsError && !currentTerms?.pdfUrl && <p role="alert" className="rounded-xl border border-destructive/20 bg-destructive/5 px-4 py-3 text-xs text-destructive">الشروط الحالية لا تحتوي على ملف متاح، لذلك لا يمكن تسجيل الموافقة.</p>}
+              {!termsLoading && !termsError && !currentTerms?.pdfUrl && !currentTerms?.content && <p role="alert" className="rounded-xl border border-destructive/20 bg-destructive/5 px-4 py-3 text-xs text-destructive">الشروط الحالية لا تحتوي على نص أو ملف متاح، لذلك لا يمكن تسجيل الموافقة.</p>}
               <label className="flex items-start gap-3 rounded-2xl border border-border bg-muted/20 p-4 cursor-pointer hover:bg-muted/40 transition-colors">
                 <input
                   type="checkbox"
                   checked={registrationData.termsAccepted}
-                  disabled={termsLoading || Boolean(termsError) || !currentTerms?.pdfUrl}
+                  disabled={termsLoading || Boolean(termsError) || (!currentTerms?.pdfUrl && !currentTerms?.content)}
                   onChange={(e) =>
                     updateRegistrationData({
                       termsAccepted: e.target.checked,
@@ -654,6 +654,7 @@ export function RegistrationWizard() {
                 />
                 <div className="flex-1 text-xs leading-5 text-foreground font-medium">
                   أقر وأوافق على جميع الشروط والأحكام الخاصة بتقديم الخدمات عبر منصة العلا بيوتي هوم {currentTerms ? `(الإصدار ${currentTerms.version})` : ''}.
+                  {currentTerms?.content && <a href="/terms" target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} className="ms-2 inline-flex items-center gap-1 font-bold text-primary hover:underline underline-offset-4"><FileText className="size-3.5" /><span>قراءة الشروط</span></a>}
                   {currentTerms?.pdfUrl && (
                     <a
                       href={currentTerms.pdfUrl}
@@ -667,6 +668,7 @@ export function RegistrationWizard() {
                       <ExternalLink className="size-3" />
                     </a>
                   )}
+                  <a href="/privacy" target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} className="ms-2 inline-flex items-center font-bold text-primary hover:underline underline-offset-4">سياسة الخصوصية</a>
                 </div>
               </label>
 
@@ -707,7 +709,7 @@ export function RegistrationWizard() {
         <button
           type="button"
           onClick={handleNext}
-          disabled={loading || (step === STEPS.length && (!registrationData.termsAccepted || termsLoading || Boolean(termsError) || !currentTerms?.pdfUrl))}
+          disabled={loading || (step === STEPS.length && (!registrationData.termsAccepted || termsLoading || Boolean(termsError) || (!currentTerms?.pdfUrl && !currentTerms?.content)))}
           className="ms-auto flex items-center gap-2 rounded-2xl bg-primary px-8 py-3.5 text-xs font-bold text-primary-foreground shadow-md transition-all hover:bg-primary/90 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-muted disabled:text-muted-foreground disabled:shadow-none"
         >
           <span>

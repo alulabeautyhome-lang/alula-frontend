@@ -5,14 +5,15 @@ import type {
 } from './terms-type';
 import type { PaginationParams } from '@/lib/api/pagination'
 import { normalizePaginationParams } from '@/lib/api/pagination'
+import type { PaginationMeta } from '@/lib/api/pagination'
 
 export const termsService = {
     getCurrentTerms() {
         return httpClient.get<Terms>('/terms/current');
     },
 
-    getAllTerms() {
-        return httpClient.get<Terms[]>('/terms');
+    getAllTerms(params: PaginationParams = {}) {
+        return httpClient.get<{ items: Terms[]; meta: PaginationMeta }>('/terms', { params: normalizePaginationParams(params) });
     },
 
     getTermsAcceptances(version: number, params: PaginationParams = {}) {
@@ -31,6 +32,10 @@ export const termsService = {
             formData,
         );
     },
+
+    createTextTerms(content: string) {
+        return httpClient.post<Terms>('/terms/text', { content });
+    },
 };
 
 export async function getCurrentTerms(): Promise<Terms> {
@@ -38,8 +43,8 @@ export async function getCurrentTerms(): Promise<Terms> {
     return response.data;
 }
 
-export async function getAllTerms(): Promise<Terms[]> {
-    const response = await termsService.getAllTerms();
+export async function getAllTerms(params: PaginationParams = {}): Promise<{ items: Terms[]; meta: PaginationMeta }> {
+    const response = await termsService.getAllTerms(params);
     return response.data;
 }
 
@@ -51,4 +56,9 @@ export async function getTermsAcceptances(version: number, params: PaginationPar
 export async function uploadTerms(file: File): Promise<Terms> {
     const response = await termsService.uploadTerms(file);
     return response.data;
-}
+}
+
+export async function createTextTerms(content: string): Promise<Terms> {
+    const response = await termsService.createTextTerms(content);
+    return response.data;
+}

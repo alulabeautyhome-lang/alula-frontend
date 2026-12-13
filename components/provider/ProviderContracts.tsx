@@ -31,8 +31,11 @@ import { useProviderStore } from '@/lib/providers/provider-context'
 import { PaginationControls } from '@/components/ui/pagination-controls'
 import type { PaginationMeta } from '@/lib/api/pagination'
 import { readPaginatedData } from '@/lib/api/pagination'
+import { useAuth } from '@/lib/context/auth-context'
 
 export function ProviderContracts() {
+  const { user } = useAuth()
+  const isSuspended = user?.providerStatus?.toUpperCase() === 'SUSPENDED'
   const [activeTab, setActiveTab] = useState<'pending' | 'signed'>('pending')
   
   const [pendingContracts, setPendingContracts] = useState<ContractRecipient[]>([])
@@ -113,6 +116,10 @@ export function ProviderContracts() {
   const handleSignSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!selectedRecipient) return
+    if (isSuspended) {
+      setSignError('حسابك موقوف إدارياً؛ لا يمكنك قبول تكليف عقد. تواصلي مع الإدارة لمعرفة التفاصيل.')
+      return
+    }
 
     if (!fullName.trim()) {
       setSignError('يرجى كتابة الاسم الثلاثي للتوقيع')
@@ -161,6 +168,11 @@ export function ProviderContracts() {
         <p className="mt-1 text-sm text-muted-foreground">
           استعراض العقود والاتفاقيات الرسمية وتوقيع المستندات المطلوبة بكل سهولة
         </p>
+        {isSuspended && (
+          <div role="status" className="mt-4 rounded-2xl border border-warning/30 bg-warning/10 p-4 text-sm text-warning">
+            حسابك موقوف إدارياً. لن تتمكني من توقيع أو قبول تكليفات العقود أثناء الإيقاف.
+          </div>
+        )}
       </div>
 
       {/* Tabs */}
@@ -286,6 +298,7 @@ export function ProviderContracts() {
                         size="sm"
                         className="flex-1 gap-2 bg-primary text-primary-foreground hover:bg-primary/90"
                         onClick={() => handleOpenSignModal(recipient)}
+                        disabled={isSuspended}
                       >
                         <PenTool className="size-4" />
                         <span>توقيع العقد</span>
@@ -504,7 +517,7 @@ export function ProviderContracts() {
                 </Button>
                 <Button
                   type="submit"
-                  disabled={isSigning || !fullName || !identityNumber || !acceptance}
+                  disabled={isSigning || !fullName || !identityNumber || !acceptance || isSuspended}
                   className="gap-2 bg-primary text-primary-foreground hover:bg-primary/90 min-w-[120px]"
                 >
                   {isSigning ? (
