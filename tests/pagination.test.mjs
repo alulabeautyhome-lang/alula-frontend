@@ -5,6 +5,7 @@ import {
   normalizePaginationParams,
   readAcceptances,
   readBookings,
+  readItems,
   readPaginatedData,
 } from '../lib/api/pagination.ts'
 
@@ -19,9 +20,11 @@ test('pagination params default to page 1 and limit 20 and respect page size bou
 test('reads each supported paginated response collection from its contract field', () => {
   const records = [{ id: 'one' }]
   assert.deepEqual(readPaginatedData({ data: records, meta }), records)
+  assert.deepEqual(readItems({ items: records, meta }), records)
   assert.deepEqual(readBookings({ bookings: records, meta }), records)
   assert.deepEqual(readAcceptances({ acceptances: records, meta }), records)
   assert.deepEqual(readPaginatedData({ data: [], meta: { ...meta, total: 0, totalPages: 0, hasNextPage: false } }), [])
+  assert.deepEqual(readItems({ items: [], meta: { ...meta, total: 0, totalPages: 0, hasNextPage: false, hasPreviousPage: false } }), [])
   assert.deepEqual(readBookings({ bookings: [], meta: { ...meta, total: 0, totalPages: 0, hasNextPage: false } }), [])
   assert.deepEqual(readAcceptances({ acceptances: [], meta: { ...meta, total: 0, totalPages: 0, hasNextPage: false } }), [])
 })

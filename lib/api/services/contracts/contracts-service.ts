@@ -1,6 +1,7 @@
 import { httpClient } from '@/lib/api/http/http.client'
 import type {
     Contract,
+    ContractsListResponse,
     ContractRecipient,
     ContractSignature,
     CreateContractPayload,
@@ -30,9 +31,11 @@ export async function createContract(
     return response.data
 }
 
-export async function getContracts(): Promise<Contract[]> {
+export async function getContracts(params: PaginationParams = {}): Promise<ContractsListResponse> {
     const response =
-        await httpClient.get<Contract[]>('/contracts')
+        await httpClient.get<ContractsListResponse>(
+            '/contracts', { params: normalizePaginationParams(params) }
+        )
 
     return response.data
 }
