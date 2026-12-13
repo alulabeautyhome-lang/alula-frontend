@@ -19,6 +19,7 @@ import {
   getAllTerms,
   getTermsAcceptances,
   uploadTerms,
+  createTextTerms,
 } from '@/lib/api/services/terms/terms-service'
 import { uploadTermsPdf } from '@/lib/terms-pdf-validation'
 import type {
@@ -40,6 +41,8 @@ export function TermsManagement() {
   const [uploading, setUploading] = useState<boolean>(false)
   const [uploadError, setUploadError] = useState<string>('')
   const [uploadSuccess, setUploadSuccess] = useState<string>('')
+  const [termsContent, setTermsContent] = useState('')
+  const [savingText, setSavingText] = useState(false)
   const [validatingFile, setValidatingFile] = useState<boolean>(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const fileValidationId = useRef(0)
@@ -58,9 +61,9 @@ export function TermsManagement() {
     try {
       setLoadingTerms(true)
       setTermsError('')
-      const data = await getAllTerms()
+      const response = await getAllTerms()
       // Sort terms descending by version
-      const sorted = [...data].sort((a, b) => b.version - a.version)
+      const sorted = [...response.items].sort((a, b) => b.version - a.version)
       setTermsList(sorted)
 
       // Automatically select the active version or latest version if none selected
@@ -174,6 +177,29 @@ export function TermsManagement() {
 
   const activeTerms = termsList.find((t) => t.isActive) ?? termsList[0]
 
+  const handleSaveTextTerms = async () => {
+    if (termsContent.trim().length < 20) {
+      setUploadError('أدخلي نصاً لا يقل عن 20 حرفاً.')
+      return
+    }
+    const confirmed = window.confirm('سيصبح هذا النص الإصدار النشط الجديد من شروط الاستخدام. هل تريدين المتابعة؟')
+    if (!confirmed) return
+    setSavingText(true)
+    setUploadError('')
+    setUploadSuccess('')
+    try {
+      const created = await createTextTerms(termsContent)
+      setTermsContent('')
+      setUploadSuccess(`تم إنشاء نسخة الشروط النصية v${created.version} وتفعيلها.`)
+      await fetchTerms()
+      void handleSelectVersion(created.version)
+    } catch (error) {
+      setUploadError(getErrorMessage(error, 'تعذر حفظ شروط الاستخدام.'))
+    } finally {
+      setSavingText(false)
+    }
+  }
+
   const filteredAcceptances = (acceptancesData ? readAcceptances(acceptancesData) : []).filter((acc) => {
     if (!userSearchQuery.trim()) return true
     const q = userSearchQuery.toLowerCase()
@@ -269,6 +295,7 @@ export function TermsManagement() {
                     عرض موافقات المستخدمين
                   </button>
                 </div>
+                {activeTerms.content && <div className="max-h-48 overflow-y-auto whitespace-pre-wrap rounded-2xl bg-muted/50 p-4 text-sm leading-7">{activeTerms.content}</div>}
               </div>
             ) : (
               <div className="py-10 text-center text-xs text-muted-foreground">
@@ -346,6 +373,16 @@ export function TermsManagement() {
           </form>
         </div>
       </div>
+
+      <section className="rounded-3xl border border-border bg-card p-6 shadow-sm">
+        <div className="mb-4 flex items-center gap-2"><FileText className="size-5 text-primary" /><h2 className="font-serif text-lg font-bold">إضافة شروط الاستخدام كنص</h2></div>
+        <p className="mb-4 text-xs text-muted-foreground">حفظ النص ينشئ إصداراً جديداً ويفعّله، مع الاحتفاظ بالإصدارات السابقة وسجل موافقاتها.</p>
+        <textarea value={termsContent} onChange={(event) => setTermsContent(event.target.value)} maxLength={100000} rows={8} placeholder="اكتبي شروط الاستخدام هنا…" className="w-full resize-y rounded-2xl border border-border bg-background p-4 text-sm leading-7 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
+        <div className="mt-3 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+          <span className="text-xs text-muted-foreground">{termsContent.length} / 100000 حرف</span>
+          <button type="button" disabled={savingText || termsContent.trim().length < 20} onClick={() => void handleSaveTextTerms()} className="rounded-2xl bg-primary px-5 py-3 text-xs font-bold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50">{savingText ? 'جارٍ الحفظ…' : `حفظ وتفعيل الإصدار التالي (v${(activeTerms?.version ?? 0) + 1})`}</button>
+        </div>
+      </section>
 
       {/* Section 2: Terms Versions List (Full Width) */}
       <div className="rounded-3xl border border-border bg-card p-6 shadow-sm space-y-4">

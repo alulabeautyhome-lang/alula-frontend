@@ -27,11 +27,13 @@ import { useAuth } from '@/lib/context/auth-context'
 const items = [
   { label: 'الرئيسية', href: '/admin', icon: LayoutDashboard },
   { label: 'الخبيرات', href: '/admin/providers', icon: Users },
+  { label: 'العملاء', href: '/admin/customers', icon: Users },
   { label: 'التصنيفات', href: '/admin/categories', icon: Tag },
   { label: 'الخدمات', href: '/admin/services', icon: Scissors },
   { label: 'المدن', href: '/admin/cities', icon: MapPin },
   { label: 'العقود والاتفاقيات', href: '/admin/contracts', icon: FileCheck },
   { label: 'الشروط والأحكام', href: '/admin/terms', icon: FileText },
+  { label: 'سياسة الخصوصية', href: '/admin/privacy', icon: ShieldCheck },
   { label: 'الملف الشخصي', href: '/admin/profile', icon: User },
 ]
 

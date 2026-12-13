@@ -8,6 +8,8 @@ import {
   rejectProvider,
   activateProvider,
   deactivateProvider,
+  suspendProvider,
+  reactivateProvider,
 } from '@/lib/api/services/admin-providers/admin-providers.service'
 import type { AdminProvider } from '@/lib/api/services/admin-providers/admin-providers.type'
 import { PaginationControls } from '@/components/ui/pagination-controls'
@@ -86,14 +88,18 @@ function ProviderRow({
   onApprove,
   onReject,
   onToggleActive,
+  onToggleSuspension,
   isToggling,
+  isSuspensionActioning,
   isActioning,
 }: {
   provider: AdminProvider
   onApprove: () => void
   onReject: () => void
   onToggleActive: () => void
+  onToggleSuspension: () => void
   isToggling: boolean
+  isSuspensionActioning: boolean
   isActioning: boolean
 }) {
   const formattedDate = new Date(provider.createdAt).toLocaleDateString('ar-SA', {
@@ -141,6 +147,18 @@ function ProviderRow({
           </div>
         ) : (
           <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              size="sm"
+              variant={provider.providerStatus === 'SUSPENDED' ? 'default' : 'outline'}
+              disabled={isSuspensionActioning || isActioning}
+              onClick={onToggleSuspension}
+              className="h-8"
+            >
+              {isSuspensionActioning
+                ? 'جارٍ التحديث…'
+                : provider.providerStatus === 'SUSPENDED' ? 'إعادة تفعيل الخبيرة' : 'إيقاف الخبيرة إدارياً'}
+            </Button>
             <span className="hidden text-xs text-muted-foreground sm:inline">
               {provider.isActive ? 'حساب نشط' : 'حساب معطل'}
             </span>
@@ -643,6 +661,34 @@ export function AdminManagement({ kind }: { kind: Kind }) {
     finally { setProvTogglingIds((prev) => { const s = new Set(prev); s.delete(id); return s }) }
   }
 
+  const handleToggleProviderSuspension = async (id: string) => {
+    const provider = providers.find((item) => item.id === id)
+    if (!provider) return
+
+    const isSuspended = provider.providerStatus === 'SUSPENDED'
+    const confirmed = window.confirm(isSuspended
+      ? `هل تريدين إعادة تفعيل حساب ${provider.name}؟`
+      : `هل تريدين إيقاف حساب ${provider.name} إدارياً؟`)
+    if (!confirmed) return
+
+    setProvActionIds((previous) => new Set(previous).add(id))
+    try {
+      const updated = isSuspended
+        ? await reactivateProvider(id)
+        : await suspendProvider(id)
+      setProviders((previous) => previous.map((item) => item.id === id ? updated : item))
+      toast.success(updated.providerStatus === 'SUSPENDED' ? 'تم إيقاف الخبيرة إدارياً' : 'تمت إعادة تفعيل الخبيرة')
+    } catch (error) {
+      toast.error(getErrorMessage(error, isSuspended ? 'تعذرت إعادة تفعيل الخبيرة' : 'تعذر إيقاف الخبيرة'))
+    } finally {
+      setProvActionIds((previous) => {
+        const next = new Set(previous)
+        next.delete(id)
+        return next
+      })
+    }
+  }
+
   /* ── update category ── */
   const handleUpdateCategory = async (id: string, name: string) => {
     try {
@@ -791,7 +837,9 @@ export function AdminManagement({ kind }: { kind: Kind }) {
                         setRejectionReasonInput('يرجى استكمال بيانات الملف الشخصي وإضافة الخدمات المطلوبة.')
                       }}
                       onToggleActive={() => handleToggleProvider(prov.id)}
+                      onToggleSuspension={() => handleToggleProviderSuspension(prov.id)}
                       isToggling={provTogglingIds.has(prov.id)}
+                      isSuspensionActioning={provActionIds.has(prov.id)}
                       isActioning={provActionIds.has(prov.id)}
                     />
                   )

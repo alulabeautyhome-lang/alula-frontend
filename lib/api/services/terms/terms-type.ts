@@ -1,8 +1,9 @@
 export interface Terms {
     id: string;
     version: number;
-    pdfUrl: string;
+    pdfUrl: string | null;
     pdfPublicId: string | null;
+    content: string | null;
     isActive: boolean;
     createdAt: string;
     updatedAt: string;

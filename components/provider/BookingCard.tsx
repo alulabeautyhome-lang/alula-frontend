@@ -13,9 +13,10 @@ interface BookingCardProps {
   onReject?: (bookingId: string) => void
   onCancel?: (bookingId: string) => void
   onComplete?: (bookingId: string) => void
+  isSuspended?: boolean
 }
 
-export function BookingCard({ booking, onViewDetails, onAccept, onReject, onCancel, onComplete }: BookingCardProps) {
+export function BookingCard({ booking, onViewDetails, onAccept, onReject, onCancel, onComplete, isSuspended = false }: BookingCardProps) {
   const customerName = booking.customer?.name || 'عميلة غير محددة'
   const serviceName = booking.providerService?.service?.name || 'خدمة غير محددة'
   
@@ -58,7 +59,7 @@ export function BookingCard({ booking, onViewDetails, onAccept, onReject, onCanc
 
       {/* Action Footer */}
       <div className="mt-5 border-t border-border pt-3.5 space-y-3">
-        {booking.status === 'PENDING' && (
+        {booking.status === 'PENDING' && !isSuspended && (
           <div className="flex gap-2">
             <button
               onClick={() => onAccept?.(booking.id)}
@@ -79,13 +80,13 @@ export function BookingCard({ booking, onViewDetails, onAccept, onReject, onCanc
         
         {booking.status === 'ACCEPTED' && (
           <div className="flex gap-2">
-            <button
+            {!isSuspended && <button
               onClick={() => onComplete?.(booking.id)}
               className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground transition-all hover:bg-primary/90 shadow-sm"
             >
               <CheckCircle className="size-3.5" />
               إكمال الطلب
-            </button>
+            </button>}
             <button
               onClick={() => onCancel?.(booking.id)}
               className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-destructive/30 bg-destructive/5 px-3 py-2 text-xs font-semibold text-destructive transition-all hover:bg-destructive/10"

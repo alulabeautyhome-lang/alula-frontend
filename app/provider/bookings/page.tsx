@@ -11,8 +11,11 @@ import { PaginationControls } from '@/components/ui/pagination-controls'
 import type { PaginationMeta } from '@/lib/api/pagination'
 import { readBookings } from '@/lib/api/pagination'
 import { Search, Loader2, AlertCircle, X } from 'lucide-react'
+import { useAuth } from '@/lib/context/auth-context'
 
 export default function ProviderBookingsPage() {
+  const { user } = useAuth()
+  const isSuspended = user?.providerStatus?.toUpperCase() === 'SUSPENDED'
   const [bookings, setBookings] = useState<Booking[]>([])
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
@@ -46,6 +49,10 @@ export default function ProviderBookingsPage() {
   useEffect(() => { void fetchBookings(page) }, [page])
 
   const handleAccept = async (id: string) => {
+    if (isSuspended) {
+      setActionError('حسابك موقوف إدارياً؛ لا يمكنك قبول حجوزات جديدة. يمكنك التواصل مع الإدارة لمعرفة التفاصيل.')
+      return
+    }
     try {
       setActionError(null)
       await bookingsService.acceptBooking(id)
@@ -59,6 +66,10 @@ export default function ProviderBookingsPage() {
   }
 
   const handleReject = async (id: string) => {
+    if (isSuspended) {
+      setActionError('حسابك موقوف إدارياً؛ لا يمكنك رفض حجوزات جديدة.')
+      return
+    }
     try {
       setActionError(null)
       await bookingsService.rejectBooking(id)
@@ -85,6 +96,10 @@ export default function ProviderBookingsPage() {
   }
 
   const handleComplete = async (id: string) => {
+    if (isSuspended) {
+      setActionError('حسابك موقوف إدارياً؛ لا يمكنك إكمال الإجراءات التشغيلية.')
+      return
+    }
     try {
       setActionError(null)
       await bookingsService.completeBooking(id)
@@ -161,6 +176,12 @@ export default function ProviderBookingsPage() {
           />
         </div>
       </div>
+
+      {isSuspended && (
+        <div role="status" className="rounded-2xl border border-warning/30 bg-warning/10 p-4 text-sm text-warning">
+          حسابك موقوف إدارياً. أُوقفت إجراءات الحجوزات التشغيلية؛ يمكنك إلغاء الحجز المؤكد وفق قواعد الإلغاء المعتمدة.
+        </div>
+      )}
 
       <div className="flex gap-2 overflow-x-auto border-b border-border pb-3 scrollbar-none">
         {filterTabs.map((tab) => (
@@ -247,6 +268,7 @@ export default function ProviderBookingsPage() {
               onReject={handleReject}
               onCancel={handleCancel}
               onComplete={handleComplete}
+              isSuspended={isSuspended}
             />
           ))}
         </div>
@@ -261,6 +283,7 @@ export default function ProviderBookingsPage() {
         onReject={handleReject}
         onCancel={handleCancel}
         onComplete={handleComplete}
+        isSuspended={isSuspended}
       />
     </div>
   )

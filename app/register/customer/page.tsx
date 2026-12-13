@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import {
@@ -396,19 +397,13 @@ export default function CustomerRegisterPage() {
 
               <span className="text-xs leading-5 text-muted-foreground">
                 أوافق على{' '}
-                <button
-                  type="button"
-                  className="font-semibold text-primary underline-offset-2 hover:underline"
-                >
+                <Link href="/terms" onClick={(event) => event.stopPropagation()} className="font-semibold text-primary underline-offset-2 hover:underline">
                   شروط الاستخدام
-                </button>{' '}
+                </Link>{' '}
                 و{' '}
-                <button
-                  type="button"
-                  className="font-semibold text-primary underline-offset-2 hover:underline"
-                >
+                <Link href="/privacy" onClick={(event) => event.stopPropagation()} className="font-semibold text-primary underline-offset-2 hover:underline">
                   سياسة الخصوصية
-                </button>
+                </Link>
               </span>
             </label>
 
