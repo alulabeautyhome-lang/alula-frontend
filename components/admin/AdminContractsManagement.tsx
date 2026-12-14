@@ -42,6 +42,7 @@ import { formatBookingDate, getErrorMessage, getFileUrl } from '@/lib/utils'
 import { PaginationControls } from '@/components/ui/pagination-controls'
 import type { PaginationMeta } from '@/lib/api/pagination'
 import { readItems, readPaginatedData } from '@/lib/api/pagination'
+import { isValidContractDate, formatInclusiveContractEndDate } from '@/lib/api/services/contracts/contract-dates'
 
 export function AdminContractsManagement() {
   const [contracts, setContracts] = useState<Contract[]>([])
@@ -55,6 +56,7 @@ export function AdminContractsManagement() {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
   const [createTitle, setCreateTitle] = useState('')
   const [createStartDate, setCreateStartDate] = useState('')
+  const [createEndDate, setCreateEndDate] = useState('')
   const [createFile, setCreateFile] = useState<File | null>(null)
   const [isCreating, setIsCreating] = useState(false)
 
@@ -119,6 +121,22 @@ export function AdminContractsManagement() {
       toast.error('يرجى اختيار تاريخ بدء العقد')
       return
     }
+    if (!isValidContractDate(createStartDate)) {
+      toast.error('تاريخ بداية العقد غير صالح')
+      return
+    }
+    if (!createEndDate) {
+      toast.error('يرجى اختيار تاريخ نهاية العقد')
+      return
+    }
+    if (!isValidContractDate(createEndDate)) {
+      toast.error('تاريخ نهاية العقد غير صالح')
+      return
+    }
+    if (createEndDate < createStartDate) {
+      toast.error('تاريخ نهاية العقد يجب ألا يسبق تاريخ البداية')
+      return
+    }
     if (!createFile) {
       toast.error('يرجى اختيار ملف العقد بصيغة PDF')
       return
@@ -129,12 +147,14 @@ export function AdminContractsManagement() {
       await createContract({
         title: createTitle.trim(),
         startDate: createStartDate,
+        endDate: createEndDate,
         file: createFile,
       })
       toast.success('تم إنشاء العقد ورفع الملف بنجاح')
       setIsCreateModalOpen(false)
       setCreateTitle('')
       setCreateStartDate('')
+      setCreateEndDate('')
       setCreateFile(null)
       void fetchContractsList(contractsPage)
     } catch (err) {
@@ -368,6 +388,15 @@ export function AdminContractsManagement() {
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="flex items-center gap-1">
+                      <Calendar className="size-3.5 text-primary" />
+                      تاريخ الانتهاء (شامل):
+                    </span>
+                    <span className="font-semibold text-foreground">
+                      {formatBookingDate(formatInclusiveContractEndDate(contract.endDate))}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="flex items-center gap-1">
                       <Clock className="size-3.5 text-primary" />
                       تاريخ الإنشاء:
                     </span>
@@ -464,10 +493,26 @@ export function AdminContractsManagement() {
                   type="date"
                   value={createStartDate}
                   onChange={(e) => setCreateStartDate(e.target.value)}
+                    max={createEndDate || undefined}
                   disabled={isCreating}
                   required
                 />
               </div>
+
+                <div className="space-y-2">
+                  <label className="text-xs font-bold text-foreground">
+                    تاريخ نهاية العقد (شامل) <span className="text-destructive">*</span>
+                  </label>
+                  <Input
+                    type="date"
+                    value={createEndDate}
+                    onChange={(e) => setCreateEndDate(e.target.value)}
+                    min={createStartDate || undefined}
+                    disabled={isCreating}
+                    required
+                  />
+                  <p className="text-xs text-muted-foreground">يُرسل التاريخ كما اخترتِه بصيغة YYYY-MM-DD.</p>
+                </div>
 
               <div className="space-y-2">
                 <label className="text-xs font-bold text-foreground">

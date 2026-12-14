@@ -13,15 +13,17 @@ import type {
 } from './contracts.type'
 import type { PaginationParams } from '@/lib/api/pagination'
 import { normalizePaginationParams } from '@/lib/api/pagination'
+import { buildCreateContractFormData } from './contract-dates'
 
 export async function createContract(
     data: CreateContractPayload
 ): Promise<Contract> {
-    const formData = new FormData()
-
-    formData.append('title', data.title)
-    formData.append('startDate', data.startDate)
-    formData.append('file', data.file)
+    const formData = buildCreateContractFormData(
+        data.title,
+        data.startDate,
+        data.endDate,
+        data.file,
+    )
 
     const response = await httpClient.post<Contract>(
         '/contracts',
