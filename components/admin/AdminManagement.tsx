@@ -89,6 +89,7 @@ function ProviderRow({
   onReject,
   onToggleActive,
   onToggleSuspension,
+  onSendContract,
   isToggling,
   isSuspensionActioning,
   isActioning,
@@ -98,6 +99,7 @@ function ProviderRow({
   onReject: () => void
   onToggleActive: () => void
   onToggleSuspension: () => void
+  onSendContract: () => void
   isToggling: boolean
   isSuspensionActioning: boolean
   isActioning: boolean
@@ -147,6 +149,7 @@ function ProviderRow({
           </div>
         ) : (
           <div className="flex items-center gap-2">
+            {provider.providerStatus === 'APPROVED' && <Button size="sm" variant="outline" onClick={onSendContract} disabled={isActioning} className="h-8">إرسال عقد</Button>}
             <Button
               type="button"
               size="sm"
@@ -838,6 +841,7 @@ export function AdminManagement({ kind }: { kind: Kind }) {
                       }}
                       onToggleActive={() => handleToggleProvider(prov.id)}
                       onToggleSuspension={() => handleToggleProviderSuspension(prov.id)}
+                      onSendContract={() => { window.location.assign(`/admin/contracts?providerId=${encodeURIComponent(prov.id)}`) }}
                       isToggling={provTogglingIds.has(prov.id)}
                       isSuspensionActioning={provActionIds.has(prov.id)}
                       isActioning={provActionIds.has(prov.id)}

@@ -38,10 +38,12 @@ function ServiceCard({
   svc,
   onEdit,
   onToggle,
+  busy,
 }: {
   svc: DisplayService
   onEdit: (svc: DisplayService) => void
   onToggle: (svc: DisplayService) => void
+  busy: boolean
 }) {
   return (
     <div
@@ -94,6 +96,8 @@ function ServiceCard({
         </button>
         <button
           onClick={() => onToggle(svc)}
+          disabled={busy}
+          aria-pressed={svc.isActive}
           className={`flex-1 flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-semibold transition-colors ${
             svc.isActive
               ? 'border border-destructive/30 text-destructive hover:bg-destructive/5'
@@ -360,6 +364,8 @@ export default function ProviderServicesPage() {
   const [error, setError] = useState<string | null>(null)
   const [showAdd, setShowAdd] = useState(false)
   const [editing, setEditing] = useState<DisplayService | null>(null)
+  const [togglingServiceIds, setTogglingServiceIds] = useState<Set<string>>(new Set())
+  const [actionError, setActionError] = useState<string | null>(null)
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -402,12 +408,20 @@ export default function ProviderServicesPage() {
   }
 
   const handleToggle = async (svc: DisplayService) => {
-    if (svc.isActive) {
-      await deactivateProviderService(svc.id)
-    } else {
-      await activateProviderService(svc.id)
+    const current = providerServices.find((item) => item.id === svc.id)
+    if (!current || togglingServiceIds.has(svc.id)) return
+    setTogglingServiceIds((previous) => new Set(previous).add(svc.id))
+    setActionError(null)
+    try {
+      const updated = current.isActive
+        ? await deactivateProviderService(current.id)
+        : await activateProviderService(current.id)
+      setProviderServices((previous) => previous.map((item) => item.id === updated.id ? updated : item))
+    } catch (error) {
+      setActionError(getErrorMessage(error, 'تعذر تحديث حالة الخدمة. يرجى المحاولة مجددًا.'))
+    } finally {
+      setTogglingServiceIds((previous) => { const next = new Set(previous); next.delete(svc.id); return next })
     }
-    await load()
   }
 
   return (
@@ -439,6 +453,8 @@ export default function ProviderServicesPage() {
         </div>
       )}
 
+      {actionError && <div role="alert" className="rounded-2xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">{actionError}</div>}
+
       {loading ? (
         <div className="flex flex-col items-center justify-center py-24 gap-4">
           <Loader2 className="size-8 animate-spin text-primary" />
@@ -469,6 +485,7 @@ export default function ProviderServicesPage() {
               svc={svc}
               onEdit={setEditing}
               onToggle={handleToggle}
+              busy={togglingServiceIds.has(svc.id)}
             />
           ))}
         </div>
