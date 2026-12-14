@@ -55,6 +55,14 @@ export async function sendContract(
     return response.data
 }
 
+export async function requestContract(message?: string): Promise<unknown> {
+    const response = await httpClient.post<unknown>(
+        '/contracts/me/request',
+        message?.trim() ? { message: message.trim() } : {},
+    )
+    return response.data
+}
+
 export async function getMyPendingContracts(params: PaginationParams = {}): Promise<MyPendingContractsResponse> {
     const response =
         await httpClient.get<MyPendingContractsResponse>(

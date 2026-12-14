@@ -18,6 +18,7 @@ import {
   getMyPendingContracts,
   getMySignedContracts,
   signContract,
+  requestContract,
 } from '@/lib/api/services/contracts/contracts-service'
 import type {
   ContractRecipient,
@@ -59,6 +60,8 @@ export function ProviderContracts() {
   const [acceptance, setAcceptance] = useState(false)
   const [isSigning, setIsSigning] = useState(false)
   const [signError, setSignError] = useState<string | null>(null)
+  const [isRequestingContract, setIsRequestingContract] = useState(false)
+  const [contractRequestMessage, setContractRequestMessage] = useState<{ text: string; success: boolean } | null>(null)
 
   const { showToast } = useProviderStore()
 
@@ -105,6 +108,21 @@ export function ProviderContracts() {
     setIdentityNumber('')
     setAcceptance(false)
     setSignError(null)
+  }
+
+  const handleRequestContract = async () => {
+    setIsRequestingContract(true)
+    setContractRequestMessage(null)
+    try {
+      await requestContract()
+      setContractRequestMessage({ text: 'تم إرسال طلبك إلى الإدارة بنجاح. ستظهر العقود هنا عند إرسالها.', success: true })
+      showToast('تم إرسال طلب العقد بنجاح')
+    } catch (error) {
+      setContractRequestMessage({ text: getErrorMessage(error, 'تعذر إرسال طلب العقد. يرجى المحاولة لاحقًا.'), success: false })
+      showToast(getErrorMessage(error, 'تعذر إرسال طلب العقد'))
+    } finally {
+      setIsRequestingContract(false)
+    }
   }
 
   const handleCloseSignModal = () => {
@@ -244,6 +262,15 @@ export function ProviderContracts() {
                 <p className="mt-1 text-sm text-muted-foreground max-w-md">
                   لقد قمت بتوقيع جميع العقود والاتفاقيات الموجهة إليك حتى الآن.
                 </p>
+                {!isSuspended && (
+                  <div className="mt-4 rounded-2xl border border-primary/20 bg-primary/5 p-4">
+                    <p className="text-sm font-medium text-foreground">لا يوجد عقد مرسل حاليًا. يمكنك طلب إرسال عقد من الإدارة.</p>
+                    {contractRequestMessage && <p role={contractRequestMessage.success ? 'status' : 'alert'} className={`mt-2 text-sm ${contractRequestMessage.success ? 'text-success' : 'text-destructive'}`}>{contractRequestMessage.text}</p>}
+                    {!contractRequestMessage?.success && <Button className="mt-3 gap-2" onClick={() => void handleRequestContract()} disabled={isRequestingContract}>
+                      {isRequestingContract ? <><Loader2 className="size-4 animate-spin" />جارٍ إرسال الطلب...</> : <><FileText className="size-4" />طلب إرسال عقد</>}
+                    </Button>}
+                  </div>
+                )}
               </CardContent>
             </Card>
           ) : (

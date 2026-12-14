@@ -32,6 +32,7 @@ import { getProviderDetails } from '@/lib/api/services/providers/providers.servi
 import type { ProviderDetails, ServiceMode, ProviderServiceItem } from '@/lib/api/services/providers/providers.type'
 import { portfolioService } from '@/lib/api/services/portfolio/portfolio.service'
 import type { PortfolioItem } from '@/lib/api/services/portfolio/portfolio.type'
+import { getErrorMessage } from '@/lib/utils'
 import { experienceService } from '@/lib/api/services/experience/experience.service'
 import type { ProviderExperience } from '@/lib/api/services/experience/experience.type'
 import { certificatesService } from '@/lib/api/services/certificates/certificates.service'
@@ -99,16 +100,19 @@ function ProviderPortfolioSlider({ providerId }: { providerId: string }) {
   const [items, setItems] = useState<PortfolioItem[]>([])
   const [loading, setLoading] = useState(true)
   const [previewImage, setPreviewImage] = useState<string | null>(null)
+  const [portfolioError, setPortfolioError] = useState<string | null>(null)
+  const [failedImageIds, setFailedImageIds] = useState<Set<string>>(new Set())
   const scrollRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     async function fetchPortfolio() {
       try {
         setLoading(true)
+        setPortfolioError(null)
         const res = await portfolioService.getProviderPortfolio(providerId)
         setItems(res.data || [])
       } catch (err) {
-        console.error('Failed to load provider portfolio:', err)
+        setPortfolioError(getErrorMessage(err, 'تعذر تحميل معرض أعمال الخبيرة. يرجى المحاولة لاحقًا.'))
       } finally {
         setLoading(false)
       }
@@ -138,7 +142,7 @@ function ProviderPortfolioSlider({ providerId }: { providerId: string }) {
     )
   }
 
-  if (items.length === 0) return null
+  if (items.length === 0 && !portfolioError) return null
 
   return (
     <section className="rounded-3xl border border-border bg-card p-5 sm:p-6 shadow-xs space-y-4">
@@ -169,6 +173,13 @@ function ProviderPortfolioSlider({ providerId }: { providerId: string }) {
         </div>
       </div>
 
+      {portfolioError && (
+        <div role="alert" className="rounded-2xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
+          {portfolioError}
+          <button type="button" onClick={() => { setItems([]); setPortfolioError(null); setLoading(true); void portfolioService.getProviderPortfolio(providerId).then((response) => setItems(response.data || [])).catch((error) => setPortfolioError(getErrorMessage(error, 'تعذر تحميل معرض الأعمال.'))).finally(() => setLoading(false)) }} className="ms-3 font-semibold underline">إعادة المحاولة</button>
+        </div>
+      )}
+
       {/* Horizontal Scrollable Slider */}
       <div
         ref={scrollRef}
@@ -180,15 +191,17 @@ function ProviderPortfolioSlider({ providerId }: { providerId: string }) {
             onClick={() => item.imageUrl && setPreviewImage(item.imageUrl)}
             className={`group relative size-56 sm:size-64 shrink-0 ${item.imageUrl ? 'cursor-pointer' : ''} overflow-hidden rounded-2xl border border-border bg-muted shadow-xs transition-all hover:shadow-xl hover:border-primary/50 snap-start`}
           >
-            {item.imageUrl ? (
+            {item.imageUrl && !failedImageIds.has(item.id) ? (
               <img
                 src={item.imageUrl}
                 alt="عمل الخبيرة"
+                onError={() => setFailedImageIds((previous) => new Set(previous).add(item.id))}
                 className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
               />
             ) : (
-              <div className="grid h-full w-full place-items-center">
+              <div className="flex h-full w-full flex-col items-center justify-center gap-2 p-4 text-center">
                 <ImageIcon className="size-10 text-muted-foreground" />
+                {failedImageIds.has(item.id) && <span role="status" className="text-xs text-muted-foreground">تعذر تحميل الصورة</span>}
               </div>
             )}
             <div className="absolute inset-0 bg-gradient-to-t from-foreground/80 via-foreground/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-3.5">
@@ -220,6 +233,7 @@ function ProviderPortfolioSlider({ providerId }: { providerId: string }) {
             <img
               src={previewImage}
               alt="معاينة نموذج العمل"
+              onError={() => { setPreviewImage(null); setPortfolioError('تعذر تحميل الصورة المطلوبة. ربما انتهت صلاحية الرابط أو لا توجد صلاحية للوصول.') }}
               className="max-h-[82vh] w-auto max-w-full rounded-2xl object-contain shadow-2xl"
             />
           </div>

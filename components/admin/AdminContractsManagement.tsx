@@ -67,6 +67,9 @@ export function AdminContractsManagement() {
   const [providersPage, setProvidersPage] = useState(1)
   const [loadingProviders, setLoadingProviders] = useState(false)
   const [selectedProviderId, setSelectedProviderId] = useState('')
+  const [targetProvider, setTargetProvider] = useState<{ id: string; name: string } | null>(null)
+  const [providerSearch, setProviderSearch] = useState('')
+  const [providerSort, setProviderSort] = useState<'name' | 'oldest' | 'newest'>('name')
   const [isSending, setIsSending] = useState(false)
   const [sendError, setSendError] = useState<string | null>(null)
 
@@ -109,6 +112,15 @@ export function AdminContractsManagement() {
   useEffect(() => {
     void fetchContractsList(contractsPage)
   }, [contractsPage])
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const providerId = params.get('providerId')
+    if (providerId) {
+      setTargetProvider({ id: providerId, name: params.get('providerName') || 'الخبيرة المحددة' })
+      setSelectedProviderId(providerId)
+    }
+  }, [])
 
   // 1. Create Contract Handler
   const handleCreateSubmit = async (e: React.FormEvent) => {
@@ -168,13 +180,14 @@ export function AdminContractsManagement() {
   const handleOpenSendModal = async (contract: Contract) => {
     const requestId = ++providerRequestId.current
     setSelectedContractForSend(contract)
-    setSelectedProviderId('')
+    setSelectedProviderId(targetProvider?.id ?? '')
     setIsSending(false)
     setSendError(null)
     setLoadingProviders(true)
 
     try {
-      const result = await getAllProvidersForAdmin({ page: 1 })
+      setProvidersPage(1)
+      const result = await getAllProvidersForAdmin({ page: 1, limit: 20 })
       if (requestId !== providerRequestId.current) return
       setProviders(readPaginatedData(result))
       setProvidersMeta(result.meta)
@@ -191,7 +204,7 @@ export function AdminContractsManagement() {
     setProvidersPage(page)
     setLoadingProviders(true)
     try {
-      const result = await getAllProvidersForAdmin({ page })
+      const result = await getAllProvidersForAdmin({ page, limit: 20 })
       if (requestId !== providerRequestId.current) return
       setProviders(readPaginatedData(result))
       setProvidersMeta(result.meta)
@@ -279,6 +292,14 @@ export function AdminContractsManagement() {
   const filteredContracts = contracts.filter((c) =>
     c.title.toLowerCase().includes(searchQuery.toLowerCase())
   )
+
+  const visibleProviders = [...providers]
+    .filter((provider) => `${provider.name} ${provider.email}`.toLocaleLowerCase('ar').includes(providerSearch.toLocaleLowerCase('ar')))
+    .sort((a, b) => providerSort === 'name'
+      ? a.name.localeCompare(b.name, 'ar')
+      : providerSort === 'oldest'
+        ? a.createdAt.localeCompare(b.createdAt)
+        : b.createdAt.localeCompare(a.createdAt))
 
   return (
     <div className="space-y-6">
@@ -560,11 +581,10 @@ export function AdminContractsManagement() {
         </div>
       )}
 
-      {/* 2. Modal Send Contract */}
+      {/* 2. Inline contract recipient picker */}
       {selectedContractForSend && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-foreground/60 backdrop-blur-xs animate-in fade-in">
-          <div className="w-full max-w-md bg-card rounded-2xl border border-border shadow-2xl overflow-hidden">
-            <div className="flex items-center justify-between border-b border-border p-5">
+      <Card className="border-primary/30" id="contract-send-panel">
+          <CardHeader className="flex flex-row items-center justify-between gap-3 border-b border-border">
               <div className="flex items-center gap-2">
                 <Send className="size-5 text-primary" />
                 <div>
@@ -579,13 +599,13 @@ export function AdminContractsManagement() {
               <button
                 onClick={() => setSelectedContractForSend(null)}
                 disabled={isSending}
+                aria-label="إغلاق اختيار الخبيرة"
                 className="rounded-full p-2 text-muted-foreground hover:bg-muted"
               >
                 <X className="size-5" />
               </button>
-            </div>
-
-            <form onSubmit={handleSendSubmit} className="p-5 space-y-4">
+          </CardHeader>
+          <CardContent className="space-y-4 pt-5">
               {sendError && (
                 <div className="flex items-center gap-2 p-3 text-xs font-medium text-destructive bg-destructive/5 border border-destructive/30 rounded-xl">
                   <AlertCircle className="size-4 shrink-0" />
@@ -593,67 +613,41 @@ export function AdminContractsManagement() {
                 </div>
               )}
 
-              <div className="space-y-2">
-                <label className="text-xs font-bold text-foreground">
-                  اختر الخبيرة <span className="text-destructive">*</span>
-                </label>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Input aria-label="البحث عن خبيرة" placeholder="ابحثي بالاسم أو البريد الإلكتروني" value={providerSearch} onChange={(e) => setProviderSearch(e.target.value)} disabled={isSending} />
+                <select aria-label="ترتيب الخبيرات" value={providerSort} onChange={(e) => setProviderSort(e.target.value as typeof providerSort)} className="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm">
+                  <option value="name">ترتيب أبجدي</option>
+                  <option value="oldest">الأقدم تسجيلًا</option>
+                  <option value="newest">الأحدث تسجيلًا</option>
+                </select>
+              </div>
+              {targetProvider && <p className="text-sm text-primary">إرسال موجه إلى: {targetProvider.name}</p>}
+              <div className="overflow-x-auto rounded-xl border border-border">
+                <table className="w-full min-w-[640px] text-start text-sm">
+                  <thead className="bg-muted/50 text-xs text-muted-foreground"><tr><th className="p-3 text-start">اختيار</th><th className="p-3 text-start">الخبيرة</th><th className="p-3 text-start">البريد</th><th className="p-3 text-start">الحالة</th><th className="p-3 text-start">تاريخ التسجيل</th></tr></thead>
+                  <tbody>
                 {loadingProviders ? (
-                  <div className="flex items-center gap-2 text-xs text-muted-foreground p-3 border rounded-xl">
-                    <Loader2 className="size-4 animate-spin" />
-                    <span>جاري تحميل قائمة الخبيرات...</span>
-                  </div>
-                ) : (
-              <select
-                    value={selectedProviderId}
-                    onChange={(e) => {
-                      setSelectedProviderId(e.target.value)
-                      setSendError(null)
-                    }}
-                    disabled={isSending}
-                    className="w-full rounded-xl border border-input bg-background p-2.5 text-sm font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
-                    required
-                  >
-                    <option value="">-- اختر خبيرة --</option>
-                    {providers.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.name} ({p.email}) - {p.providerStatus || 'نشط'}
-                      </option>
-                    ))}
-                  </select>
-                )}
-                {!loadingProviders && <PaginationControls meta={providersMeta} onPageChange={loadProvidersPage} />}
+                  <tr><td colSpan={5} className="p-5 text-center text-muted-foreground"><Loader2 className="me-2 inline size-4 animate-spin" />جاري تحميل قائمة الخبيرات...</td></tr>
+                ) : visibleProviders.length === 0 ? (
+                  <tr><td colSpan={5} className="p-5 text-center text-muted-foreground">لا توجد خبيرات مطابقة للبحث في هذه الصفحة.</td></tr>
+                ) : visibleProviders.map((provider) => (
+                  <tr key={provider.id} onClick={() => { setSelectedProviderId(provider.id); setSendError(null) }} className={`cursor-pointer border-t border-border hover:bg-muted/40 ${selectedProviderId === provider.id ? 'bg-primary/5' : ''}`}>
+                    <td className="p-3"><input type="radio" name="contractProvider" checked={selectedProviderId === provider.id} onChange={() => { setSelectedProviderId(provider.id); setSendError(null) }} aria-label={`اختيار ${provider.name}`} /></td>
+                    <td className="p-3 font-medium">{provider.name}</td><td className="p-3">{provider.email}</td><td className="p-3">{provider.providerStatus}</td><td className="p-3">{formatBookingDate(provider.createdAt)}</td>
+                  </tr>
+                ))}
+                  </tbody>
+                </table>
               </div>
-
-              <div className="flex items-center justify-end gap-3 pt-4 border-t border-border">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => setSelectedContractForSend(null)}
-                  disabled={isSending}
-                >
-                  إلغاء
+              <PaginationControls meta={providersMeta} onPageChange={loadProvidersPage} />
+              <form onSubmit={handleSendSubmit} className="flex flex-wrap items-center justify-end gap-3 border-t border-border pt-4">
+                <Button type="button" variant="outline" onClick={() => setSelectedContractForSend(null)} disabled={isSending}>إلغاء</Button>
+                <Button type="submit" disabled={isSending || !selectedProviderId} className="gap-2 bg-primary text-primary-foreground hover:bg-primary/90">
+                  {isSending ? <><Loader2 className="size-4 animate-spin" /><span>جاري إرسال العقد...</span></> : <><Send className="size-4" /><span>إرسال العقد</span></>}
                 </Button>
-                <Button
-                  type="submit"
-                  disabled={isSending || !selectedProviderId}
-                  className="gap-2 bg-primary text-primary-foreground hover:bg-primary/90"
-                >
-                  {isSending ? (
-                    <>
-                      <Loader2 className="size-4 animate-spin" />
-                      <span>جاري إرسال العقد...</span>
-                    </>
-                  ) : (
-                    <>
-                      <Send className="size-4" />
-                      <span>إرسال العقد</span>
-                    </>
-                  )}
-                </Button>
-              </div>
-            </form>
-          </div>
-        </div>
+              </form>
+          </CardContent>
+        </Card>
       )}
 
       {/* 3. Modal Recipients & Signatures */}
