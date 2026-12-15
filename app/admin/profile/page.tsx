@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from 'react'
 import Image from 'next/image'
 import { useAuth } from '@/lib/context/auth-context'
+import { getArabicErrorMessage } from '@/lib/utils'
 import {
   updateMyProfile,
   requestMyEmailChange,
@@ -90,7 +91,7 @@ export default function AdminProfilePage() {
       }
     } catch (err: any) {
       console.error('Failed to update profile:', err)
-      const msg = err.response?.data?.message || 'حدث خطأ أثناء حفظ التغييرات. يرجى المحاولة لاحقاً.'
+      const msg = getArabicErrorMessage(err, 'حدث خطأ أثناء حفظ التغييرات. يرجى المحاولة لاحقاً.')
       setProfileErrorMsg(Array.isArray(msg) ? msg.join(', ') : msg)
     } finally {
       setIsSavingProfile(false)
@@ -111,7 +112,7 @@ export default function AdminProfilePage() {
       setProfileSuccessMsg('تم تحديث الصورة الشخصية بنجاح')
     } catch (err: any) {
       console.error('Failed to update profile image:', err)
-      const msg = err.response?.data?.message || 'فشل تحديث الصورة. حاول مرة أخرى.'
+      const msg = getArabicErrorMessage(err, 'فشل تحديث الصورة. حاول مرة أخرى.')
       setProfileErrorMsg(Array.isArray(msg) ? msg.join(', ') : msg)
     } finally {
       setIsUploadingImage(false)
@@ -134,7 +135,7 @@ export default function AdminProfilePage() {
       setProfileSuccessMsg('تم إزالة الصورة الشخصية بنجاح')
     } catch (err: any) {
       console.error('Failed to remove profile image:', err)
-      const msg = err.response?.data?.message || 'فشل إزالة الصورة. حاول مرة أخرى.'
+      const msg = getArabicErrorMessage(err, 'فشل إزالة الصورة. حاول مرة أخرى.')
       setProfileErrorMsg(Array.isArray(msg) ? msg.join(', ') : msg)
     } finally {
       setIsUploadingImage(false)
@@ -158,12 +159,12 @@ export default function AdminProfilePage() {
         newPassword,
       })
 
-      setPasswordSuccessMsg(res.message || 'تم تحديث كلمة المرور بنجاح!')
+      setPasswordSuccessMsg('تم تحديث كلمة المرور بنجاح!')
       setCurrentPassword('')
       setNewPassword('')
     } catch (err: any) {
       console.error('Failed to update password:', err)
-      const msg = err.response?.data?.message || 'فشل تحديث كلمة المرور. تحقق من كلمة المرور الحالية.'
+      const msg = getArabicErrorMessage(err, 'فشل تحديث كلمة المرور. تحقق من كلمة المرور الحالية.')
       setPasswordErrorMsg(Array.isArray(msg) ? msg.join(', ') : msg)
     } finally {
       setIsSavingPassword(false)

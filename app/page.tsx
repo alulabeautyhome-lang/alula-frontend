@@ -22,6 +22,7 @@ import type { ProviderRatingSummary } from '@/lib/api/services/ratings-review/ra
 import { statsService } from '@/lib/api/services/stats/stats.service'
 import type { PublicStats } from '@/lib/api/services/stats/stats.type'
 import { InteractiveHeroStats } from '@/components/home/InteractiveHeroStats'
+import { getArabicErrorMessage } from '@/lib/utils'
 
 
 function getCategoryImage(category: Category): string {
@@ -54,53 +55,54 @@ export default function HomeView() {
   const [loadingProviders, setLoadingProviders] = useState(true)
   const [publicStats, setPublicStats] = useState<PublicStats | null>(null)
   const [loadingPublicStats, setLoadingPublicStats] = useState(true)
+  const [categoriesError, setCategoriesError] = useState<string | null>(null)
+  const [providersError, setProvidersError] = useState<string | null>(null)
+  const [statsError, setStatsError] = useState<string | null>(null)
+
+  const fetchPublicStats = async () => {
+    setLoadingPublicStats(true)
+    setStatsError(null)
+    try { setPublicStats(await statsService.getPublicStats()) }
+    catch (error) { setStatsError(getArabicErrorMessage(error, 'تعذر تحميل الإحصائيات الآن.')) }
+    finally { setLoadingPublicStats(false) }
+  }
+
+  const fetchHomeCategories = async () => {
+    setLoadingCategories(true)
+    setCategoriesError(null)
+    try {
+      const data = await getCategories()
+      setCategoriesList(Array.isArray(data) ? data : [])
+    } catch (error) {
+      setCategoriesError(getArabicErrorMessage(error, 'تعذر تحميل فئات الخدمات. يرجى المحاولة مرة أخرى.'))
+    } finally { setLoadingCategories(false) }
+  }
+
+  const fetchHomeProviders = async () => {
+    setLoadingProviders(true)
+    setProvidersError(null)
+    try {
+      const res: any = await getProviders({ limit: 6 })
+      const items: ProviderListItem[] = Array.isArray(res) ? res : res?.data || res?.items || []
+      setProvidersList(items || [])
+      if (items.length > 0) {
+        const summariesMap: Record<string, ProviderRatingSummary> = {}
+        void Promise.allSettled(items.map(async (provider) => {
+          try {
+            const summary = await ratingsReviewsService.getProviderRatingSummary(provider.id)
+            if (summary) summariesMap[provider.id] = summary
+          } catch { /* Rating summaries are optional; provider cards remain usable without them. */ }
+        })).then(() => setRatingsSummaries(summariesMap))
+      }
+    } catch (error) {
+      setProvidersError(getArabicErrorMessage(error, 'تعذر تحميل قائمة الخبيرات. يرجى المحاولة مرة أخرى.'))
+    } finally { setLoadingProviders(false) }
+  }
 
   useEffect(() => {
-    async function fetchHomeData() {
-      // Public stats — independent, non-blocking
-      statsService.getPublicStats()
-        .then((data) => setPublicStats(data))
-        .catch((err) => console.error('Error fetching public stats:', err))
-        .finally(() => setLoadingPublicStats(false))
-
-      try {
-        setLoadingCategories(true)
-        const data = await getCategories()
-        setCategoriesList(Array.isArray(data) ? data : [])
-      } catch (err) {
-        console.error('Error fetching home categories:', err)
-      } finally {
-        setLoadingCategories(false)
-      }
-
-      try {
-        setLoadingProviders(true)
-        const res: any = await getProviders({ limit: 6 })
-        const items: ProviderListItem[] = Array.isArray(res)
-          ? res
-          : res?.data || res?.items || []
-        setProvidersList(items || [])
-
-        if (items && items.length > 0) {
-          const summariesMap: Record<string, ProviderRatingSummary> = {}
-          await Promise.allSettled(
-            items.map(async (p) => {
-              try {
-                const s = await ratingsReviewsService.getProviderRatingSummary(p.id)
-                if (s) summariesMap[p.id] = s
-              } catch { }
-            })
-          )
-          setRatingsSummaries(summariesMap)
-        }
-      } catch (err) {
-        console.error('Error fetching home providers:', err)
-      } finally {
-        setLoadingProviders(false)
-      }
-    }
-
-    fetchHomeData()
+    void fetchPublicStats()
+    void fetchHomeCategories()
+    void fetchHomeProviders()
   }, [])
 
   const scroll = (direction: 'left' | 'right') => {
@@ -188,6 +190,7 @@ export default function HomeView() {
               stats={publicStats}
               loading={loadingPublicStats}
             />
+            {statsError && <div role="alert" className="mt-3 flex items-center gap-3 text-xs text-destructive"><span>{statsError}</span><button type="button" onClick={() => void fetchPublicStats()} className="font-semibold underline">إعادة المحاولة</button></div>}
           </div>
         </div>
       </section>
@@ -235,6 +238,11 @@ export default function HomeView() {
                   className="h-[320px] w-[260px] md:w-[300px] shrink-0 animate-pulse rounded-[28px] bg-muted border border-border"
                 />
               ))}
+            </div>
+          ) : categoriesError ? (
+            <div role="alert" className="rounded-3xl border border-destructive/20 bg-destructive/5 p-8 text-center">
+              <p className="text-sm text-destructive">{categoriesError}</p>
+              <button type="button" onClick={() => void fetchHomeCategories()} className="mt-3 rounded-full border border-destructive/30 px-4 py-2 text-xs font-semibold text-destructive">إعادة المحاولة</button>
             </div>
           ) : categoriesList.length === 0 ? (
             <div className="rounded-3xl border border-dashed border-border bg-card/50 p-10 text-center">
@@ -319,6 +327,11 @@ export default function HomeView() {
                   </div>
                 </div>
               ))}
+            </div>
+          ) : providersError ? (
+            <div role="alert" className="mt-10 rounded-3xl border border-destructive/20 bg-destructive/5 p-8 text-center">
+              <p className="text-sm text-destructive">{providersError}</p>
+              <button type="button" onClick={() => void fetchHomeProviders()} className="mt-3 rounded-full border border-destructive/30 px-4 py-2 text-xs font-semibold text-destructive">إعادة المحاولة</button>
             </div>
           ) : providersList.length === 0 ? (
             <div className="mt-10 rounded-3xl border border-dashed border-border bg-card/50 p-10 text-center">

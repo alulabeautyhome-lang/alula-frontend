@@ -6,12 +6,13 @@ import { BookingDetailsModal } from '@/components/provider/BookingDetailsModal'
 import { EmptyState } from '@/components/provider/UIStateWrapper'
 import type { Booking } from '@/lib/api/services/bookings/bookings.type'
 import { bookingsService } from '@/lib/api/services/bookings/bookings.service'
-import { getErrorMessage } from '@/lib/utils'
+import { getArabicErrorMessage } from '@/lib/utils'
 import { PaginationControls } from '@/components/ui/pagination-controls'
 import type { PaginationMeta } from '@/lib/api/pagination'
 import { readBookings } from '@/lib/api/pagination'
 import { Search, Loader2, AlertCircle, X } from 'lucide-react'
 import { useAuth } from '@/lib/context/auth-context'
+import { toast } from 'sonner'
 
 export default function ProviderBookingsPage() {
   const { user } = useAuth()
@@ -23,6 +24,7 @@ export default function ProviderBookingsPage() {
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
+  const [actionId, setActionId] = useState<string | null>(null)
   const [page, setPage] = useState(1)
   const [pagination, setPagination] = useState<PaginationMeta | null>(null)
   const requestId = useRef(0)
@@ -40,7 +42,7 @@ export default function ProviderBookingsPage() {
     } catch (error) {
       if (currentRequest !== requestId.current) return
       console.error('Failed to fetch bookings', error)
-      setLoadError(getErrorMessage(error, 'تعذر تحميل الحجوزات. يرجى المحاولة مرة أخرى.'))
+      setLoadError(getArabicErrorMessage(error, 'تعذر تحميل الحجوزات. يرجى المحاولة مرة أخرى.'))
     } finally {
       if (currentRequest === requestId.current) setLoading(false)
     }
@@ -49,67 +51,79 @@ export default function ProviderBookingsPage() {
   useEffect(() => { void fetchBookings(page) }, [page])
 
   const handleAccept = async (id: string) => {
+    if (actionId) return
     if (isSuspended) {
       setActionError('حسابك موقوف إدارياً؛ لا يمكنك قبول حجوزات جديدة. يمكنك التواصل مع الإدارة لمعرفة التفاصيل.')
       return
     }
     try {
+      setActionId(id)
       setActionError(null)
       await bookingsService.acceptBooking(id)
+      toast.success('تم قبول الحجز')
       await fetchBookings()
     } catch (error) {
       console.error('Failed to accept booking', error)
       setActionError(
-        getErrorMessage(error, 'تعذر قبول الحجز، يرجى المحاولة مرة أخرى'),
+        getArabicErrorMessage(error, 'تعذر قبول الحجز، يرجى المحاولة مرة أخرى'),
       )
-    }
+    } finally { setActionId(null) }
   }
 
   const handleReject = async (id: string) => {
+    if (actionId) return
     if (isSuspended) {
       setActionError('حسابك موقوف إدارياً؛ لا يمكنك رفض حجوزات جديدة.')
       return
     }
     try {
+      setActionId(id)
       setActionError(null)
       await bookingsService.rejectBooking(id)
+      toast.success('تم رفض الحجز')
       await fetchBookings()
     } catch (error) {
       console.error('Failed to reject booking', error)
       setActionError(
-        getErrorMessage(error, 'تعذر رفض الحجز، يرجى المحاولة مرة أخرى'),
+        getArabicErrorMessage(error, 'تعذر رفض الحجز، يرجى المحاولة مرة أخرى'),
       )
-    }
+    } finally { setActionId(null) }
   }
 
   const handleCancel = async (id: string) => {
+    if (actionId) return
     try {
+      setActionId(id)
       setActionError(null)
       await bookingsService.cancelBooking(id)
+      toast.success('تم إلغاء الحجز')
       await fetchBookings()
     } catch (error) {
       console.error('Failed to cancel booking', error)
       setActionError(
-        getErrorMessage(error, 'تعذر إلغاء الحجز، يرجى المحاولة مرة أخرى'),
+        getArabicErrorMessage(error, 'تعذر إلغاء الحجز، يرجى المحاولة مرة أخرى'),
       )
-    }
+    } finally { setActionId(null) }
   }
 
   const handleComplete = async (id: string) => {
+    if (actionId) return
     if (isSuspended) {
       setActionError('حسابك موقوف إدارياً؛ لا يمكنك إكمال الإجراءات التشغيلية.')
       return
     }
     try {
+      setActionId(id)
       setActionError(null)
       await bookingsService.completeBooking(id)
+      toast.success('تم إكمال الحجز')
       await fetchBookings()
     } catch (error) {
       console.error('Failed to complete booking', error)
       setActionError(
-        getErrorMessage(error, 'تعذر إكمال الحجز، يرجى المحاولة مرة أخرى'),
+        getArabicErrorMessage(error, 'تعذر إكمال الحجز، يرجى المحاولة مرة أخرى'),
       )
-    }
+    } finally { setActionId(null) }
   }
 
   const filterTabs: { id: string; label: string; count: number }[] = [
@@ -269,6 +283,7 @@ export default function ProviderBookingsPage() {
               onCancel={handleCancel}
               onComplete={handleComplete}
               isSuspended={isSuspended}
+              isActioning={actionId === booking.id}
             />
           ))}
         </div>
@@ -284,6 +299,7 @@ export default function ProviderBookingsPage() {
         onCancel={handleCancel}
         onComplete={handleComplete}
         isSuspended={isSuspended}
+        isActioning={!!actionId}
       />
     </div>
   )

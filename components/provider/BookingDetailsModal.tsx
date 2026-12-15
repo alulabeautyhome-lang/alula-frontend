@@ -10,6 +10,7 @@ import {
   Clock,
   User,
   AlertTriangle,
+  Loader2,
 } from 'lucide-react'
 
 interface BookingDetailsModalProps {
@@ -20,6 +21,7 @@ interface BookingDetailsModalProps {
   onCancel?: (bookingId: string) => void
   onComplete?: (bookingId: string) => void
   isSuspended?: boolean
+  isActioning?: boolean
 }
 
 export function BookingDetailsModal({
@@ -30,6 +32,7 @@ export function BookingDetailsModal({
   onCancel,
   onComplete,
   isSuspended = false,
+  isActioning = false,
 }: BookingDetailsModalProps) {
   const [showRejectConfirm, setShowRejectConfirm] = useState(false)
   const [showCancelConfirm, setShowCancelConfirm] = useState(false)
@@ -142,9 +145,10 @@ export function BookingDetailsModal({
               <div className="flex gap-2">
                 <button
                   onClick={handleConfirmReject}
-                  className="flex-1 rounded-xl bg-destructive py-2.5 text-xs font-semibold text-destructive-foreground hover:bg-destructive/90"
+                  disabled={isActioning}
+                  className="flex-1 rounded-xl bg-destructive py-2.5 text-xs font-semibold text-destructive-foreground hover:bg-destructive/90 disabled:opacity-60"
                 >
-                  تأكيد الرفض
+                  {isActioning ? <Loader2 className="me-1 inline size-3.5 animate-spin" /> : null}تأكيد الرفض
                 </button>
                 <button
                   onClick={() => setShowRejectConfirm(false)}
@@ -163,9 +167,10 @@ export function BookingDetailsModal({
               <div className="flex gap-2">
                 <button
                   onClick={handleConfirmCancel}
-                  className="flex-1 rounded-xl bg-destructive py-2.5 text-xs font-semibold text-destructive-foreground hover:bg-destructive/90"
+                  disabled={isActioning}
+                  className="flex-1 rounded-xl bg-destructive py-2.5 text-xs font-semibold text-destructive-foreground hover:bg-destructive/90 disabled:opacity-60"
                 >
-                  تأكيد الإلغاء
+                  {isActioning ? <Loader2 className="me-1 inline size-3.5 animate-spin" /> : null}تأكيد الإلغاء
                 </button>
                 <button
                   onClick={() => setShowCancelConfirm(false)}
@@ -182,7 +187,8 @@ export function BookingDetailsModal({
                   onAccept?.(booking.id)
                   onClose()
                 }}
-                className="flex-1 rounded-2xl bg-success py-3 text-sm font-semibold text-success-foreground hover:bg-success/90 shadow-md"
+                disabled={isActioning}
+                className="flex-1 rounded-2xl bg-success py-3 text-sm font-semibold text-success-foreground hover:bg-success/90 shadow-md disabled:opacity-60"
               >
                 قبول الطلب
               </button>
@@ -200,7 +206,8 @@ export function BookingDetailsModal({
                   onComplete?.(booking.id)
                   onClose()
                 }}
-                className="flex-1 rounded-2xl bg-primary py-3 text-sm font-semibold text-primary-foreground hover:bg-primary/90 shadow-md"
+                disabled={isActioning}
+                className="flex-1 rounded-2xl bg-primary py-3 text-sm font-semibold text-primary-foreground hover:bg-primary/90 shadow-md disabled:opacity-60"
               >
                 إكمال الطلب
               </button>}

@@ -19,7 +19,7 @@ import type {
 import { PaginationControls } from '@/components/ui/pagination-controls'
 import type { PaginationMeta } from '@/lib/api/pagination'
 import { readPaginatedData } from '@/lib/api/pagination'
-import { getErrorMessage } from '@/lib/utils'
+import { getArabicErrorMessage as getErrorMessage } from '@/lib/utils'
 
 export default function ProviderReviewsPage() {
   const { user } = useAuth()

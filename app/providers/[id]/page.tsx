@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useMemo, useRef, Suspense } from 'react'
+import { useState, useEffect, useMemo, useRef, Suspense, useCallback } from 'react'
 import { useRouter, useParams, useSearchParams } from 'next/navigation'
 import {
   ArrowRight,
@@ -32,7 +32,7 @@ import { getProviderDetails } from '@/lib/api/services/providers/providers.servi
 import type { ProviderDetails, ServiceMode, ProviderServiceItem } from '@/lib/api/services/providers/providers.type'
 import { portfolioService } from '@/lib/api/services/portfolio/portfolio.service'
 import type { PortfolioItem } from '@/lib/api/services/portfolio/portfolio.type'
-import { getErrorMessage } from '@/lib/utils'
+import { getArabicErrorMessage } from '@/lib/utils'
 import { experienceService } from '@/lib/api/services/experience/experience.service'
 import type { ProviderExperience } from '@/lib/api/services/experience/experience.type'
 import { certificatesService } from '@/lib/api/services/certificates/certificates.service'
@@ -112,7 +112,7 @@ function ProviderPortfolioSlider({ providerId }: { providerId: string }) {
         const res = await portfolioService.getProviderPortfolio(providerId)
         setItems(res.data || [])
       } catch (err) {
-        setPortfolioError(getErrorMessage(err, 'تعذر تحميل معرض أعمال الخبيرة. يرجى المحاولة لاحقًا.'))
+        setPortfolioError(getArabicErrorMessage(err, 'تعذر تحميل معرض أعمال الخبيرة. يرجى المحاولة لاحقًا.'))
       } finally {
         setLoading(false)
       }
@@ -176,7 +176,7 @@ function ProviderPortfolioSlider({ providerId }: { providerId: string }) {
       {portfolioError && (
         <div role="alert" className="rounded-2xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
           {portfolioError}
-          <button type="button" onClick={() => { setItems([]); setPortfolioError(null); setLoading(true); void portfolioService.getProviderPortfolio(providerId).then((response) => setItems(response.data || [])).catch((error) => setPortfolioError(getErrorMessage(error, 'تعذر تحميل معرض الأعمال.'))).finally(() => setLoading(false)) }} className="ms-3 font-semibold underline">إعادة المحاولة</button>
+          <button type="button" onClick={() => { setItems([]); setPortfolioError(null); setLoading(true); void portfolioService.getProviderPortfolio(providerId).then((response) => setItems(response.data || [])).catch((error) => setPortfolioError(getArabicErrorMessage(error, 'تعذر تحميل معرض الأعمال.'))).finally(() => setLoading(false)) }} className="ms-3 font-semibold underline">إعادة المحاولة</button>
         </div>
       )}
 
@@ -247,23 +247,22 @@ function ProviderPortfolioSlider({ providerId }: { providerId: string }) {
 function ProviderExperienceCard({ providerId }: { providerId: string }) {
   const [exp, setExp] = useState<ProviderExperience | null>(null)
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
 
-  useEffect(() => {
-    async function fetchExperience() {
-      try {
-        setLoading(true)
-        const res = await experienceService.getProviderExperience(providerId)
-        setExp(res.data || null)
-      } catch (err) {
-        console.error('Failed to load provider experience:', err)
-      } finally {
-        setLoading(false)
-      }
-    }
-    if (providerId) fetchExperience()
+  const fetchExperience = useCallback(async () => {
+    setLoading(true)
+    setError(null)
+    try {
+      const res = await experienceService.getProviderExperience(providerId)
+      setExp(res.data || null)
+    } catch (err) {
+      setError(getArabicErrorMessage(err, 'تعذر تحميل معلومات الخبرة.'))
+    } finally { setLoading(false) }
   }, [providerId])
+  useEffect(() => { if (providerId) void fetchExperience() }, [fetchExperience, providerId])
 
-  if (loading) return null
+  if (loading) return <section role="status" className="h-full animate-pulse rounded-3xl border border-border bg-card p-6"><div className="h-5 w-40 rounded bg-muted" /><div className="mt-5 h-20 rounded-2xl bg-muted" /></section>
+  if (error) return <section role="alert" className="h-full rounded-3xl border border-destructive/20 bg-card p-5 text-sm text-destructive">{error}<button type="button" onClick={() => void fetchExperience()} className="ms-2 font-semibold underline">إعادة المحاولة</button></section>
   if (!exp || (exp.years === null && !exp.description)) return null
 
   return (
@@ -304,23 +303,22 @@ function ProviderCertificatesGrid({ providerId }: { providerId: string }) {
   const [certs, setCerts] = useState<Certificate[]>([])
   const [loading, setLoading] = useState(true)
   const [previewCertImage, setPreviewCertImage] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
 
-  useEffect(() => {
-    async function fetchCertificates() {
-      try {
-        setLoading(true)
-        const res = await certificatesService.getProviderCertificates(providerId)
-        setCerts(res.data || [])
-      } catch (err) {
-        console.error('Failed to load provider certificates:', err)
-      } finally {
-        setLoading(false)
-      }
-    }
-    if (providerId) fetchCertificates()
+  const fetchCertificates = useCallback(async () => {
+    setLoading(true)
+    setError(null)
+    try {
+      const res = await certificatesService.getProviderCertificates(providerId)
+      setCerts(res.data || [])
+    } catch (err) {
+      setError(getArabicErrorMessage(err, 'تعذر تحميل الشهادات والاعتمادات.'))
+    } finally { setLoading(false) }
   }, [providerId])
+  useEffect(() => { if (providerId) void fetchCertificates() }, [fetchCertificates, providerId])
 
-  if (loading) return null
+  if (loading) return <section role="status" className="animate-pulse rounded-3xl border border-border bg-card p-6"><div className="h-5 w-48 rounded bg-muted" /><div className="mt-5 h-36 rounded-2xl bg-muted" /></section>
+  if (error) return <section role="alert" className="rounded-3xl border border-destructive/20 bg-card p-5 text-sm text-destructive">{error}<button type="button" onClick={() => void fetchCertificates()} className="ms-2 font-semibold underline">إعادة المحاولة</button></section>
   if (certs.length === 0) return null
 
   return (
@@ -421,6 +419,7 @@ function ProviderReviewsSection({
   reviews,
   meta,
   onPageChange,
+  onRetry,
   loading,
   error,
 }: {
@@ -428,6 +427,7 @@ function ProviderReviewsSection({
   reviews: ProviderReview[]
   meta: PaginationMeta | null
   onPageChange: (page: number) => void
+  onRetry: () => void
   loading: boolean
   error: string | null
 }) {
@@ -468,7 +468,7 @@ function ProviderReviewsSection({
       {loading ? (
         <div className="py-8 text-center text-xs text-muted-foreground">جارٍ تحميل التقييمات…</div>
       ) : error ? (
-        <div role="alert" className="py-8 text-center text-xs text-destructive">{error}</div>
+        <div role="alert" className="py-8 text-center text-xs text-destructive">{error}<button type="button" onClick={onRetry} className="ms-2 font-semibold underline">إعادة المحاولة</button></div>
       ) : approvedReviews.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-border bg-secondary/20 p-8 text-center text-xs text-muted-foreground">
           لا توجد آراء أو تعليقات معتمدة معروضة حتى الآن.
@@ -550,6 +550,7 @@ function ProviderDetailContent() {
   const [reviews, setReviews] = useState<ProviderReview[]>([])
   const [reviewsMeta, setReviewsMeta] = useState<PaginationMeta | null>(null)
   const [reviewsPage, setReviewsPage] = useState(1)
+  const [reviewsRetryCount, setReviewsRetryCount] = useState(0)
   const [reviewsLoading, setReviewsLoading] = useState(false)
   const [reviewsError, setReviewsError] = useState<string | null>(null)
   const detailsRequestId = useRef(0)
@@ -578,9 +579,7 @@ function ProviderDetailContent() {
       if (currentRequest !== detailsRequestId.current) return
       console.error('Error fetching provider details:', err)
       setError(
-        err?.response?.data?.message ||
-          err?.message ||
-          'تعذر جلب تفاصيل الخبيرة. يرجى التثبت من الاتصال بالشبكة.'
+        getArabicErrorMessage(err, 'تعذر جلب تفاصيل الخبيرة. يرجى التحقق من الاتصال والمحاولة مجددًا.')
       )
     } finally {
       if (currentRequest === detailsRequestId.current) setLoading(false)
@@ -603,11 +602,11 @@ function ProviderDetailContent() {
       })
       .catch((err: unknown) => {
         if (currentRequest !== reviewsRequestId.current) return
-        setReviewsError(err instanceof Error ? err.message : 'تعذر تحميل التقييمات.')
+        setReviewsError(getArabicErrorMessage(err, 'تعذر تحميل التقييمات.'))
         setReviewsMeta(null)
       })
       .finally(() => { if (currentRequest === reviewsRequestId.current) setReviewsLoading(false) })
-  }, [id, reviewsPage])
+  }, [id, reviewsPage, reviewsRetryCount])
 
   const notify = (msg: string) => {
     setToast(msg)
@@ -1229,7 +1228,7 @@ function ProviderDetailContent() {
           </div>
 
           {/* 3. Ratings & Reviews Section (Last Section) */}
-          <ProviderReviewsSection summary={ratingSummary} reviews={reviews} meta={reviewsMeta} onPageChange={setReviewsPage} loading={reviewsLoading} error={reviewsError} />
+          <ProviderReviewsSection summary={ratingSummary} reviews={reviews} meta={reviewsMeta} onPageChange={setReviewsPage} onRetry={() => setReviewsRetryCount((count) => count + 1)} loading={reviewsLoading} error={reviewsError} />
         </div>
       </div>
 

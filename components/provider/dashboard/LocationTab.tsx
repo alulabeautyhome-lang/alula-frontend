@@ -5,7 +5,7 @@ import { getMyProviderProfile, updateMyProviderProfile } from '@/lib/api/service
 import { getCities } from '@/lib/api/services/cities/cities.service'
 import type { ProviderProfile } from '@/lib/api/services/providers/providers.type'
 import { Loader2, CheckCircle2, MapPin, Map as MapIcon, AlertCircle } from 'lucide-react'
-import { getErrorMessage } from '@/lib/utils'
+import { getArabicErrorMessage as getErrorMessage } from '@/lib/utils'
 
 export function LocationTab() {
   const [profile, setProfile] = useState<ProviderProfile | null>(null)

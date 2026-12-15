@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input'
 import type { PaginationMeta } from '@/lib/api/pagination'
 import { getAdminCustomer, getAdminCustomers, setAdminCustomerActive } from '@/lib/api/services/customers/customers.service'
 import type { AdminCustomer, AdminCustomerDetails } from '@/lib/api/services/customers/customers.type'
-import { getErrorMessage } from '@/lib/utils'
+import { getArabicErrorMessage as getErrorMessage } from '@/lib/utils'
 
 function AccountSwitch({ checked, loading, onChange, name }: { checked: boolean; loading: boolean; onChange: () => void; name: string }) {
   return (

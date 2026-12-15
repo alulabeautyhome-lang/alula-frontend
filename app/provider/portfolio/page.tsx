@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react'
 import { portfolioService } from '@/lib/api/services/portfolio/portfolio.service'
 import type { PortfolioItem } from '@/lib/api/services/portfolio/portfolio.type'
-import { getErrorMessage } from '@/lib/utils'
+import { getArabicErrorMessage as getErrorMessage } from '@/lib/utils'
 import {
   Upload,
   Trash2,

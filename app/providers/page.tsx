@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, useMemo, useRef, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
+import { getArabicErrorMessage } from '@/lib/utils'
 import {
   ChevronLeft,
   ChevronRight,
@@ -99,6 +100,8 @@ function ProvidersContent() {
   const [cities, setCities] = useState<City[]>([])
   const [categories, setCategories] = useState<Category[]>([])
   const [services, setServices] = useState<Service[]>([])
+  const [filterOptionsError, setFilterOptionsError] = useState<string | null>(null)
+  const [filterOptionsLoading, setFilterOptionsLoading] = useState(true)
 
   // Data & Pagination States
   const [providersList, setProvidersList] = useState<ProviderListItem[]>([])
@@ -114,32 +117,26 @@ function ProvidersContent() {
   })
   const providerRequestId = useRef(0)
 
-  // Load filter options (Cities, Categories, Services)
-  useEffect(() => {
-    async function fetchFilterOptions() {
-      try {
-        const [citiesData, categoriesData, servicesData] = await Promise.allSettled([
-          getCities(),
-          getCategories(),
-          getServices(),
-        ])
-
-        if (citiesData.status === 'fulfilled' && Array.isArray(citiesData.value)) {
-          setCities(citiesData.value.filter((c) => c.isActive !== false))
-        }
-        if (categoriesData.status === 'fulfilled' && Array.isArray(categoriesData.value)) {
-          setCategories(categoriesData.value.filter((c) => c.isActive !== false))
-        }
-        if (servicesData.status === 'fulfilled' && Array.isArray(servicesData.value)) {
-          setServices(servicesData.value.filter((s) => s.isActive !== false))
-        }
-      } catch (err) {
-        console.error('Failed to load filter options', err)
-      }
-    }
-
-    fetchFilterOptions()
+  // Load filter options independently from the provider results.
+  const fetchFilterOptions = useCallback(async () => {
+    setFilterOptionsLoading(true)
+    setFilterOptionsError(null)
+    try {
+      const [citiesData, categoriesData, servicesData] = await Promise.allSettled([
+        getCities(), getCategories(), getServices(),
+      ])
+      const failures: string[] = []
+      if (citiesData.status === 'fulfilled' && Array.isArray(citiesData.value)) setCities(citiesData.value.filter((c) => c.isActive !== false))
+      else failures.push('المدن')
+      if (categoriesData.status === 'fulfilled' && Array.isArray(categoriesData.value)) setCategories(categoriesData.value.filter((c) => c.isActive !== false))
+      else failures.push('التصنيفات')
+      if (servicesData.status === 'fulfilled' && Array.isArray(servicesData.value)) setServices(servicesData.value.filter((s) => s.isActive !== false))
+      else failures.push('الخدمات')
+      if (failures.length) setFilterOptionsError(`تعذر تحميل بعض خيارات التصفية (${failures.join('، ')}).`)
+    } finally { setFilterOptionsLoading(false) }
   }, [])
+
+  useEffect(() => { void fetchFilterOptions() }, [fetchFilterOptions])
 
   // Filtered services based on selected category
   const availableServices = useMemo(() => {
@@ -226,25 +223,20 @@ function ProvidersContent() {
         // Fetch rating summaries for providers asynchronously
         if (items.length > 0) {
           const summariesMap: Record<string, ProviderRatingSummary> = {}
-          await Promise.allSettled(
-            items.map(async (p) => {
+          void Promise.allSettled(items.map(async (p) => {
               try {
                 const s = await ratingsReviewsService.getProviderRatingSummary(p.id)
                 if (s) summariesMap[p.id] = s
               } catch {}
-            })
-          )
-          if (requestId !== providerRequestId.current) return
-          setRatingsSummaries((prev) => ({ ...prev, ...summariesMap }))
+            })).then(() => {
+            if (requestId !== providerRequestId.current) return
+            setRatingsSummaries((prev) => ({ ...prev, ...summariesMap }))
+          })
         }
       } catch (err: any) {
         if (requestId !== providerRequestId.current) return
         console.error('Error fetching providers:', err)
-        setError(
-          err?.response?.data?.message ||
-            err?.message ||
-            'تعذر جلب قائمة الخبيرات. يرجى التثبت من الاتصال بالشبكة.'
-        )
+        setError(getArabicErrorMessage(err, 'تعذر جلب قائمة الخبيرات. يرجى التحقق من الاتصال والمحاولة مجددًا.'))
       } finally {
         if (requestId === providerRequestId.current) setLoading(false)
       }
@@ -405,6 +397,9 @@ function ProvidersContent() {
             </button>
           </div>
         </div>
+
+        {filterOptionsLoading && <p role="status" className="mt-3 text-xs text-muted-foreground">جارٍ تحميل خيارات التصفية…</p>}
+        {filterOptionsError && <div role="alert" className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-warning/30 bg-warning/5 p-3 text-xs"><span>{filterOptionsError}</span><button type="button" onClick={() => void fetchFilterOptions()} disabled={filterOptionsLoading} className="font-semibold text-primary underline disabled:opacity-60">{filterOptionsLoading ? 'جارٍ التحديث…' : 'إعادة المحاولة'}</button></div>}
 
         {/* Categories Quick Selector Pills */}
         {categories.length > 0 && (
