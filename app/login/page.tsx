@@ -1,17 +1,18 @@
 
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { ArrowRight, Eye, EyeOff, Lock, Mail, Sparkles } from 'lucide-react'
-import { getErrorMessage } from '@/lib/utils'
+import { getArabicErrorMessage } from '@/lib/utils'
 import { authService } from '@/lib/api/services/auth/auth.service'
 import { HttpError } from '@/lib/api/http/http.error'
 import { useAuth } from '@/lib/context/auth-context'
+import { getAuthenticatedHomePath } from '@/lib/auth/auth-redirect'
 
 export default function LoginPage() {
   const router = useRouter()
-  const { login } = useAuth()
+  const { login, user, isLoading: isAuthLoading } = useAuth()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
@@ -20,6 +21,10 @@ export default function LoginPage() {
   const [needsVerification, setNeedsVerification] = useState(false)
   const [resending, setResending] = useState(false)
   const [resendMessage, setResendMessage] = useState('')
+
+  useEffect(() => {
+    if (!isAuthLoading && user) router.replace(getAuthenticatedHomePath(user))
+  }, [isAuthLoading, router, user])
 
   const validate = () => {
     const errs: { email?: string; password?: string } = {}
@@ -54,13 +59,7 @@ export default function LoginPage() {
       const { user } = response.data
       await login(user)
 
-      const role = user?.role?.toUpperCase()
-      const providerStatus = user?.providerStatus?.toUpperCase()
-      if (role === 'ADMIN') router.push('/admin')
-      else if (role === 'PROVIDER' && providerStatus === 'APPROVED') router.push('/provider/dashboard')
-      else if (role === 'PROVIDER' && providerStatus === 'PENDING') router.push('/register/pending')
-      else if (role === 'PROVIDER') router.push('/provider/profile')
-      else router.push('/')
+      router.replace(getAuthenticatedHomePath(user))
     } catch (error) {
       console.error('Login failed')
 
@@ -71,11 +70,15 @@ export default function LoginPage() {
       }
 
       setErrors({
-        email: getErrorMessage(error, 'البريد الإلكتروني أو كلمة المرور غير صحيحة'),
+        email: getArabicErrorMessage(error, 'البريد الإلكتروني أو كلمة المرور غير صحيحة'),
       })
     } finally {
       setLoading(false)
     }
+  }
+
+  if (isAuthLoading || user) {
+    return <div className="flex min-h-[70vh] items-center justify-center text-sm text-muted-foreground">{isAuthLoading ? 'جارٍ التحقق من الجلسة…' : 'جارٍ تحويلك إلى الصفحة المناسبة…'}</div>
   }
 
   const handleResendVerification = async () => {

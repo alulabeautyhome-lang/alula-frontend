@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import {
   ArrowRight,
@@ -16,8 +16,10 @@ import {
   User2,
 } from 'lucide-react'
 import { authService } from '@/lib/api/services/auth/auth.service'
-import { getErrorMessage } from '@/lib/utils'
+import { getArabicErrorMessage } from '@/lib/utils'
 import { getPasswordPolicyError } from '@/lib/auth/password-policy'
+import { useAuth } from '@/lib/context/auth-context'
+import { getAuthenticatedHomePath } from '@/lib/auth/auth-redirect'
 
 interface FormData {
   name: string
@@ -32,6 +34,7 @@ type FieldError = Partial<Record<keyof FormData, string>>
 
 export default function CustomerRegisterPage() {
   const router = useRouter()
+  const { user, isLoading: isAuthLoading } = useAuth()
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirm, setShowConfirm] = useState(false)
   const [submitted, setSubmitted] = useState(false)
@@ -50,6 +53,10 @@ export default function CustomerRegisterPage() {
   })
 
   const [errors, setErrors] = useState<FieldError>({})
+
+  useEffect(() => {
+    if (!isAuthLoading && user) router.replace(getAuthenticatedHomePath(user))
+  }, [isAuthLoading, router, user])
 
   const validate = (): boolean => {
     const errs: FieldError = {}
@@ -105,7 +112,7 @@ export default function CustomerRegisterPage() {
     } catch (error) {
       console.error('Customer registration failed:', error)
 
-      setServerError(getErrorMessage(error, 'حدث خطأ أثناء إنشاء الحساب'))
+      setServerError(getArabicErrorMessage(error, 'حدث خطأ أثناء إنشاء الحساب'))
     } finally {
       setLoading(false)
     }
@@ -124,6 +131,10 @@ export default function CustomerRegisterPage() {
     } finally {
       setResending(false)
     }
+  }
+
+  if (isAuthLoading || user) {
+    return <div className="flex min-h-[70vh] items-center justify-center text-sm text-muted-foreground">{isAuthLoading ? 'جارٍ التحقق من الجلسة…' : 'جارٍ تحويلك إلى الصفحة المناسبة…'}</div>
   }
 
   if (submitted) {

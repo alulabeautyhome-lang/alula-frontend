@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from 'react'
 import Image from 'next/image'
 import { useAuth } from '@/lib/context/auth-context'
 import { updateMyProfile, requestMyEmailChange, updateMyPassword, updateMyProfileImage, removeMyProfileImage } from '@/lib/api/services/users/users.service'
-import { getErrorMessage } from '@/lib/utils'
+import { getArabicErrorMessage } from '@/lib/utils'
 import {
   User as UserIcon,
   Mail,
@@ -81,7 +81,7 @@ export default function PersonalProfilePage() {
       }
     } catch (err: unknown) {
       console.error('Failed to update profile:', err)
-      const msg = getErrorMessage(err, 'حدث خطأ أثناء حفظ التغييرات. يرجى المحاولة لاحقاً.')
+      const msg = getArabicErrorMessage(err, 'حدث خطأ أثناء حفظ التغييرات. يرجى المحاولة لاحقاً.')
       setProfileErrorMsg(Array.isArray(msg) ? msg.join(', ') : msg)
     } finally {
       setIsSavingProfile(false)
@@ -102,7 +102,7 @@ export default function PersonalProfilePage() {
       setProfileSuccessMsg('تم تحديث الصورة الشخصية بنجاح')
     } catch (err: unknown) {
       console.error('Failed to update profile image:', err)
-      const msg = getErrorMessage(err, 'فشل تحديث الصورة. حاول مرة أخرى.')
+      const msg = getArabicErrorMessage(err, 'فشل تحديث الصورة. حاول مرة أخرى.')
       setProfileErrorMsg(Array.isArray(msg) ? msg.join(', ') : msg)
     } finally {
       setIsUploadingImage(false)
@@ -126,7 +126,7 @@ export default function PersonalProfilePage() {
       setProfileSuccessMsg('تم إزالة الصورة الشخصية بنجاح')
     } catch (err: unknown) {
       console.error('Failed to remove profile image:', err)
-      const msg = getErrorMessage(err, 'فشل إزالة الصورة. حاول مرة أخرى.')
+      const msg = getArabicErrorMessage(err, 'فشل إزالة الصورة. حاول مرة أخرى.')
       setProfileErrorMsg(Array.isArray(msg) ? msg.join(', ') : msg)
     } finally {
       setIsUploadingImage(false)
@@ -150,12 +150,12 @@ export default function PersonalProfilePage() {
         newPassword,
       })
 
-      setPasswordSuccessMsg(res.message || 'تم تحديث كلمة المرور بنجاح!')
+      setPasswordSuccessMsg('تم تحديث كلمة المرور بنجاح!')
       setCurrentPassword('')
       setNewPassword('')
     } catch (err: unknown) {
       console.error('Failed to update password:', err)
-      const msg = getErrorMessage(err, 'فشل تحديث كلمة المرور. تحقق من كلمة المرور الحالية.')
+      const msg = getArabicErrorMessage(err, 'فشل تحديث كلمة المرور. تحقق من كلمة المرور الحالية.')
       setPasswordErrorMsg(Array.isArray(msg) ? msg.join(', ') : msg)
     } finally {
       setIsSavingPassword(false)
@@ -165,12 +165,12 @@ export default function PersonalProfilePage() {
   const getRoleLabel = (role?: string) => {
     switch (role) {
       case 'PROVIDER':
-        return 'مقدمة خدمة (PROVIDER)'
+        return 'خبيرة تجميل'
       case 'ADMIN':
-        return 'مدير المنصة (ADMIN)'
+        return 'مدير المنصة'
       case 'CUSTOMER':
       default:
-        return 'عميل (CUSTOMER)'
+        return 'عميلة'
     }
   }
 
@@ -469,12 +469,12 @@ export default function PersonalProfilePage() {
               {user?.isActive !== false ? (
                 <>
                   <CheckCircle2 className="size-5 text-success" />
-                  <span className="font-bold text-success text-sm">مفعل (Active)</span>
+                  <span className="font-bold text-success text-sm">مفعل</span>
                 </>
               ) : (
                 <>
                   <XCircle className="size-5 text-destructive" />
-                  <span className="font-bold text-destructive text-sm">غير مفعل (Inactive)</span>
+                  <span className="font-bold text-destructive text-sm">غير مفعل</span>
                 </>
               )}
             </div>

@@ -19,7 +19,7 @@ import {
   updateMyWorkingHours,
 } from '@/lib/api/services/providers/providers.service'
 import type { WorkingHour } from '@/lib/api/services/providers/providers.type'
-import { getErrorMessage } from '@/lib/utils'
+import { getArabicErrorMessage } from '@/lib/utils'
 
 const DAY_NAMES: Record<number, string> = {
   0: 'الأحد',
@@ -230,7 +230,7 @@ export default function WorkingHoursPage() {
         setHours(sorted)
       } catch (err) {
         console.error('Failed to load working hours:', err)
-        setErrorMsg(getErrorMessage(err, 'تعذر تحميل أوقات الدوام. الرجاء المحاولة مرة أخرى.'))
+        setErrorMsg(getArabicErrorMessage(err, 'تعذر تحميل أوقات الدوام. الرجاء المحاولة مرة أخرى.'))
       } finally {
         setIsLoading(false)
       }
@@ -280,7 +280,7 @@ export default function WorkingHoursPage() {
       setSuccessMsg('تم حفظ أوقات الدوام بنجاح ✓')
     } catch (err) {
       console.error('Failed to update working hours:', err)
-      setErrorMsg(getErrorMessage(err, 'حدث خطأ أثناء حفظ البيانات. الرجاء المحاولة مرة أخرى.'))
+        setErrorMsg(getArabicErrorMessage(err, 'حدث خطأ أثناء حفظ البيانات. الرجاء المحاولة مرة أخرى.'))
     } finally {
       setIsSaving(false)
     }
