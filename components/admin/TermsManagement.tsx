@@ -26,7 +26,7 @@ import type {
   Terms,
   TermsAcceptancesResponse,
 } from '@/lib/api/services/terms/terms-type'
-import { getErrorMessage } from '@/lib/utils'
+import { getArabicErrorMessage as getErrorMessage } from '@/lib/utils'
 import { PaginationControls } from '@/components/ui/pagination-controls'
 import type { PaginationMeta } from '@/lib/api/pagination'
 import { readAcceptances } from '@/lib/api/pagination'

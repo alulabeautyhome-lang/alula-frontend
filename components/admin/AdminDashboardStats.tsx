@@ -15,7 +15,7 @@ import {
 } from 'lucide-react'
 import { statsService } from '@/lib/api/services/stats/stats.service'
 import type { AdminDashboardStats } from '@/lib/api/services/stats/stats.type'
-import { getErrorMessage } from '@/lib/utils'
+import { getArabicErrorMessage as getErrorMessage } from '@/lib/utils'
 
 interface MetricCardProps {
   icon: React.ElementType

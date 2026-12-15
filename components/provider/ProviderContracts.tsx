@@ -27,7 +27,7 @@ import type {
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
-import { formatBookingDate, getErrorMessage, getFileUrl } from '@/lib/utils'
+import { formatBookingDate, getArabicErrorMessage as getErrorMessage, getFileUrl } from '@/lib/utils'
 import { useProviderStore } from '@/lib/providers/provider-context'
 import { PaginationControls } from '@/components/ui/pagination-controls'
 import type { PaginationMeta } from '@/lib/api/pagination'

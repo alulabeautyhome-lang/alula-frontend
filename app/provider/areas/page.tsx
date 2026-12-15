@@ -8,7 +8,7 @@ import {
 import { getCities } from '@/lib/api/services/cities/cities.service'
 import type { ServiceMode, ProviderProfile } from '@/lib/api/services/providers/providers.type'
 import type { City } from '@/lib/api/services/cities/cities.type'
-import { getErrorMessage } from '@/lib/utils'
+import { getArabicErrorMessage as getErrorMessage } from '@/lib/utils'
 import {
   Loader2,
   Save,

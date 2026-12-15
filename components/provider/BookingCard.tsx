@@ -3,7 +3,7 @@
 import React from 'react'
 import { Booking } from '@/lib/api/services/bookings/bookings.type'
 import { BookingStatusBadge } from './BookingStatusBadge'
-import { Calendar, Clock, MapPin, CreditCard, ChevronLeft, Check, X, Ban, CheckCircle } from 'lucide-react'
+import { Calendar, Clock, MapPin, CreditCard, ChevronLeft, Check, X, Ban, CheckCircle, Loader2 } from 'lucide-react'
 import { formatBookingDate } from '@/lib/utils'
 
 interface BookingCardProps {
@@ -14,9 +14,10 @@ interface BookingCardProps {
   onCancel?: (bookingId: string) => void
   onComplete?: (bookingId: string) => void
   isSuspended?: boolean
+  isActioning?: boolean
 }
 
-export function BookingCard({ booking, onViewDetails, onAccept, onReject, onCancel, onComplete, isSuspended = false }: BookingCardProps) {
+export function BookingCard({ booking, onViewDetails, onAccept, onReject, onCancel, onComplete, isSuspended = false, isActioning = false }: BookingCardProps) {
   const customerName = booking.customer?.name || 'عميلة غير محددة'
   const serviceName = booking.providerService?.service?.name || 'خدمة غير محددة'
   
@@ -63,14 +64,16 @@ export function BookingCard({ booking, onViewDetails, onAccept, onReject, onCanc
           <div className="flex gap-2">
             <button
               onClick={() => onAccept?.(booking.id)}
-              className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-success px-3 py-2 text-xs font-semibold text-success-foreground transition-all hover:bg-success/90 shadow-sm"
+              disabled={isActioning}
+              className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-success px-3 py-2 text-xs font-semibold text-success-foreground transition-all hover:bg-success/90 shadow-sm disabled:opacity-60"
             >
-              <Check className="size-3.5" />
-              قبول الطلب
+              {isActioning ? <Loader2 className="size-3.5 animate-spin" /> : <Check className="size-3.5" />}
+              {isActioning ? 'جارٍ التنفيذ…' : 'قبول الطلب'}
             </button>
             <button
               onClick={() => onReject?.(booking.id)}
-              className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-destructive/30 bg-destructive/5 px-3 py-2 text-xs font-semibold text-destructive transition-all hover:bg-destructive/10"
+              disabled={isActioning}
+              className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-destructive/30 bg-destructive/5 px-3 py-2 text-xs font-semibold text-destructive transition-all hover:bg-destructive/10 disabled:opacity-60"
             >
               <X className="size-3.5" />
               رفض الطلب
@@ -82,14 +85,16 @@ export function BookingCard({ booking, onViewDetails, onAccept, onReject, onCanc
           <div className="flex gap-2">
             {!isSuspended && <button
               onClick={() => onComplete?.(booking.id)}
-              className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground transition-all hover:bg-primary/90 shadow-sm"
+              disabled={isActioning}
+              className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground transition-all hover:bg-primary/90 shadow-sm disabled:opacity-60"
             >
-              <CheckCircle className="size-3.5" />
-              إكمال الطلب
+              {isActioning ? <Loader2 className="size-3.5 animate-spin" /> : <CheckCircle className="size-3.5" />}
+              {isActioning ? 'جارٍ التنفيذ…' : 'إكمال الطلب'}
             </button>}
             <button
               onClick={() => onCancel?.(booking.id)}
-              className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-destructive/30 bg-destructive/5 px-3 py-2 text-xs font-semibold text-destructive transition-all hover:bg-destructive/10"
+              disabled={isActioning}
+              className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-destructive/30 bg-destructive/5 px-3 py-2 text-xs font-semibold text-destructive transition-all hover:bg-destructive/10 disabled:opacity-60"
             >
               <Ban className="size-3.5" />
               إلغاء الطلب

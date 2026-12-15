@@ -8,6 +8,7 @@ import type { Service } from '@/lib/api/services/services/services.type'
 import { getCategories } from '@/lib/api/services/categories/categories.service'
 import type { Category } from '@/lib/api/services/categories/categories.type'
 import { PageWrap } from '@/components/shared-components'
+import { getArabicErrorMessage } from '@/lib/utils'
 
 function getServiceImage(service: Service): string {
   if (service.image) return service.image
@@ -24,6 +25,7 @@ function ServicesContent() {
   const [categoriesList, setCategoriesList] = useState<Category[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [categoriesWarning, setCategoriesWarning] = useState<string | null>(null)
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>(categoryIdFromUrl)
 
@@ -31,6 +33,7 @@ function ServicesContent() {
     try {
       setLoading(true)
       setError(null)
+      setCategoriesWarning(null)
       const [servicesData, categoriesData] = await Promise.allSettled([
         getServices(),
         getCategories(),
@@ -40,6 +43,8 @@ function ServicesContent() {
       if (servicesData.status === 'fulfilled' && Array.isArray(servicesData.value)) {
         loadedServices = servicesData.value.filter((s) => s.isActive !== false)
         setServicesList(loadedServices)
+      } else {
+        setError(getArabicErrorMessage(servicesData.status === 'rejected' ? servicesData.reason : null, 'تعذر تحميل قائمة الخدمات. يرجى المحاولة مرة أخرى.'))
       }
 
       if (categoriesData.status === 'fulfilled' && Array.isArray(categoriesData.value)) {
@@ -53,14 +58,12 @@ function ServicesContent() {
             setSelectedCategoryId(matched.id)
           }
         }
+      } else {
+        setCategoriesWarning(getArabicErrorMessage(categoriesData.status === 'rejected' ? categoriesData.reason : null, 'تعذر تحميل بعض خيارات التصنيف.'))
       }
     } catch (err: any) {
       console.error('Error fetching services:', err)
-      setError(
-        err?.response?.data?.message ||
-        err?.message ||
-        'تعذر جلب قائمة الخدمات. يرجى التثبت من الاتصال بالشبكة.'
-      )
+      setError(getArabicErrorMessage(err, 'تعذر جلب قائمة الخدمات. يرجى التحقق من الاتصال والمحاولة مجددًا.'))
     } finally {
       setLoading(false)
     }
@@ -176,6 +179,8 @@ function ServicesContent() {
           ))}
         </div>
       )}
+
+      {!loading && categoriesWarning && !error && <div role="alert" className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-warning/30 bg-warning/5 p-4 text-sm text-foreground"><span>{categoriesWarning}</span><button type="button" onClick={() => void fetchInitialData()} className="font-semibold text-primary underline">إعادة المحاولة</button></div>}
 
       {/* ── Error Alert ──────────────────────────────────────────────── */}
       {!loading && error && (

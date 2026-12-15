@@ -7,7 +7,7 @@ import { PaginationControls } from '@/components/ui/pagination-controls'
 import type { PaginationMeta } from '@/lib/api/pagination'
 import { createPrivacyVersion, getPrivacyVersions } from '@/lib/api/services/privacy/privacy.service'
 import type { PrivacyPolicyVersion } from '@/lib/api/services/privacy/privacy.type'
-import { getErrorMessage } from '@/lib/utils'
+import { getArabicErrorMessage as getErrorMessage } from '@/lib/utils'
 
 export function PrivacyManagement() {
   const [versions, setVersions] = useState<PrivacyPolicyVersion[]>([])

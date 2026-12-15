@@ -4,7 +4,7 @@ import { Suspense, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { CheckCircle, Eye, EyeOff, Lock, LockKeyhole } from 'lucide-react'
 import { authService } from '@/lib/api/services/auth/auth.service'
-import { getErrorMessage } from '@/lib/utils'
+import { getArabicErrorMessage } from '@/lib/utils'
 import { getPasswordPolicyError } from '@/lib/auth/password-policy'
 
 function ResetPasswordForm() {
@@ -45,7 +45,7 @@ function ResetPasswordForm() {
       await authService.resetPassword({ token, newPassword })
       setSuccess(true)
     } catch (err) {
-      setErrors({ general: getErrorMessage(err, 'حدث خطأ، يرجى المحاولة مرة أخرى') })
+      setErrors({ general: getArabicErrorMessage(err, 'حدث خطأ، يرجى المحاولة مرة أخرى') })
     } finally {
       setLoading(false)
     }

@@ -4,7 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { ArrowRight, CheckCircle, KeyRound, Mail } from 'lucide-react'
 import { authService } from '@/lib/api/services/auth/auth.service'
-import { getErrorMessage } from '@/lib/utils'
+import { getArabicErrorMessage } from '@/lib/utils'
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('')
@@ -26,7 +26,7 @@ export default function ForgotPasswordPage() {
       await authService.forgotPassword({ email: email.trim() })
       setSent(true)
     } catch (err) {
-      setError(getErrorMessage(err, 'حدث خطأ، يرجى المحاولة مرة أخرى'))
+      setError(getArabicErrorMessage(err, 'حدث خطأ، يرجى المحاولة مرة أخرى'))
     } finally {
       setLoading(false)
     }

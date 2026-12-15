@@ -18,7 +18,7 @@ import { experienceService } from '@/lib/api/services/experience/experience.serv
 import type { User, UpdateUserProfileData } from '@/lib/api/services/users/users.type'
 import type { ProviderProfile } from '@/lib/api/services/providers/providers.type'
 import { useAuth } from '@/lib/context/auth-context'
-import { getErrorMessage } from '@/lib/utils'
+import { getArabicErrorMessage } from '@/lib/utils'
 import { getProfileImageErrorMessage, runProfileImageMutation } from '@/lib/profile-image-mutation'
 import { toast } from 'sonner'
 import {
@@ -90,7 +90,7 @@ function ProfileImageUploader({ user, onUpdated }: { user: User; onUpdated: (u: 
         error => toast.error(getProfileImageErrorMessage(
           error,
           'تعذر رفع الصورة. تأكدي من نوع الملف وحجمه ثم حاولي مرة أخرى.',
-          getErrorMessage,
+          getArabicErrorMessage,
         )),
       )
     } finally {
@@ -110,7 +110,7 @@ function ProfileImageUploader({ user, onUpdated }: { user: User; onUpdated: (u: 
       error => toast.error(getProfileImageErrorMessage(
         error,
         'تعذر حذف الصورة. يرجى المحاولة مرة أخرى.',
-        getErrorMessage,
+        getArabicErrorMessage,
       )),
     )
   }
@@ -202,7 +202,7 @@ function ExperienceSection() {
       setSaved(true)
       setTimeout(() => setSaved(false), 3000)
     } catch (err: any) {
-      setError(getErrorMessage(err, 'حدث خطأ أثناء حفظ سنوات الخبرة'))
+      setError(getArabicErrorMessage(err, 'حدث خطأ أثناء حفظ سنوات الخبرة'))
     } finally {
       setSaving(false)
     }
@@ -217,7 +217,7 @@ function ExperienceSection() {
       setDescription('')
       setSaved(false)
     } catch (err: any) {
-      setError(getErrorMessage(err, 'حدث خطأ أثناء حذف بيانات الخبرة'))
+      setError(getArabicErrorMessage(err, 'حدث خطأ أثناء حذف بيانات الخبرة'))
     } finally {
       setDeleting(false)
     }
@@ -314,7 +314,7 @@ function CertificatesSection() {
       const res = await certificatesService.getMyCertificates()
       setCertificates(res.data || [])
     } catch (err) {
-      setError(getErrorMessage(err, 'تعذّر تحميل الشهادات والاعتمادات'))
+      setError(getArabicErrorMessage(err, 'تعذّر تحميل الشهادات والاعتمادات'))
     } finally {
       setLoading(false)
     }
@@ -350,7 +350,7 @@ function CertificatesSection() {
       setPreviewUrl(null)
       if (certFileInputRef.current) certFileInputRef.current.value = ''
     } catch (err: any) {
-      setError(getErrorMessage(err, 'حدث خطأ أثناء إضافة الشهادة'))
+      setError(getArabicErrorMessage(err, 'حدث خطأ أثناء إضافة الشهادة'))
     } finally {
       setAdding(false)
     }
@@ -363,7 +363,7 @@ function CertificatesSection() {
       await certificatesService.delete(id)
       setCertificates(prev => prev.filter(c => c.id !== id))
     } catch (err) {
-      setError(getErrorMessage(err, 'تعذّر حذف الشهادة'))
+      setError(getArabicErrorMessage(err, 'تعذّر حذف الشهادة'))
     } finally {
       setDeletingId(null)
     }
@@ -571,7 +571,7 @@ function AccountStatusSection({
       onResubmitted(res)
       setSuccessMsg('تم إعادة إرسال طلب الانضمام إلى الإدارة بنجاح. الحساب الآن قيد المراجعة.')
     } catch (err: any) {
-      setError(getErrorMessage(err, 'حدث خطأ أثناء إعادة إرسال الطلب'))
+      setError(getArabicErrorMessage(err, 'حدث خطأ أثناء إعادة إرسال الطلب'))
     } finally {
       setSubmitting(false)
     }
@@ -724,7 +724,7 @@ export default function ProviderProfilePage() {
       setPhone(u.phone ?? '')
       setBio(p.bio ?? '')
     } catch (err) {
-      setError(getErrorMessage(err, 'تعذّر تحميل بيانات الملف الشخصي'))
+      setError(getArabicErrorMessage(err, 'تعذّر تحميل بيانات الملف الشخصي'))
     } finally {
       setLoading(false)
     }
@@ -757,7 +757,7 @@ export default function ProviderProfilePage() {
       setSaved(true)
       setTimeout(() => setSaved(false), 3000)
     } catch (err) {
-      setError(getErrorMessage(err, 'حدث خطأ أثناء حفظ البيانات'))
+      setError(getArabicErrorMessage(err, 'حدث خطأ أثناء حفظ البيانات'))
     } finally {
       setSaving(false)
     }
