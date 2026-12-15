@@ -19,7 +19,7 @@ import {
 } from 'lucide-react'
 import { bookingsService } from '@/lib/api/services/bookings/bookings.service'
 import type { WorkingHour } from '@/lib/api/services/providers/providers.type'
-import { getErrorMessage } from '@/lib/utils'
+import { getArabicErrorMessage } from '@/lib/utils'
 
 
 // ─── PageWrap ───────────────────────────────────────────────────────────────
@@ -152,7 +152,7 @@ export function BookingModal({ selection, onClose, onDone }: BookingModalProps) 
             action: { label: 'إنشاء حساب عميلة', href: '/register/customer' },
           })
         } else {
-          setSlotsError({ message: getErrorMessage(err, 'تعذر تحميل الأوقات المتاحة لهذا اليوم') })
+          setSlotsError({ message: getArabicErrorMessage(err, 'تعذر تحميل الأوقات المتاحة لهذا اليوم') })
         }
       })
       .finally(() => {
@@ -184,7 +184,7 @@ export function BookingModal({ selection, onClose, onDone }: BookingModalProps) 
         onDone()
       } catch (err: any) {
         console.error('Booking creation failed:', err)
-        const msg = getErrorMessage(err, 'فشل إنشاء الحجز، يرجى المحاولة مرة أخرى')
+        const msg = getArabicErrorMessage(err, 'فشل إنشاء الحجز، يرجى المحاولة مرة أخرى')
         setBookingError(msg)
       } finally {
         setIsSubmitting(false)

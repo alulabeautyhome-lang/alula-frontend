@@ -2,17 +2,27 @@
 
 import { useEffect, useState, useMemo, useRef } from 'react'
 import { useRouter } from 'next/navigation'
-import { CalendarDays, Clock3, Loader2, Star, X } from 'lucide-react'
+import { Ban, CalendarDays, Clock3, Loader2, Star, X } from 'lucide-react'
 import { PageWrap } from '@/components/shared-components'
 import { useAuth } from '@/lib/context/auth-context'
 import { bookingsService } from '@/lib/api/services/bookings/bookings.service'
 import type { Booking } from '@/lib/api/services/bookings/bookings.type'
 import { ratingsReviewsService } from '@/lib/api/services/ratings-review/ratings-reviews.service'
 import type { MyReview } from '@/lib/api/services/ratings-review/ratings-reviews.type'
-import { formatBookingDate, getErrorMessage } from '@/lib/utils'
+import { formatBookingDate, getArabicErrorMessage } from '@/lib/utils'
 import { PaginationControls } from '@/components/ui/pagination-controls'
 import type { PaginationMeta } from '@/lib/api/pagination'
 import { readBookings, readPaginatedData } from '@/lib/api/pagination'
+import { toast } from 'sonner'
+
+function isCustomerCancellationAllowed(booking: Booking): boolean {
+  if (booking.status !== 'PENDING' && booking.status !== 'ACCEPTED') return false
+  const date = booking.date.match(/^\d{4}-\d{2}-\d{2}/)?.[0]
+  const time = booking.startTime.slice(0, 5)
+  if (!date || !/^\d{2}:\d{2}$/.test(time)) return false
+  const startsAt = new Date(`${date}T${time}:00+03:00`)
+  return Number.isFinite(startsAt.getTime()) && startsAt.getTime() > Date.now()
+}
 
 export default function BookingsPage() {
   const router = useRouter()
@@ -27,6 +37,9 @@ export default function BookingsPage() {
   const [ratingBooking, setRatingBooking] = useState<Booking | null>(null)
   const [page, setPage] = useState(1)
   const [pagination, setPagination] = useState<PaginationMeta | null>(null)
+  const [cancelPromptId, setCancelPromptId] = useState<string | null>(null)
+  const [cancellingBookingId, setCancellingBookingId] = useState<string | null>(null)
+  const [cancelError, setCancelError] = useState<string | null>(null)
   const requestId = useRef(0)
 
   const role = user?.role?.toUpperCase()
@@ -64,9 +77,26 @@ export default function BookingsPage() {
     } catch (error) {
       if (currentRequest !== requestId.current) return
       console.error('Failed to fetch bookings', error)
-      setLoadError(getErrorMessage(error, 'تعذر تحميل الحجوزات. يرجى المحاولة مرة أخرى.'))
+      setLoadError(getArabicErrorMessage(error, 'تعذر تحميل الحجوزات. يرجى المحاولة مرة أخرى.'))
     } finally {
       if (currentRequest === requestId.current) setLoading(false)
+    }
+  }
+
+  const handleCancelBooking = async (booking: Booking) => {
+    if (!isCustomerCancellationAllowed(booking) || cancellingBookingId) return
+    setCancellingBookingId(booking.id)
+    setCancelError(null)
+    try {
+      await bookingsService.cancelBooking(booking.id)
+      setBookings((current) => current.map((item) => item.id === booking.id ? { ...item, status: 'CANCELLED' } : item))
+      setSelectedBooking((current) => current?.id === booking.id ? null : current)
+      setCancelPromptId(null)
+      toast.success('تم إلغاء الحجز بنجاح')
+    } catch (error) {
+      setCancelError(getArabicErrorMessage(error, 'تعذر إلغاء الحجز. قد يكون الموعد قد بدأ أو تغيّرت حالة الحجز.'))
+    } finally {
+      setCancellingBookingId(null)
     }
   }
 
@@ -260,7 +290,32 @@ export default function BookingsPage() {
                   >
                     التفاصيل
                   </button>
+                  {isCustomerCancellationAllowed(booking) && (
+                    <button
+                      type="button"
+                      onClick={() => { setCancelPromptId(cancelPromptId === booking.id ? null : booking.id); setCancelError(null) }}
+                      disabled={cancellingBookingId === booking.id}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-destructive/30 bg-destructive/5 px-4 py-2.5 text-xs font-bold text-destructive transition-colors hover:bg-destructive/10 disabled:opacity-60"
+                    >
+                      <Ban className="size-3.5" />إلغاء الحجز
+                    </button>
+                  )}
                 </div>
+                {cancelPromptId === booking.id && (
+                  <div className="rounded-xl border border-destructive/25 bg-destructive/5 p-3 text-sm sm:basis-full" role="group" aria-label="تأكيد إلغاء الحجز">
+                    <p className="text-destructive">يمكنك إلغاء الحجز المعلّق أو المؤكد قبل وقت بدء الموعد. هل تريدين المتابعة؟</p>
+                    {cancelError && <p role="alert" className="mt-2 text-xs font-medium text-destructive">{cancelError}</p>}
+                    <div className="mt-3 flex gap-2">
+                      <button type="button" onClick={() => void handleCancelBooking(booking)} disabled={cancellingBookingId === booking.id} className="rounded-lg bg-destructive px-3 py-2 text-xs font-semibold text-destructive-foreground disabled:opacity-60">
+                        {cancellingBookingId === booking.id ? 'جارٍ الإلغاء…' : 'تأكيد الإلغاء'}
+                      </button>
+                      <button type="button" onClick={() => { setCancelPromptId(null); setCancelError(null) }} disabled={cancellingBookingId === booking.id} className="rounded-lg border border-border px-3 py-2 text-xs font-semibold">تراجع</button>
+                    </div>
+                  </div>
+                )}
+                {(booking.status === 'PENDING' || booking.status === 'ACCEPTED') && !isCustomerCancellationAllowed(booking) && (
+                  <p className="text-xs text-muted-foreground sm:basis-full">لا يتاح إلغاء الحجز بعد بدء وقت الموعد.</p>
+                )}
               </div>
             )
           })}
@@ -329,7 +384,7 @@ function AddReviewModal({
     } catch (err: any) {
       console.error('Failed to submit review:', err)
       setError(
-        getErrorMessage(
+        getArabicErrorMessage(
           err,
           'حدث خطأ أثناء إرسال التقييم. يرجى المحاولة مرة أخرى.',
         ),

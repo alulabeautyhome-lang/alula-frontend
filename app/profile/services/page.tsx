@@ -27,7 +27,7 @@ import {
   DollarSign,
   Tag,
 } from 'lucide-react'
-import { getErrorMessage } from '@/lib/utils'
+import { getArabicErrorMessage } from '@/lib/utils'
 
 export default function ProviderServicesPage() {
   const { user } = useAuth()
@@ -65,7 +65,7 @@ export default function ProviderServicesPage() {
     } catch (err) {
       console.error('Failed to load services data:', err)
       setErrorMsg(
-        getErrorMessage(err, 'تعذر تحميل بيانات الخدمات حالياً.'),
+        getArabicErrorMessage(err, 'تعذر تحميل بيانات الخدمات حالياً.'),
       )
     } finally {
       setIsLoading(false)
@@ -153,7 +153,7 @@ export default function ProviderServicesPage() {
       handleCloseModal()
     } catch (err: any) {
       console.error('Submit error:', err)
-      setModalError(getErrorMessage(err, 'حدث خطأ أثناء حفظ الخدمة. الرجاء المحاولة مرة أخرى.'))
+      setModalError(getArabicErrorMessage(err, 'حدث خطأ أثناء حفظ الخدمة. الرجاء المحاولة مرة أخرى.'))
     } finally {
       setIsSubmitting(false)
     }
@@ -178,7 +178,7 @@ export default function ProviderServicesPage() {
       )
     } catch (err) {
       console.error('Error toggling service:', err)
-      setErrorMsg(getErrorMessage(err, 'تعذر تغيير حالة الخدمة حالياً.'))
+      setErrorMsg(getArabicErrorMessage(err, 'تعذر تغيير حالة الخدمة حالياً.'))
     } finally {
       setTogglingId(null)
     }

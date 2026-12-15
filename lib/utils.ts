@@ -186,6 +186,12 @@ export function getErrorMessage(error: unknown, fallbackMessage: string = 'حد�
   return fallbackMessage
 }
 
+/** Return a safe Arabic fallback when the API exposes an untranslated English message. */
+export function getArabicErrorMessage(error: unknown, fallbackMessage: string = 'حدث خطأ غير متوقع'): string {
+  const message = getErrorMessage(error, fallbackMessage)
+  return /[A-Za-z]/.test(message) ? fallbackMessage : message
+}
+
 /**
  * Normalizes document/PDF file URLs for viewing/downloading
  */

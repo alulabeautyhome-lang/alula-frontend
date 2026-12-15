@@ -1,10 +1,22 @@
 'use client'
 
+import { useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { ArrowLeft, CheckCircle2, ChevronLeft, Sparkles, User2, Users } from 'lucide-react'
+import { useAuth } from '@/lib/context/auth-context'
+import { getAuthenticatedHomePath } from '@/lib/auth/auth-redirect'
 
 export default function RegisterPage() {
   const router = useRouter()
+  const { user, isLoading } = useAuth()
+
+  useEffect(() => {
+    if (!isLoading && user) router.replace(getAuthenticatedHomePath(user))
+  }, [isLoading, router, user])
+
+  if (isLoading || user) {
+    return <div className="flex min-h-[70vh] items-center justify-center text-sm text-muted-foreground">{isLoading ? 'جارٍ التحقق من الجلسة…' : 'جارٍ تحويلك إلى الصفحة المناسبة…'}</div>
+  }
 
   return (
     <div className="relative min-h-[80vh] overflow-hidden">
