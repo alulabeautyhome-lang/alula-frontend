@@ -143,13 +143,16 @@ function ProviderRow({
   const rejectionReason = provider.rejectionReason || provider.providerProfile?.rejectionReason
   const contractSummary = provider.contractSummary
 
-  const contractStatusInfo = {
+  const contractStatusInfo = contractSummary?.status ? ({
     ACTIVE: { label: 'عقد سارٍ', variant: 'success' as const },
     PENDING_SIGNATURE: { label: 'بانتظار التوقيع', variant: 'warning' as const },
     SCHEDULED: { label: 'مقبول ويبدأ لاحقًا', variant: 'info' as const },
     EXPIRED: { label: 'انتهى العقد', variant: 'destructive' as const },
     NONE: { label: 'لا يوجد عقد', variant: 'outline' as const },
-  }[contractSummary.status]
+  }[contractSummary.status] ?? { label: 'حالة العقد غير معروفة', variant: 'outline' as const }) : {
+    label: 'بيانات العقد غير متاحة',
+    variant: 'outline' as const,
+  }
 
   const loadAudits = async () => {
     setAuditLoading(true)
@@ -331,14 +334,20 @@ function ProviderRow({
               <section>
                 <h3 className="mb-3 font-semibold">معلومات العقد</h3>
                 <div className="grid gap-2 lg:grid-cols-2">
-                  {renderContract('العقد الساري', contractSummary.activeContract)}
-                  {renderContract('عقد بانتظار التوقيع', contractSummary.pendingContract)}
-                  {renderContract('عقد مقبول يبدأ لاحقًا', contractSummary.scheduledContract)}
-                  {renderContract('آخر عقد منتهٍ', contractSummary.expiredContract)}
-                  {!contractSummary.activeContract && !contractSummary.pendingContract && !contractSummary.scheduledContract && !contractSummary.expiredContract && contractSummary.latestContract &&
-                    renderContract('آخر تعيين عقد', contractSummary.latestContract)}
-                  {!contractSummary.latestContract && (
-                    <p className="rounded-xl border border-dashed border-border p-4 text-sm text-muted-foreground">لا يوجد عقد مسجل لهذه الخبيرة.</p>
+                  {contractSummary?.status ? (
+                    <>
+                      {renderContract('العقد الساري', contractSummary.activeContract)}
+                      {renderContract('عقد بانتظار التوقيع', contractSummary.pendingContract)}
+                      {renderContract('عقد مقبول يبدأ لاحقًا', contractSummary.scheduledContract)}
+                      {renderContract('آخر عقد منتهٍ', contractSummary.expiredContract)}
+                      {!contractSummary.activeContract && !contractSummary.pendingContract && !contractSummary.scheduledContract && !contractSummary.expiredContract && contractSummary.latestContract &&
+                        renderContract('آخر تعيين عقد', contractSummary.latestContract)}
+                      {!contractSummary.latestContract && (
+                        <p className="rounded-xl border border-dashed border-border p-4 text-sm text-muted-foreground">لا يوجد عقد مسجل لهذه الخبيرة.</p>
+                      )}
+                    </>
+                  ) : (
+                    <p className="rounded-xl border border-dashed border-border p-4 text-sm text-muted-foreground">بيانات العقد غير متاحة حاليًا.</p>
                   )}
                 </div>
               </section>
