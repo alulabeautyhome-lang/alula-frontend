@@ -1,9 +1,22 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Check, Pencil, Plus, Search, SlidersHorizontal, X } from 'lucide-react'
+import {
+  AlertCircle,
+  Check,
+  ChevronDown,
+  ChevronUp,
+  Loader2,
+  Pencil,
+  Plus,
+  Search,
+  SlidersHorizontal,
+  X,
+} from 'lucide-react'
 import {
   getAllProvidersForAdmin,
+  getProviderLifecycleAudit,
+  getProviderStatusAudit,
   approveProvider,
   rejectProvider,
   activateProvider,
@@ -11,7 +24,12 @@ import {
   suspendProvider,
   reactivateProvider,
 } from '@/lib/api/services/admin-providers/admin-providers.service'
-import type { AdminProvider } from '@/lib/api/services/admin-providers/admin-providers.type'
+import type {
+  AdminProvider,
+  AdminProviderLifecycleAudit,
+  AdminProviderStatusAudit,
+  AdminProviderContractAssignment,
+} from '@/lib/api/services/admin-providers/admin-providers.type'
 import { PaginationControls } from '@/components/ui/pagination-controls'
 import type { PaginationMeta } from '@/lib/api/pagination'
 import { readPaginatedData } from '@/lib/api/pagination'
@@ -104,6 +122,13 @@ function ProviderRow({
   isSuspensionActioning: boolean
   isActioning: boolean
 }) {
+  const [detailsOpen, setDetailsOpen] = useState(false)
+  const [auditLoading, setAuditLoading] = useState(false)
+  const [auditError, setAuditError] = useState<string | null>(null)
+  const [auditsLoaded, setAuditsLoaded] = useState(false)
+  const [statusAudits, setStatusAudits] = useState<AdminProviderStatusAudit[]>([])
+  const [lifecycleAudits, setLifecycleAudits] = useState<AdminProviderLifecycleAudit[]>([])
+
   const formattedDate = new Date(provider.createdAt).toLocaleDateString('ar-SA', {
     year: 'numeric', month: 'long', day: 'numeric',
   })
@@ -116,66 +141,272 @@ function ProviderRow({
   }
   const statusInfo = statusMap[provider.providerStatus] || { label: provider.providerStatus, color: 'bg-muted text-muted-foreground', dot: 'bg-muted-foreground/50' }
   const rejectionReason = provider.rejectionReason || provider.providerProfile?.rejectionReason
+  const contractSummary = provider.contractSummary
+
+  const contractStatusInfo = {
+    ACTIVE: { label: 'عقد سارٍ', variant: 'success' as const },
+    PENDING_SIGNATURE: { label: 'بانتظار التوقيع', variant: 'warning' as const },
+    SCHEDULED: { label: 'مقبول ويبدأ لاحقًا', variant: 'info' as const },
+    EXPIRED: { label: 'انتهى العقد', variant: 'destructive' as const },
+    NONE: { label: 'لا يوجد عقد', variant: 'outline' as const },
+  }[contractSummary.status]
+
+  const loadAudits = async () => {
+    setAuditLoading(true)
+    setAuditError(null)
+    try {
+      const [statusResponse, lifecycleResponse] = await Promise.all([
+        getProviderStatusAudit(provider.id, { page: 1, limit: 20 }),
+        getProviderLifecycleAudit(provider.id, { page: 1, limit: 20 }),
+      ])
+      setStatusAudits(statusResponse.data)
+      setLifecycleAudits(lifecycleResponse.data)
+      setAuditsLoaded(true)
+    } catch (error) {
+      setAuditError(getErrorMessage(error, 'تعذّر تحميل سجل الخبيرة'))
+    } finally {
+      setAuditLoading(false)
+    }
+  }
+
+  const toggleDetails = () => {
+    const opening = !detailsOpen
+    setDetailsOpen(opening)
+    if (opening && !auditsLoaded && !auditLoading) void loadAudits()
+  }
+
+  const formatDateTime = (value: string | null | undefined) =>
+    value
+      ? new Date(value).toLocaleString('ar-SA', {
+          dateStyle: 'medium',
+          timeStyle: 'short',
+        })
+      : '—'
+
+  const contractStateLabels: Record<string, string> = {
+    LEGACY: 'سجل قديم',
+    SENT: 'مرسل بانتظار التوقيع',
+    ACCEPTED: 'مقبول',
+    REJECTED: 'مرفوض',
+    REVOKED: 'ملغي',
+  }
+
+  const lifecycleLabels: Record<string, string> = {
+    PROVIDER_APPROVED: 'اعتماد الخبيرة',
+    PROVIDER_REJECTED: 'رفض طلب الخبيرة',
+    ADMIN_SUSPENDED: 'إيقاف إداري',
+    ADMIN_REACTIVATED: 'رفع الإيقاف الإداري',
+    CONTRACT_VERSION_CREATED: 'إنشاء نسخة عقد',
+    CONTRACT_SENT: 'إرسال عقد',
+    CONTRACT_ACCEPTED: 'قبول العقد',
+    CONTRACT_REJECTED: 'رفض العقد',
+    CONTRACT_RENEWAL_SCHEDULED: 'جدولة تجديد العقد',
+    CONTRACT_STARTED: 'بدء سريان العقد',
+    CONTRACT_EXPIRED: 'انتهاء العقد',
+    PROVIDER_BOOKING_CANCELLED: 'إلغاء حجز سابق أثناء الإيقاف',
+  }
+
+  const renderContract = (title: string, contract: AdminProviderContractAssignment | null) => {
+    if (!contract) return null
+    return (
+      <div key={`${title}-${contract.id}`} className="rounded-xl border border-border bg-background p-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="font-semibold text-sm">{title}</p>
+          <Badge variant="outline">{contractStateLabels[contract.status] ?? contract.status}</Badge>
+        </div>
+        <p className="mt-1 text-sm">{contract.contract.title} · الإصدار {contract.contract.version}</p>
+        <div className="mt-2 grid gap-1 text-xs text-muted-foreground sm:grid-cols-2">
+          <span>تاريخ الإرسال: {formatDateTime(contract.sentAt)}</span>
+          <span>تاريخ التوقيع: {formatDateTime(contract.signatureAcceptedAt)}</span>
+          <span>بداية السريان: {formatDateTime(contract.effectiveFrom)}</span>
+          <span>نهاية السريان: {formatDateTime(contract.effectiveUntil)}</span>
+        </div>
+      </div>
+    )
+  }
+
+  const suspensionEvents = lifecycleAudits.filter(
+    (event) => event.eventType === 'ADMIN_SUSPENDED' || event.eventType === 'ADMIN_REACTIVATED',
+  )
 
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center gap-3 rounded-2xl border border-border p-4 transition-all duration-200 hover:border-primary/30 hover:bg-muted/50 hover:shadow-sm">
-      <div className="flex items-center gap-3 min-w-0 flex-1">
-        <div className="grid size-11 shrink-0 place-items-center rounded-2xl bg-secondary text-sm font-bold text-primary">
-          {provider.name.slice(0, 1)}
-        </div>
-        <div className="min-w-0 flex-1">
-          <p className="truncate font-semibold">{provider.name}</p>
-          <p className="mt-0.5 truncate text-xs text-muted-foreground">
-            {provider.email} · {formattedDate}
-          </p>
-          {provider.providerStatus === 'REJECTED' && rejectionReason && (
-            <p className="mt-1 text-xs text-destructive font-medium">
-              <span className="font-bold">سبب الرفض: </span>
-              {rejectionReason}
+    <div className="overflow-hidden rounded-2xl border border-border transition-all duration-200 hover:border-primary/30 hover:shadow-sm">
+      <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
+        <div className="flex min-w-0 flex-1 items-center gap-3">
+          <div className="grid size-11 shrink-0 place-items-center rounded-2xl bg-secondary text-sm font-bold text-primary">
+            {provider.name.slice(0, 1)}
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="truncate font-semibold">{provider.name}</p>
+            <p className="mt-0.5 truncate text-xs text-muted-foreground">
+              {provider.email} · {formattedDate}
             </p>
+            {provider.providerStatus === 'REJECTED' && rejectionReason && (
+              <p className="mt-1 text-xs font-medium text-destructive">
+                <span className="font-bold">سبب الرفض: </span>
+                {rejectionReason}
+              </p>
+            )}
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3 sm:justify-end sm:border-0 sm:pt-0">
+          <span className={`inline-flex size-2.5 shrink-0 rounded-full sm:hidden ${statusInfo.dot}`} title={statusInfo.label} />
+          <span className={`hidden items-center rounded-full px-2 py-0.5 text-xs font-semibold sm:inline-flex ${statusInfo.color}`}>
+            {statusInfo.label}
+          </span>
+          <Badge variant={contractStatusInfo.variant}>{contractStatusInfo.label}</Badge>
+
+          {provider.providerStatus === 'PENDING' ? (
+            <div className="flex items-center gap-2">
+              <Button size="sm" variant="outline" onClick={onReject} disabled={isActioning} className="h-8 border-destructive/30 text-destructive hover:bg-destructive/5 hover:text-destructive">رفض</Button>
+              <Button size="sm" onClick={onApprove} disabled={isActioning} className="h-8 bg-success text-success-foreground hover:bg-success/90">قبول</Button>
+            </div>
+          ) : (
+            <div className="flex flex-wrap items-center gap-2">
+              {provider.providerStatus === 'APPROVED' && <Button size="sm" variant="outline" onClick={onSendContract} disabled={isActioning} className="h-8">إرسال عقد</Button>}
+              {(provider.providerStatus === 'APPROVED' || provider.providerStatus === 'SUSPENDED') && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={provider.providerStatus === 'SUSPENDED' ? 'default' : 'outline'}
+                  disabled={isSuspensionActioning || isActioning}
+                  onClick={onToggleSuspension}
+                  className="h-8"
+                >
+                  {isSuspensionActioning
+                    ? 'جارٍ التحديث…'
+                    : provider.providerStatus === 'SUSPENDED' ? 'رفع الإيقاف الإداري' : 'إيقاف الخبيرة إدارياً'}
+                </Button>
+              )}
+              <span className="hidden text-xs text-muted-foreground sm:inline">
+                {provider.isActive ? 'حساب نشط' : 'حساب معطل'}
+              </span>
+              <ToggleSwitch
+                checked={provider.isActive}
+                loading={isToggling}
+                onChange={onToggleActive}
+                label={provider.isActive ? 'تعطيل الحساب' : 'تفعيل الحساب'}
+              />
+            </div>
+          )}
+
+          <Button type="button" size="sm" variant="outline" onClick={toggleDetails} className="h-8 gap-1">
+            {detailsOpen ? 'إخفاء التفاصيل' : 'تفاصيل'}
+            {detailsOpen ? <ChevronUp /> : <ChevronDown />}
+          </Button>
+        </div>
+      </div>
+
+      {detailsOpen && (
+        <div className="space-y-5 border-t border-border bg-muted/20 p-4" dir="rtl">
+          {auditLoading && (
+            <div className="flex items-center justify-center gap-2 py-6 text-sm text-muted-foreground">
+              <Loader2 className="size-4 animate-spin" /> جارٍ تحميل التفاصيل والسجل…
+            </div>
+          )}
+          {auditError && (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
+              <span className="flex items-center gap-2"><AlertCircle className="size-4" />{auditError}</span>
+              <Button type="button" size="sm" variant="outline" onClick={() => void loadAudits()}>إعادة المحاولة</Button>
+            </div>
+          )}
+
+          {!auditLoading && !auditError && (
+            <>
+              <section>
+                <h3 className="mb-3 font-semibold">بيانات الخبيرة</h3>
+                <div className="grid gap-2 rounded-xl border border-border bg-background p-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
+                  <p><span className="text-muted-foreground">البريد الإلكتروني: </span><b dir="ltr">{provider.email}</b></p>
+                  <p><span className="text-muted-foreground">رقم التواصل: </span><b dir="ltr">{provider.phone || 'غير متوفر'}</b></p>
+                  <p><span className="text-muted-foreground">المدينة: </span><b>{provider.providerProfile?.serviceCity?.name || 'غير محددة'}</b></p>
+                  <p><span className="text-muted-foreground">حالة التفعيل: </span><b>{provider.isActive ? 'نشط' : 'معطل'}</b></p>
+                  <p><span className="text-muted-foreground">حالة الاعتماد: </span><b>{statusInfo.label}</b></p>
+                  {provider.providerStatus === 'SUSPENDED' && (
+                    <p className="sm:col-span-2 lg:col-span-3"><span className="text-muted-foreground">سبب الإيقاف: </span><b>{provider.adminSuspensionReason || 'لم يُسجل سبب'}</b></p>
+                  )}
+                </div>
+              </section>
+
+              <section>
+                <h3 className="mb-3 font-semibold">معلومات العقد</h3>
+                <div className="grid gap-2 lg:grid-cols-2">
+                  {renderContract('العقد الساري', contractSummary.activeContract)}
+                  {renderContract('عقد بانتظار التوقيع', contractSummary.pendingContract)}
+                  {renderContract('عقد مقبول يبدأ لاحقًا', contractSummary.scheduledContract)}
+                  {renderContract('آخر عقد منتهٍ', contractSummary.expiredContract)}
+                  {!contractSummary.activeContract && !contractSummary.pendingContract && !contractSummary.scheduledContract && !contractSummary.expiredContract && contractSummary.latestContract &&
+                    renderContract('آخر تعيين عقد', contractSummary.latestContract)}
+                  {!contractSummary.latestContract && (
+                    <p className="rounded-xl border border-dashed border-border p-4 text-sm text-muted-foreground">لا يوجد عقد مسجل لهذه الخبيرة.</p>
+                  )}
+                </div>
+              </section>
+
+              <section>
+                <h3 className="mb-3 font-semibold">سجل الإيقاف الإداري</h3>
+                {suspensionEvents.length ? (
+                  <ul className="space-y-2">
+                    {suspensionEvents.map((event) => (
+                      <li key={event.id} className="rounded-xl border border-border bg-background p-3 text-sm">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <b>{lifecycleLabels[event.eventType] ?? event.eventType}</b>
+                          <span className="text-xs text-muted-foreground">{formatDateTime(event.createdAt)}</span>
+                        </div>
+                        <p className="mt-1 text-xs text-muted-foreground">بواسطة: {event.actor?.name || 'غير معروف'}{event.reason ? ` · السبب: ${event.reason}` : ''}</p>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="rounded-xl border border-dashed border-border p-4 text-sm text-muted-foreground">لا يوجد سجل إيقاف إداري.</p>
+                )}
+              </section>
+
+              <section>
+                <h3 className="mb-3 font-semibold">سجل تفعيل الحساب</h3>
+                {statusAudits.length ? (
+                  <ul className="space-y-2">
+                    {statusAudits.map((event) => (
+                      <li key={event.id} className="rounded-xl border border-border bg-background p-3 text-sm">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <b>{event.newIsActive ? 'تفعيل الحساب' : 'تعطيل الحساب'}</b>
+                          <span className="text-xs text-muted-foreground">{formatDateTime(event.createdAt)}</span>
+                        </div>
+                        <p className="mt-1 text-xs text-muted-foreground">بواسطة: {event.actor.name}{event.reason ? ` · السبب: ${event.reason}` : ''}</p>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="rounded-xl border border-dashed border-border p-4 text-sm text-muted-foreground">لا يوجد سجل سابق لتغيير التفعيل.</p>
+                )}
+              </section>
+
+              <section>
+                <h3 className="mb-3 font-semibold">سجل العقود والحالة</h3>
+                {lifecycleAudits.length ? (
+                  <ul className="space-y-2">
+                    {lifecycleAudits.slice(0, 10).map((event) => (
+                      <li key={event.id} className="rounded-xl border border-border bg-background p-3 text-sm">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <b>{lifecycleLabels[event.eventType] ?? event.eventType}</b>
+                          <span className="text-xs text-muted-foreground">{formatDateTime(event.effectiveAt || event.createdAt)}</span>
+                        </div>
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          {event.contract ? `${event.contract.title} · الإصدار ${event.contract.version}` : '—'}
+                          {event.recipient?.effectiveFrom ? ` · من ${formatDateTime(event.recipient.effectiveFrom)}` : ''}
+                          {event.recipient?.effectiveUntil ? ` إلى ${formatDateTime(event.recipient.effectiveUntil)}` : ''}
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="rounded-xl border border-dashed border-border p-4 text-sm text-muted-foreground">لا يوجد سجل لدورة العقود أو حالة الخبيرة.</p>
+                )}
+              </section>
+            </>
           )}
         </div>
-      </div>
-      <div className="flex items-center justify-between sm:justify-end gap-3 pt-2 sm:pt-0 border-t sm:border-t-0 border-border">
-        {/* Status: dot on mobile, full badge on sm+ */}
-        <span className={`inline-flex sm:hidden size-2.5 rounded-full shrink-0 ${statusInfo.dot}`} title={statusInfo.label} />
-        <span className={`hidden sm:inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold ${statusInfo.color}`}>
-          {statusInfo.label}
-        </span>
-        {provider.providerStatus === 'PENDING' ? (
-          <div className="flex items-center gap-2">
-            <Button size="sm" variant="outline" onClick={onReject} disabled={isActioning} className="h-8 text-destructive hover:bg-destructive/5 hover:text-destructive border-destructive/30">رفض</Button>
-            <Button size="sm" onClick={onApprove} disabled={isActioning} className="h-8 bg-success hover:bg-success/90 text-success-foreground">قبول</Button>
-          </div>
-        ) : (
-          <div className="flex items-center gap-2">
-            {provider.providerStatus === 'APPROVED' && <Button size="sm" variant="outline" onClick={onSendContract} disabled={isActioning} className="h-8">إرسال عقد</Button>}
-            {(provider.providerStatus === 'APPROVED' || provider.providerStatus === 'SUSPENDED') && (
-              <Button
-                type="button"
-                size="sm"
-                variant={provider.providerStatus === 'SUSPENDED' ? 'default' : 'outline'}
-                disabled={isSuspensionActioning || isActioning}
-                onClick={onToggleSuspension}
-                className="h-8"
-              >
-                {isSuspensionActioning
-                  ? 'جارٍ التحديث…'
-                  : provider.providerStatus === 'SUSPENDED' ? 'رفع الإيقاف الإداري' : 'إيقاف الخبيرة إدارياً'}
-              </Button>
-            )}
-            <span className="hidden text-xs text-muted-foreground sm:inline">
-              {provider.isActive ? 'حساب نشط' : 'حساب معطل'}
-            </span>
-            <ToggleSwitch
-              checked={provider.isActive}
-              loading={isToggling}
-              onChange={onToggleActive}
-              label={provider.isActive ? 'تعطيل الحساب' : 'تفعيل الحساب'}
-            />
-          </div>
-        )}
-      </div>
+      )}
     </div>
   )
 }
@@ -638,7 +869,7 @@ export function AdminManagement({ kind }: { kind: Kind }) {
     setProvActionIds((prev) => new Set(prev).add(id))
     try {
       const updated = await approveProvider(id)
-      setProviders((prev) => prev.map((p) => p.id === id ? updated : p))
+      setProviders((prev) => prev.map((p) => p.id === id ? { ...p, ...updated, contractSummary: p.contractSummary } : p))
       toast.success('تم قبول الخبيرة')
     } catch (err) { toast.error(getErrorMessage(err, 'فشل قبول الخبيرة')) }
     finally { setProvActionIds((prev) => { const s = new Set(prev); s.delete(id); return s }) }
@@ -648,7 +879,7 @@ export function AdminManagement({ kind }: { kind: Kind }) {
     setProvActionIds((prev) => new Set(prev).add(id))
     try {
       const updated = await rejectProvider(id, reason)
-      setProviders((prev) => prev.map((p) => p.id === id ? updated : p))
+      setProviders((prev) => prev.map((p) => p.id === id ? { ...p, ...updated, contractSummary: p.contractSummary } : p))
       toast.success('تم رفض الخبيرة')
     } catch (err) { toast.error(getErrorMessage(err, 'فشل رفض الخبيرة')) }
     finally { setProvActionIds((prev) => { const s = new Set(prev); s.delete(id); return s }) }
@@ -660,7 +891,7 @@ export function AdminManagement({ kind }: { kind: Kind }) {
     setProvTogglingIds((prev) => new Set(prev).add(id))
     try {
       const updated = p.isActive ? await deactivateProvider(id) : await activateProvider(id)
-      setProviders((prev) => prev.map((prov) => prov.id === id ? updated : prov))
+      setProviders((prev) => prev.map((prov) => prov.id === id ? { ...prov, ...updated, contractSummary: prov.contractSummary } : prov))
       toast.success(updated.isActive ? 'تم تفعيل الحساب' : 'تم تعطيل الحساب')
     } catch (err) { toast.error(getErrorMessage(err, 'فشل تحديث حالة الحساب')) }
     finally { setProvTogglingIds((prev) => { const s = new Set(prev); s.delete(id); return s }) }
@@ -681,7 +912,7 @@ export function AdminManagement({ kind }: { kind: Kind }) {
       const updated = isSuspended
         ? await reactivateProvider(id)
         : await suspendProvider(id)
-      setProviders((previous) => previous.map((item) => item.id === id ? updated : item))
+      setProviders((previous) => previous.map((item) => item.id === id ? { ...item, ...updated, contractSummary: item.contractSummary } : item))
       toast.success(updated.providerStatus === 'SUSPENDED' ? 'تم إيقاف الخبيرة إدارياً' : 'تمت إعادة تفعيل الخبيرة')
     } catch (error) {
       toast.error(getErrorMessage(error, isSuspended ? 'تعذرت إعادة تفعيل الخبيرة' : 'تعذر إيقاف الخبيرة'))

@@ -56,6 +56,76 @@ export interface AdminProviderWorkingHour {
     endTime: string | null
 }
 
+export type ProviderContractSummaryStatus =
+    | 'ACTIVE'
+    | 'PENDING_SIGNATURE'
+    | 'SCHEDULED'
+    | 'EXPIRED'
+    | 'NONE'
+
+export interface AdminProviderContractAssignment {
+    id: string
+    status: 'LEGACY' | 'SENT' | 'ACCEPTED' | 'REJECTED' | 'REVOKED'
+    sentAt: string | null
+    effectiveFrom: string | null
+    effectiveUntil: string | null
+    createdAt: string
+    signatureAcceptedAt: string | null
+    contract: {
+        id: string
+        title: string
+        version: number
+        startDate: string
+        endDate: string | null
+    }
+}
+
+export interface AdminProviderContractSummary {
+    status: ProviderContractSummaryStatus
+    activeContract: AdminProviderContractAssignment | null
+    pendingContract: AdminProviderContractAssignment | null
+    scheduledContract: AdminProviderContractAssignment | null
+    expiredContract: AdminProviderContractAssignment | null
+    latestContract: AdminProviderContractAssignment | null
+}
+
+export interface AdminProviderStatusAudit {
+    id: string
+    previousIsActive: boolean
+    newIsActive: boolean
+    reason: string | null
+    createdAt: string
+    actor: { id: string; name: string }
+}
+
+export interface AdminProviderLifecycleAudit {
+    id: string
+    eventType: string
+    providerId: string | null
+    actorId: string | null
+    contractId: string | null
+    recipientId: string | null
+    effectiveAt: string | null
+    previousState: string | null
+    newState: string | null
+    reason: string | null
+    createdAt: string
+    actor: { id: string; name: string } | null
+    contract: { id: string; version: number; title: string } | null
+    recipient: {
+        id: string
+        status: string
+        effectiveFrom: string | null
+        effectiveUntil: string | null
+        rejectedAt: string | null
+    } | null
+}
+
+export interface ProviderAuditResponse<T> {
+    data: T[]
+    meta: PaginationMeta
+}
+
 export interface AdminProvider {
     id: string
     name: string
@@ -65,16 +135,18 @@ export interface AdminProvider {
     role: 'PROVIDER'
     providerStatus: ProviderStatus
     rejectionReason?: string | null
+    adminSuspensionReason?: string | null
     isActive: boolean
     createdAt: string
     updatedAt: string
 
     providerProfile: AdminProviderProfile | null
+    contractSummary: AdminProviderContractSummary
 
     providerServices: AdminProviderService[]
 
     workingHours: AdminProviderWorkingHour[]
 }
-import type { PaginatedData } from '@/lib/api/pagination'
+import type { PaginatedData, PaginationMeta } from '@/lib/api/pagination'
 
 export type AdminProvidersResponse = PaginatedData<AdminProvider>
