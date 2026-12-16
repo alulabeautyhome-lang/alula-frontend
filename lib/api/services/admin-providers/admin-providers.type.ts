@@ -141,7 +141,8 @@ export interface AdminProvider {
     updatedAt: string
 
     providerProfile: AdminProviderProfile | null
-    contractSummary: AdminProviderContractSummary
+    // Older or partially deployed API responses may omit this enrichment.
+    contractSummary?: AdminProviderContractSummary | null
 
     providerServices: AdminProviderService[]
 
