@@ -602,13 +602,23 @@ function AccountStatusSection({
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="font-bold text-sm text-foreground">الحساب مقبول ومفعّل</span>
+              <span className="font-bold text-sm text-foreground">
+                {!providerProfile.isActive
+                  ? 'الحساب مقبول لكنه معطّل'
+                  : providerProfile.hasActiveContract === false
+                    ? 'الحساب مقبول ولا يوجد عقد ساري'
+                    : 'الحساب مقبول ومفعّل'}
+              </span>
               <span className="rounded-full bg-success/10 px-2.5 py-0.5 text-2xs font-bold text-success">
                 مقبول
               </span>
             </div>
             <p className="text-xs text-muted-foreground mt-0.5">
-              يمكنك استقبال وحجز الطلبات والخدمات على المنصة بشكل طبيعي.
+              {!providerProfile.isActive
+                ? 'الحساب معطّل حالياً. أعيدي تفعيله لاستعادة استخدام خدمات المنصة.'
+                : providerProfile.hasActiveContract === false
+                  ? 'لن تظهر خدماتك للعميلات ولن تستقبلي حجوزات جديدة حتى يبدأ عقد سارٍ أو يتم تجديد العقد المنتهي.'
+                  : 'يمكنك استقبال الحجوزات والخدمات على المنصة بشكل طبيعي.'}
             </p>
           </div>
         </div>

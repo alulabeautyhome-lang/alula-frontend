@@ -28,6 +28,8 @@ export interface ProviderProfile {
     locationLongitude: number | string | null
     salonName: string | null
     providerStatus: 'PENDING' | 'APPROVED' | 'REJECTED' | 'SUSPENDED' | null
+    isActive?: boolean
+    hasActiveContract?: boolean
     rejectionReason: string | null
     createdAt: string
     updatedAt: string
