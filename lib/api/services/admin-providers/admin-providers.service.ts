@@ -1,6 +1,12 @@
 
 import { httpClient } from '@/lib/api/http/http.client'
-import type { AdminProvider, AdminProvidersResponse } from './admin-providers.type'
+import type {
+    AdminProvider,
+    AdminProviderLifecycleAudit,
+    AdminProviderStatusAudit,
+    AdminProvidersResponse,
+    ProviderAuditResponse,
+} from './admin-providers.type'
 import type { PaginationParams } from '@/lib/api/pagination'
 import { normalizePaginationParams } from '@/lib/api/pagination'
 
@@ -9,6 +15,28 @@ export async function getAllProvidersForAdmin(params: PaginationParams = {}): Pr
         '/providers/admin/all', { params: normalizePaginationParams(params) }
     )
 
+    return response.data
+}
+
+export async function getProviderStatusAudit(
+    id: string,
+    params: PaginationParams = { page: 1, limit: 20 },
+): Promise<ProviderAuditResponse<AdminProviderStatusAudit>> {
+    const response = await httpClient.get<ProviderAuditResponse<AdminProviderStatusAudit>>(
+        `/providers/${id}/status-audit`,
+        { params: normalizePaginationParams(params) },
+    )
+    return response.data
+}
+
+export async function getProviderLifecycleAudit(
+    id: string,
+    params: PaginationParams = { page: 1, limit: 20 },
+): Promise<ProviderAuditResponse<AdminProviderLifecycleAudit>> {
+    const response = await httpClient.get<ProviderAuditResponse<AdminProviderLifecycleAudit>>(
+        `/providers/${id}/lifecycle-audit`,
+        { params: normalizePaginationParams(params) },
+    )
     return response.data
 }
 
