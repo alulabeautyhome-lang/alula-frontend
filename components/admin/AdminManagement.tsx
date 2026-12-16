@@ -112,7 +112,7 @@ function ProviderRow({
     PENDING: { label: 'قيد المراجعة', color: 'bg-warning/10 text-warning', dot: 'bg-warning' },
     APPROVED: { label: 'معتمدة', color: 'bg-success/10 text-success', dot: 'bg-success' },
     REJECTED: { label: 'مرفوضة', color: 'bg-destructive/10 text-destructive', dot: 'bg-destructive' },
-    SUSPENDED: { label: 'موقوفة', color: 'bg-muted text-muted-foreground', dot: 'bg-muted-foreground/50' },
+    SUSPENDED: { label: 'موقوفة إدارياً', color: 'bg-muted text-muted-foreground', dot: 'bg-muted-foreground/50' },
   }
   const statusInfo = statusMap[provider.providerStatus] || { label: provider.providerStatus, color: 'bg-muted text-muted-foreground', dot: 'bg-muted-foreground/50' }
   const rejectionReason = provider.rejectionReason || provider.providerProfile?.rejectionReason
@@ -150,18 +150,20 @@ function ProviderRow({
         ) : (
           <div className="flex items-center gap-2">
             {provider.providerStatus === 'APPROVED' && <Button size="sm" variant="outline" onClick={onSendContract} disabled={isActioning} className="h-8">إرسال عقد</Button>}
-            <Button
-              type="button"
-              size="sm"
-              variant={provider.providerStatus === 'SUSPENDED' ? 'default' : 'outline'}
-              disabled={isSuspensionActioning || isActioning}
-              onClick={onToggleSuspension}
-              className="h-8"
-            >
-              {isSuspensionActioning
-                ? 'جارٍ التحديث…'
-                : provider.providerStatus === 'SUSPENDED' ? 'إعادة تفعيل الخبيرة' : 'إيقاف الخبيرة إدارياً'}
-            </Button>
+            {(provider.providerStatus === 'APPROVED' || provider.providerStatus === 'SUSPENDED') && (
+              <Button
+                type="button"
+                size="sm"
+                variant={provider.providerStatus === 'SUSPENDED' ? 'default' : 'outline'}
+                disabled={isSuspensionActioning || isActioning}
+                onClick={onToggleSuspension}
+                className="h-8"
+              >
+                {isSuspensionActioning
+                  ? 'جارٍ التحديث…'
+                  : provider.providerStatus === 'SUSPENDED' ? 'رفع الإيقاف الإداري' : 'إيقاف الخبيرة إدارياً'}
+              </Button>
+            )}
             <span className="hidden text-xs text-muted-foreground sm:inline">
               {provider.isActive ? 'حساب نشط' : 'حساب معطل'}
             </span>
