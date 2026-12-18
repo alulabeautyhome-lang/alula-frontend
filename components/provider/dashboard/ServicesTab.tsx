@@ -71,6 +71,11 @@ export function ServicesTab() {
 
   const handleAddService = async (e: React.FormEvent) => {
     e.preventDefault()
+    const durationMinutes = parseInt(duration, 10)
+    if (durationMinutes < 15 || durationMinutes > 240 || durationMinutes % 15 !== 0) {
+      alert('يجب أن تكون المدة بين 15 و240 دقيقة وبمضاعفات 15 دقيقة.')
+      return
+    }
     setAdding(true)
     setSuccessMsg('')
     try {
@@ -200,8 +205,9 @@ export function ServicesTab() {
                 onChange={(e) => setDuration(e.target.value)}
                 className="w-full rounded-xl border border-border bg-background px-3 py-2.5 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
                 required
-                min="5"
-                step="5"
+                min="15"
+                max="240"
+                step="15"
               />
             </div>
           </div>

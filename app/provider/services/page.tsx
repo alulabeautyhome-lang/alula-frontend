@@ -127,9 +127,18 @@ const DURATION_OPTIONS: { label: string; value: number }[] = [
   { label: '30 دقيقة', value: 30 },
   { label: '45 دقيقة', value: 45 },
   { label: 'ساعة (60 دقيقة)', value: 60 },
+  { label: '75 دقيقة', value: 75 },
   { label: 'ساعة ونصف (90 دقيقة)', value: 90 },
+  { label: '105 دقيقة', value: 105 },
   { label: 'ساعتان (120 دقيقة)', value: 120 },
+  { label: '135 دقيقة', value: 135 },
   { label: 'ساعتان ونصف (150 دقيقة)', value: 150 },
+  { label: '165 دقيقة', value: 165 },
+  { label: '3 ساعات (180 دقيقة)', value: 180 },
+  { label: '195 دقيقة', value: 195 },
+  { label: '3 ساعات ونصف (210 دقيقة)', value: 210 },
+  { label: '225 دقيقة', value: 225 },
+  { label: '4 ساعات (240 دقيقة)', value: 240 },
 ]
 
 /* ─── Add / Edit Modal ────────────────────────────────── */
@@ -152,7 +161,7 @@ function ServiceModal({
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>('')
   const [selectedServiceId, setSelectedServiceId] = useState(existing?.serviceId ?? '')
   const [price, setPrice] = useState(existing ? String(existing.price) : '')
-  const [duration, setDuration] = useState<number | ''>(existing ? existing.duration : '')
+  const [duration, setDuration] = useState<number | ''>(existing ? existing.duration : (mode === 'add' ? 60 : ''))
   const [saving, setSaving] = useState(false)
   const [err, setErr] = useState('')
   const [catLoading, setCatLoading] = useState(false)
@@ -195,7 +204,10 @@ function ServiceModal({
     if (mode === 'add' && !selectedCategoryId) { setErr('يرجى اختيار التصنيف'); return }
     if (!selectedServiceId) { setErr('يرجى اختيار الخدمة'); return }
     if (isNaN(priceNum) || priceNum <= 0) { setErr('يرجى إدخال سعر صحيح'); return }
-    if (!durNum) { setErr('يرجى اختيار المدة'); return }
+    if (!durNum || durNum < 15 || durNum > 240 || durNum % 15 !== 0) {
+      setErr('يجب أن تكون المدة بين 15 و240 دقيقة وبمضاعفات 15 دقيقة')
+      return
+    }
 
     setSaving(true)
     try {

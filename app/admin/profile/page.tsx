@@ -6,7 +6,6 @@ import { useAuth } from '@/lib/context/auth-context'
 import { getArabicErrorMessage } from '@/lib/utils'
 import {
   updateMyProfile,
-  requestMyEmailChange,
   updateMyPassword,
   updateMyProfileImage,
   removeMyProfileImage,
@@ -83,12 +82,7 @@ export default function AdminProfilePage() {
         phone: updatedUser.phone !== undefined ? updatedUser.phone : (phone.trim() || null),
       })
 
-      if (email.trim().toLowerCase() !== (user?.email || '').toLowerCase()) {
-        await requestMyEmailChange(email)
-        setProfileSuccessMsg('تم حفظ البيانات. سيبقى بريدك الحالي مستخدمًا حتى تأكيد العنوان الجديد، وستصلك رسالة التأكيد على العنوان الجديد.')
-      } else {
-        setProfileSuccessMsg('تم حفظ البيانات الشخصية بنجاح!')
-      }
+      setProfileSuccessMsg('تم حفظ البيانات الشخصية بنجاح!')
     } catch (err: any) {
       console.error('Failed to update profile:', err)
       const msg = getArabicErrorMessage(err, 'حدث خطأ أثناء حفظ التغييرات. يرجى المحاولة لاحقاً.')
@@ -297,19 +291,21 @@ export default function AdminProfilePage() {
                 />
               </div>
 
-              {/* Email (Editable) */}
+              {/* Email (read-only; account email changes are temporarily unavailable) */}
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-muted-foreground flex items-center gap-1.5">
                   <Mail className="size-3.5 text-primary" /> البريد الإلكتروني
                 </label>
                 <input
                   type="email"
-                  required
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="example@domain.com"
-                  className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm font-medium text-foreground dir-ltr text-right transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                  readOnly
+                  disabled
+                  className="w-full rounded-xl border border-border bg-muted px-4 py-2.5 text-sm font-medium text-muted-foreground opacity-70 dir-ltr text-right"
                 />
+                <p className="text-xs text-muted-foreground">
+                  تغيير البريد الإلكتروني غير متاح حالياً. يرجى التواصل مع الدعم الفني.
+                </p>
               </div>
 
               {/* Phone (Editable) */}
