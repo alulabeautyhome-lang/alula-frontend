@@ -88,7 +88,7 @@ export default function ProviderServicesPage() {
     setFormData({
       serviceId: available.length > 0 ? available[0].id : '',
       price: '',
-      duration: '30',
+      duration: '60',
     })
     setModalError(null)
     setIsModalOpen(true)
@@ -124,8 +124,8 @@ export default function ProviderServicesPage() {
       return
     }
 
-    if (isNaN(durationNum) || durationNum <= 0) {
-      setModalError('يرجى إدخال مدة صحيحة بالدقائق.')
+    if (isNaN(durationNum) || durationNum < 15 || durationNum > 240 || durationNum % 15 !== 0) {
+      setModalError('يجب أن تكون المدة بين 15 و240 دقيقة وبمضاعفات 15 دقيقة.')
       return
     }
 
@@ -452,10 +452,11 @@ export default function ProviderServicesPage() {
                 <div className="relative">
                   <input
                     type="number"
-                    step="5"
-                    min="5"
+                    step="15"
+                    min="15"
+                    max="240"
                     required
-                    placeholder="مثال: 45"
+                    placeholder="مثال: 60"
                     value={formData.duration}
                     onChange={(e) => setFormData({ ...formData, duration: e.target.value })}
                     className="w-full rounded-xl border border-border bg-background p-3 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-colors pl-16"

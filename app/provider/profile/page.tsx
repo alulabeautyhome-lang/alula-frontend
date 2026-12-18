@@ -851,7 +851,7 @@ export default function ProviderProfilePage() {
               />
             </Field>
 
-            <Field label="البريد الإلكتروني" hint="لا يمكن تغيير البريد الإلكتروني">
+            <Field label="البريد الإلكتروني" hint="تغيير البريد الإلكتروني غير متاح حالياً. يرجى التواصل مع الدعم الفني.">
               <input
                 type="email"
                 value={user.email}
