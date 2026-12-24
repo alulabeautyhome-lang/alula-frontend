@@ -9,7 +9,9 @@ import {
   ChevronDown,
   LayoutDashboard,
   LogOut,
+  Mail,
   Menu,
+  Phone,
   Search,
   ShieldCheck,
   User,
@@ -457,13 +459,13 @@ export function Footer() {
   }
 
   return (
-    <footer className="mt-auto bg-foreground px-5 py-12 text-background sm:py-14">
-      <div className="mx-auto grid max-w-[1440px] gap-10 md:grid-cols-[1.3fr_1fr] md:items-end">
-        <div>
-          <div className="flex items-center">
+    <footer className="mt-auto border-t border-background/10 bg-foreground px-5 py-10 text-background sm:px-6 sm:py-12 lg:px-8">
+      <div className="mx-auto max-w-[1440px]">
+        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.35fr_.75fr_1fr] lg:gap-12">
+          <div className="max-w-md">
             <Link
               href="/"
-              className="inline-block transition-opacity hover:opacity-85"
+              className="inline-flex transition-opacity hover:opacity-85"
               aria-label="الصفحة الرئيسية - العلا بيوتي هوم"
             >
               <Image
@@ -471,49 +473,81 @@ export function Footer() {
                 alt="العلا بيوتي هوم"
                 width={260}
                 height={140}
-                className="h-auto w-[200px] object-contain brightness-0 invert lg:w-[240px]"
+                className="h-auto w-[210px] object-contain brightness-0 invert lg:w-[230px]"
               />
             </Link>
+
+            <p className="mt-5 max-w-sm text-sm leading-7 text-background/70">
+              جمالك، في راحة منزلك. نصل إليك بخبرات موثوقة من قلب العلا.
+            </p>
           </div>
 
-          <p className="mt-4 max-w-sm text-sm leading-7 text-background/70">
-            جمالك، في راحة منزلك. نصل إليك بخبرات موثوقة من قلب العلا.
-          </p>
-          {(settings?.contactEmail || settings?.contactPhone) && (
-            <div className="mt-4 space-y-1 text-sm text-background/75" dir="ltr">
-              {settings.contactEmail && <a className="block hover:text-background" href={`mailto:${settings.contactEmail}`}>{settings.contactEmail}</a>}
-              {settings.contactPhone && <a className="block hover:text-background" href={`tel:${settings.contactPhone}`}>{settings.contactPhone}</a>}
+          <nav className="grid content-start gap-4" aria-label="روابط الفوتر">
+            <h2 className="text-sm font-bold text-background">تعرّفي علينا</h2>
+            <div className="grid gap-3 text-sm text-background/65">
+              <Link href="/about" className="transition-colors hover:text-background">
+                عن المنصة
+              </Link>
+              <Link href="/how-it-works" className="transition-colors hover:text-background">
+                كيف تعمل؟
+              </Link>
+              <Link href="/services" className="transition-colors hover:text-background">
+                الخدمات
+              </Link>
+              <Link href="/providers" className="transition-colors hover:text-background">
+                الخبيرات
+              </Link>
             </div>
-          )}
+          </nav>
+
+          <div className="grid content-start gap-4 md:border-s md:border-background/10 md:ps-8 lg:ps-10">
+            <h2 className="text-sm font-bold text-background">التواصل والدعم</h2>
+            {(settings?.contactEmail || settings?.contactPhone) ? (
+              <div className="grid gap-3 text-sm" dir="ltr">
+                {settings.contactEmail && (
+                  <a
+                    className="flex items-center gap-2.5 text-background/70 transition-colors hover:text-background"
+                    href={`mailto:${settings.contactEmail}`}
+                  >
+                    <Mail className="size-4 shrink-0" />
+                    <span className="min-w-0 break-all">{settings.contactEmail}</span>
+                  </a>
+                )}
+                {settings.contactPhone && (
+                  <a
+                    className="flex items-center gap-2.5 text-background/70 transition-colors hover:text-background"
+                    href={`tel:${settings.contactPhone}`}
+                  >
+                    <Phone className="size-4 shrink-0" />
+                    <span dir="ltr">{settings.contactPhone}</span>
+                  </a>
+                )}
+              </div>
+            ) : (
+              <p className="text-sm leading-6 text-background/55">
+                يسعدنا مساعدتك والإجابة عن استفساراتك.
+              </p>
+            )}
+
+            <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-background/55">
+              <a
+                href="/terms.pdf"
+                download="الشروط_والاحكام_العلا_بيوتي_هوم.pdf"
+                className="transition-colors hover:text-background"
+              >
+                الشروط والأحكام
+              </a>
+              <Link href="/privacy" className="transition-colors hover:text-background">
+                سياسة الخصوصية
+              </Link>
+            </div>
+          </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-x-8 gap-y-4 text-sm text-background/70 sm:flex sm:flex-wrap sm:justify-end sm:gap-x-10">
-          <Link
-            href="/about"
-            className="text-start transition-colors hover:text-background"
-          >
-            عن المنصة
-          </Link>
-
-          <Link
-            href="/how-it-works"
-            className="text-start transition-colors hover:text-background"
-          >
-            كيف تعمل؟
-          </Link>
-
-          <a
-            href="/terms.pdf"
-            download="الشروط_والاحكام_العلا_بيوتي_هوم.pdf"
-            className="text-start transition-colors hover:text-background"
-          >
-            الشروط والأحكام
-          </a>
+        <div className="mt-10 flex flex-col gap-3 border-t border-background/10 pt-5 text-xs text-background/45 sm:flex-row sm:items-center sm:justify-between">
+          <p>© {new Date().getFullYear()} العلا بيوتي هوم — صُنعت لتصل إليك العناية.</p>
+          <p>جمالك مسؤوليتنا، وراحتك أولويتنا.</p>
         </div>
-
-        <p className="border-t border-background/15 pt-5 text-xs text-background/45 md:col-span-2">
-          © {new Date().getFullYear()} العلا بيوتي هوم — صُنعت لتصل إليك العناية.
-        </p>
       </div>
     </footer>
   )
