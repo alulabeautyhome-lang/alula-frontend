@@ -6,7 +6,9 @@ import Image from 'next/image'
 import { usePathname, useRouter } from 'next/navigation'
 import {
   Calendar,
+  ChevronLeft,
   ChevronDown,
+  Heart,
   LayoutDashboard,
   LogOut,
   Mail,
@@ -459,94 +461,105 @@ export function Footer() {
   }
 
   return (
-    <footer className="mt-auto border-t border-background/10 bg-foreground px-5 py-10 text-background sm:px-6 sm:py-12 lg:px-8">
-      <div className="mx-auto max-w-[1440px]">
-        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.35fr_.75fr_1fr] lg:gap-12">
-          <div className="max-w-md">
-            <Link
-              href="/"
-              className="inline-flex transition-opacity hover:opacity-85"
-              aria-label="الصفحة الرئيسية - العلا بيوتي هوم"
-            >
-              <Image
-                src="/logo3.jpg"
-                alt="العلا بيوتي هوم"
-                width={260}
-                height={140}
-                className="h-auto w-[210px] object-contain brightness-0 invert lg:w-[230px]"
-              />
-            </Link>
-
-            <p className="mt-5 max-w-sm text-sm leading-7 text-background/70">
-              جمالك، في راحة منزلك. نصل إليك بخبرات موثوقة من قلب العلا.
-            </p>
+    <footer
+      className="relative mt-auto overflow-hidden border-t border-[#c69b5e]/30 px-5 py-12 text-white sm:px-6 sm:py-14 lg:px-8"
+      style={{
+        backgroundColor: '#1d0f08',
+        backgroundImage: 'linear-gradient(90deg, rgba(29,15,8,.82), rgba(38,20,11,.72)), url("/images/footer-bg.png")',
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+      }}
+    >
+      <div className="relative z-10 mx-auto max-w-[1440px]">
+        <div className="grid gap-10 md:grid-cols-3 md:gap-0">
+          <div className="grid content-start gap-5 md:border-e md:border-[#c69b5e]/25 md:pe-8 lg:pe-12">
+            <h2 className="text-base font-bold text-[#f6e3bd]">التواصل والدعم</h2>
+            <div className="grid gap-3 text-sm text-white/70" dir="ltr">
+              {settings?.contactEmail ? (
+                <a className="flex items-center gap-2.5 transition-colors hover:text-white" href={`mailto:${settings.contactEmail}`}>
+                  <Mail className="size-4 shrink-0 text-[#c69b5e]" />
+                  <span className="min-w-0 break-all">{settings.contactEmail}</span>
+                </a>
+              ) : (
+                <p className="flex items-center gap-2.5"><Mail className="size-4 shrink-0 text-[#c69b5e]" /><span>البريد الإلكتروني غير متوفر حالياً</span></p>
+              )}
+              {settings?.contactPhone ? (
+                <a className="flex items-center gap-2.5 transition-colors hover:text-white" href={`tel:${settings.contactPhone}`}>
+                  <Phone className="size-4 shrink-0 text-[#c69b5e]" />
+                  <span dir="ltr">{settings.contactPhone}</span>
+                </a>
+              ) : (
+                <p className="flex items-center gap-2.5"><Phone className="size-4 shrink-0 text-[#c69b5e]" /><span>رقم التواصل غير متوفر حالياً</span></p>
+              )}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <a href="/terms.pdf" download="الشروط_والاحكام_العلا_بيوتي_هوم.pdf" className="rounded-full border border-[#c69b5e]/45 px-4 py-2 text-xs text-[#f3dfb7] transition-colors hover:border-[#c69b5e] hover:bg-[#c69b5e]/10">الشروط والأحكام</a>
+              <Link href="/privacy" className="rounded-full border border-[#c69b5e]/45 px-4 py-2 text-xs text-[#f3dfb7] transition-colors hover:border-[#c69b5e] hover:bg-[#c69b5e]/10">سياسة الخصوصية</Link>
+            </div>
           </div>
 
-          <nav className="grid content-start gap-4" aria-label="روابط الفوتر">
-            <h2 className="text-sm font-bold text-background">تعرّفي علينا</h2>
-            <div className="grid gap-3 text-sm text-background/65">
-              <Link href="/about" className="transition-colors hover:text-background">
-                عن المنصة
-              </Link>
-              <Link href="/how-it-works" className="transition-colors hover:text-background">
-                كيف تعمل؟
-              </Link>
-              <Link href="/services" className="transition-colors hover:text-background">
-                الخدمات
-              </Link>
-              <Link href="/providers" className="transition-colors hover:text-background">
-                الخبيرات
-              </Link>
+          <nav className="grid content-start gap-5 md:border-e md:border-[#c69b5e]/25 md:px-8 lg:px-12" aria-label="روابط الفوتر">
+            <h2 className="text-base font-bold text-[#f6e3bd]">تعرّفي علينا</h2>
+            <div className="grid gap-3 text-sm">
+              {[
+                { href: '/about', label: 'عن المنصة' },
+                { href: '/how-it-works', label: 'كيف نعمل؟' },
+                { href: '/services', label: 'الخدمات' },
+                { href: '/providers', label: 'الخبيرات' },
+              ].map((link) => (
+                <Link key={link.href} href={link.href} className="group flex items-center justify-between text-white/70 transition-colors hover:text-white">
+                  <span>{link.label}</span>
+                  <ChevronLeft className="size-4 text-[#c69b5e] transition-transform group-hover:-translate-x-1" />
+                </Link>
+              ))}
             </div>
           </nav>
 
-          <div className="grid content-start gap-4 md:border-s md:border-background/10 md:ps-8 lg:ps-10">
-            <h2 className="text-sm font-bold text-background">التواصل والدعم</h2>
-            {(settings?.contactEmail || settings?.contactPhone) ? (
-              <div className="grid gap-3 text-sm" dir="ltr">
-                {settings.contactEmail && (
-                  <a
-                    className="flex items-center gap-2.5 text-background/70 transition-colors hover:text-background"
-                    href={`mailto:${settings.contactEmail}`}
-                  >
-                    <Mail className="size-4 shrink-0" />
-                    <span className="min-w-0 break-all">{settings.contactEmail}</span>
-                  </a>
-                )}
-                {settings.contactPhone && (
-                  <a
-                    className="flex items-center gap-2.5 text-background/70 transition-colors hover:text-background"
-                    href={`tel:${settings.contactPhone}`}
-                  >
-                    <Phone className="size-4 shrink-0" />
-                    <span dir="ltr">{settings.contactPhone}</span>
-                  </a>
-                )}
-              </div>
-            ) : (
-              <p className="text-sm leading-6 text-background/55">
-                يسعدنا مساعدتك والإجابة عن استفساراتك.
-              </p>
-            )}
-
-            <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-background/55">
-              <a
-                href="/terms.pdf"
-                download="الشروط_والاحكام_العلا_بيوتي_هوم.pdf"
-                className="transition-colors hover:text-background"
-              >
-                الشروط والأحكام
-              </a>
-              <Link href="/privacy" className="transition-colors hover:text-background">
-                سياسة الخصوصية
-              </Link>
+          <div className="grid content-start gap-5 md:ps-8 lg:ps-12">
+            <Link href="/" className="inline-flex transition-opacity hover:opacity-85" aria-label="الصفحة الرئيسية - العلا بيوتي هوم">
+              <Image src="/logo3.jpg" alt="العلا بيوتي هوم" width={260} height={140} className="h-auto w-[210px] object-contain brightness-0 invert lg:w-[230px]" />
+            </Link>
+            <p className="max-w-sm text-sm leading-7 text-white/65">جمالك، في راحة منزلك. نصل إليك بخبرات موثوقة من قلب العلا.</p>
+            <div className="flex items-center gap-2.5" aria-label="وسائل التواصل الاجتماعي">
+              {[
+                { label: 'X', brand: 'x', href: 'https://x.com' },
+                { label: 'فيسبوك', brand: 'facebook', href: 'https://facebook.com' },
+                { label: 'إنستغرام', brand: 'instagram', href: 'https://instagram.com' },
+              ].map(({ label, brand, href }) => (
+                <a
+                  key={brand}
+                  href={href}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={label}
+                  className="grid size-10 place-items-center rounded-full border border-[#c69b5e]/40 text-[#f3dfb7] transition-colors hover:border-[#c69b5e] hover:bg-[#c69b5e]/10"
+                >
+                  {brand === 'x' && (
+                    <svg viewBox="0 0 24 24" className="size-4" aria-hidden="true" fill="currentColor">
+                      <path d="M18.9 2H22l-6.77 7.74L23.2 22h-6.24l-4.89-6.39L6.47 22H3.36l7.25-8.29L2.98 2h6.4l4.42 5.84L18.9 2Zm-1.1 17.84h1.72L8.43 4.05H6.59L17.8 19.84Z" />
+                    </svg>
+                  )}
+                  {brand === 'facebook' && (
+                    <svg viewBox="0 0 24 24" className="size-4" aria-hidden="true" fill="currentColor">
+                      <path d="M14 8.5V6.8c0-.82.55-1.01.94-1.01h2.38V2.05L14.05 2C10.7 2 9.98 4.67 9.98 6.61v1.89H7.5V12h2.48v10h4.02v-10h2.68l.35-3.5H14Z" />
+                    </svg>
+                  )}
+                  {brand === 'instagram' && (
+                    <svg viewBox="0 0 24 24" className="size-4" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8">
+                      <rect x="3" y="3" width="18" height="18" rx="5" />
+                      <circle cx="12" cy="12" r="4" />
+                      <circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none" />
+                    </svg>
+                  )}
+                </a>
+              ))}
             </div>
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col gap-3 border-t border-background/10 pt-5 text-xs text-background/45 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-12 flex flex-col gap-3 border-t border-[#c69b5e]/35 pt-5 text-xs text-white/45 sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} العلا بيوتي هوم — صُنعت لتصل إليك العناية.</p>
-          <p>جمالك مسؤوليتنا، وراحتك أولويتنا.</p>
+          <p className="flex items-center gap-1.5">جمالك مسؤوليتنا، وراحتك أولويتنا <Heart className="size-3.5 fill-[#c69b5e] text-[#c69b5e]" /></p>
         </div>
       </div>
     </footer>
