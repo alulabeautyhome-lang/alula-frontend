@@ -1,12 +1,25 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { Image as ImageIcon, Loader2, Save, Upload } from 'lucide-react'
+import { ArrowDown, ArrowUp, Image as ImageIcon, Loader2, Plus, Save, Trash2, Upload } from 'lucide-react'
 import { toast } from 'sonner'
 import { platformSettingsService } from '@/lib/api/services/platform-settings/platform-settings.service'
-import type { AdminPlatformSettings, UpdatePlatformSettingsRequest } from '@/lib/api/services/platform-settings/platform-settings.type'
+import type { AdminPlatformSettings, SocialLink, UpdatePlatformSettingsRequest } from '@/lib/api/services/platform-settings/platform-settings.type'
 import { updateMyProfileImage } from '@/lib/api/services/users/users.service'
 import { getArabicErrorMessage } from '@/lib/utils'
+
+const presetPlatforms = [
+  { platform: 'instagram', label: 'إنستغرام' },
+  { platform: 'x', label: 'X' },
+  { platform: 'facebook', label: 'فيسبوك' },
+  { platform: 'youtube', label: 'يوتيوب' },
+  { platform: 'tiktok', label: 'تيك توك' },
+  { platform: 'snapchat', label: 'سناب شات' },
+]
+
+function platformLabel(platform: string) {
+  return presetPlatforms.find((item) => item.platform === platform)?.label || platform || 'منصة مخصصة'
+}
 
 function Toggle({ checked, onChange, label }: { checked: boolean; onChange: (value: boolean) => void; label: string }) {
   return (
@@ -38,6 +51,7 @@ export default function AdminSettingsPage() {
     bankAccountNumber: '',
     bankIban: '',
     bankQrUrl: '',
+    socialLinks: [],
   })
   const fileRef = useRef<HTMLInputElement>(null)
 
@@ -53,6 +67,14 @@ export default function AdminSettingsPage() {
           bankAccountNumber: settings.bankAccountNumber || '',
           bankIban: settings.bankIban || '',
           bankQrUrl: settings.bankQrUrl || '',
+          socialLinks: Array.isArray(settings.socialLinks)
+            ? settings.socialLinks.map((link, index) => ({
+                platform: link.platform,
+                url: link.url || '',
+                isVisible: link.isVisible,
+                order: typeof link.order === 'number' ? link.order : index,
+              }))
+            : [],
         })
       })
       .catch((err) => setError(getArabicErrorMessage(err, 'تعذر تحميل إعدادات المنصة')))
@@ -62,6 +84,46 @@ export default function AdminSettingsPage() {
   const setField = (key: keyof UpdatePlatformSettingsRequest, value: string | boolean) => {
     setForm((current) => ({ ...current, [key]: value }))
     setErrors((current) => ({ ...current, [key]: '' }))
+  }
+
+  const updateSocialLinks = (links: SocialLink[]) => {
+    setForm((current) => ({
+      ...current,
+      socialLinks: links.map((link, index) => ({ ...link, order: index })),
+    }))
+  }
+
+  const addPreset = (platform: string) => {
+    const links = form.socialLinks || []
+    if (links.some((link) => link.platform === platform)) {
+      toast.info(`منصة ${platformLabel(platform)} موجودة بالفعل`)
+      return
+    }
+    updateSocialLinks([...links, { platform, url: '', isVisible: false, order: links.length }])
+  }
+
+  const addCustom = () => {
+    const links = form.socialLinks || []
+    const index = links.filter((link) => link.platform.startsWith('custom-')).length + 1
+    updateSocialLinks([...links, { platform: `custom-${index}`, url: '', isVisible: false, order: links.length }])
+  }
+
+  const updateSocialLink = (index: number, patch: Partial<SocialLink>) => {
+    const links = [...(form.socialLinks || [])]
+    links[index] = { ...links[index], ...patch }
+    updateSocialLinks(links)
+  }
+
+  const removeSocialLink = (index: number) => {
+    updateSocialLinks((form.socialLinks || []).filter((_, linkIndex) => linkIndex !== index))
+  }
+
+  const moveSocialLink = (index: number, direction: -1 | 1) => {
+    const links = [...(form.socialLinks || [])]
+    const nextIndex = index + direction
+    if (nextIndex < 0 || nextIndex >= links.length) return
+    ;[links[index], links[nextIndex]] = [links[nextIndex], links[index]]
+    updateSocialLinks(links)
   }
 
   const validate = () => {
@@ -84,6 +146,28 @@ export default function AdminSettingsPage() {
         if (!['http:', 'https:'].includes(url.protocol)) next.bankQrUrl = 'رابط QR غير صالح'
       } catch {
         next.bankQrUrl = 'رابط QR غير صالح'
+      }
+    }
+    const links = form.socialLinks || []
+    for (const link of links) {
+      const url = link.url.trim()
+      if (url) {
+        try {
+          const parsed = new URL(url)
+          if (parsed.protocol !== 'https:' || parsed.hostname.length === 0) {
+            toast.error(`رابط ${platformLabel(link.platform)} غير صالح. استخدم رابطًا يبدأ بـ https://`)
+            setErrors(next)
+            return false
+          }
+        } catch {
+          toast.error(`رابط ${platformLabel(link.platform)} غير صالح. استخدم رابطًا يبدأ بـ https://`)
+          setErrors(next)
+          return false
+        }
+      } else if (link.isVisible) {
+        toast.error(`يرجى إدخال رابط لـ ${platformLabel(link.platform)} أو إخفاء المنصة`)
+        setErrors(next)
+        return false
       }
     }
     setErrors(next)
@@ -123,6 +207,12 @@ export default function AdminSettingsPage() {
       const payload: UpdatePlatformSettingsRequest = {
         cashEnabled: form.cashEnabled,
         bankTransferEnabled: form.bankTransferEnabled,
+        socialLinks: (form.socialLinks || []).map((link, index) => ({
+          platform: link.platform.trim(),
+          url: link.url.trim(),
+          isVisible: link.isVisible,
+          order: index,
+        })),
       }
       if (form.contactEmail?.trim()) payload.contactEmail = form.contactEmail.trim()
       if (form.contactPhone?.trim()) payload.contactPhone = form.contactPhone.trim()
@@ -180,6 +270,69 @@ export default function AdminSettingsPage() {
             <div><p className="font-semibold">التحويل البنكي</p><p className="mt-1 text-xs text-muted-foreground">BANK_TRANSFER</p></div>
             <Toggle checked={Boolean(form.bankTransferEnabled)} onChange={(value) => setField('bankTransferEnabled', value)} label="تفعيل التحويل البنكي" />
           </div>
+        </div>
+      </section>
+
+      <section className="rounded-3xl border border-border bg-card p-5 sm:p-6">
+        <h2 className="font-serif text-xl font-semibold">منصات التواصل الاجتماعي</h2>
+        <p className="mt-1 text-sm text-muted-foreground">أضيفي المنصة وحددي الرابط والترتيب وحالة ظهورها في الفوتر.</p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          {presetPlatforms.map((preset) => (
+            <button
+              key={preset.platform}
+              type="button"
+              onClick={() => addPreset(preset.platform)}
+              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border px-3 text-xs font-semibold transition-colors hover:border-primary hover:text-primary"
+            >
+              <Plus className="size-3.5" />
+              {preset.label}
+            </button>
+          ))}
+          <button type="button" onClick={addCustom} className="inline-flex h-9 items-center gap-1.5 rounded-full border border-dashed border-primary/50 px-3 text-xs font-semibold text-primary">
+            <Plus className="size-3.5" />
+            منصة مخصصة
+          </button>
+        </div>
+
+        <div className="mt-5 grid gap-3">
+          {(form.socialLinks || []).map((link, index) => (
+            <div key={`${link.platform}-${index}`} className="grid gap-3 rounded-2xl border border-border p-4 sm:grid-cols-[minmax(180px,0.35fr)_minmax(220px,1fr)_auto] sm:items-end">
+              <label className="text-sm font-semibold">
+                المنصة
+                {link.platform.startsWith('custom-') ? (
+                  <input
+                    dir="rtl"
+                    value={link.platform.startsWith('custom-') && link.platform.length > 7 ? link.platform.slice(7) : ''}
+                    onChange={(e) => updateSocialLink(index, { platform: `custom-${e.target.value.trim().toLowerCase() || index + 1}` })}
+                    placeholder="اسم المنصة"
+                    className="mt-2 h-11 w-full rounded-xl border border-input bg-background px-3 font-normal"
+                  />
+                ) : (
+                  <div className="mt-2 flex h-11 items-center rounded-xl border border-input bg-muted/30 px-3">{platformLabel(link.platform)}</div>
+                )}
+              </label>
+              <label className="text-sm font-semibold">
+                رابط المنصة
+                <input
+                  dir="ltr"
+                  type="url"
+                  value={link.url}
+                  onChange={(e) => updateSocialLink(index, { url: e.target.value })}
+                  placeholder="https://"
+                  className="mt-2 h-11 w-full rounded-xl border border-input bg-background px-3 font-normal"
+                />
+              </label>
+              <div className="flex items-center justify-between gap-2 sm:justify-end">
+                <button type="button" onClick={() => moveSocialLink(index, -1)} disabled={index === 0} aria-label="تحريك لأعلى" className="grid size-9 place-items-center rounded-lg border border-border disabled:opacity-40"><ArrowUp className="size-4" /></button>
+                <button type="button" onClick={() => moveSocialLink(index, 1)} disabled={index === (form.socialLinks || []).length - 1} aria-label="تحريك للأسفل" className="grid size-9 place-items-center rounded-lg border border-border disabled:opacity-40"><ArrowDown className="size-4" /></button>
+                <Toggle checked={link.isVisible} onChange={(value) => updateSocialLink(index, { isVisible: value })} label={link.isVisible ? 'إخفاء المنصة' : 'إظهار المنصة'} />
+                <button type="button" onClick={() => removeSocialLink(index)} aria-label="حذف المنصة" className="grid size-9 place-items-center rounded-lg border border-destructive/30 text-destructive"><Trash2 className="size-4" /></button>
+              </div>
+            </div>
+          ))}
+          {(form.socialLinks || []).length === 0 && (
+            <div className="rounded-2xl border border-dashed border-border py-8 text-center text-sm text-muted-foreground">لا توجد منصات مضافة بعد.</div>
+          )}
         </div>
       </section>
 

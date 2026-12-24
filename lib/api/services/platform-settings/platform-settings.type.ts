@@ -14,6 +14,14 @@ export interface PublicPlatformSettings {
   bankAccountNumber?: string | null
   bankIban?: string | null
   bankQrUrl?: string | null
+  socialLinks?: SocialLink[]
+}
+
+export interface SocialLink {
+  platform: string
+  url: string
+  isVisible: boolean
+  order: number
 }
 
 export interface AdminPlatformSettings extends PublicPlatformSettings {
@@ -31,4 +39,5 @@ export interface UpdatePlatformSettingsRequest {
   bankAccountNumber?: string
   bankIban?: string
   bankQrUrl?: string
+  socialLinks?: SocialLink[]
 }
