@@ -10,6 +10,7 @@ import type { PaginationMeta } from '@/lib/api/pagination'
 import { getAdminCustomer, getAdminCustomers, setAdminCustomerActive } from '@/lib/api/services/customers/customers.service'
 import type { AdminCustomer, AdminCustomerDetails } from '@/lib/api/services/customers/customers.type'
 import { getArabicErrorMessage as getErrorMessage } from '@/lib/utils'
+import { bookingsService } from '@/lib/api/services/bookings/bookings.service'
 
 function AccountSwitch({ checked, loading, onChange, name }: { checked: boolean; loading: boolean; onChange: () => void; name: string }) {
   return (
@@ -28,6 +29,23 @@ function AccountSwitch({ checked, loading, onChange, name }: { checked: boolean;
 }
 
 function CustomerDetails({ customer, onClose }: { customer: AdminCustomerDetails; onClose: () => void }) {
+  const [confirming, setConfirming] = useState(false)
+  const [latest, setLatest] = useState(customer.bookingSummary.latest)
+
+  const confirmTransfer = async () => {
+    if (!latest || confirming) return
+    setConfirming(true)
+    try {
+      await bookingsService.confirmPayment(latest.id)
+      setLatest((current) => current ? { ...current, paymentStatus: 'PAID' } : current)
+      toast.success('تم تأكيد استلام التحويل البنكي')
+    } catch (err) {
+      toast.error(getErrorMessage(err, 'تعذر تأكيد استلام التحويل'))
+    } finally {
+      setConfirming(false)
+    }
+  }
+
   return (
     <div className="fixed inset-0 z-50 grid place-items-center bg-foreground/40 p-4" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose() }}>
       <section role="dialog" aria-modal="true" aria-labelledby="customer-detail-title" className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-card p-6 shadow-2xl">
@@ -48,8 +66,19 @@ function CustomerDetails({ customer, onClose }: { customer: AdminCustomerDetails
         </dl>
         <div className="mt-6 rounded-xl bg-muted/60 p-4">
           <h3 className="text-sm font-semibold">آخر حجز</h3>
-          {customer.bookingSummary.latest ? (
-            <p className="mt-2 text-sm text-muted-foreground">الحالة: {customer.bookingSummary.latest.status} · الموعد: {new Date(customer.bookingSummary.latest.date).toLocaleString('ar-SA')}</p>
+          {latest ? (
+            <div className="mt-2 space-y-3">
+              <p className="text-sm text-muted-foreground">الحالة: {latest.status} · الموعد: {new Date(latest.date).toLocaleString('ar-SA')}</p>
+              <div className="flex flex-wrap gap-2">
+                {latest.paymentMethod && <span className="rounded-full border border-border bg-background px-2.5 py-1 text-xs font-semibold">{latest.paymentMethod === 'BANK_TRANSFER' ? 'تحويل بنكي' : 'كاش عند الخدمة'}</span>}
+                {latest.paymentStatus && <span className={`rounded-full border px-2.5 py-1 text-xs font-semibold ${latest.paymentStatus === 'PAID' ? 'border-success/30 bg-success/10 text-success' : latest.paymentStatus === 'PENDING_TRANSFER' ? 'border-warning/30 bg-warning/10 text-warning' : 'border-border bg-background'}`}>{latest.paymentStatus === 'PAID' ? 'مدفوع' : latest.paymentStatus === 'PENDING_TRANSFER' ? 'بانتظار تأكيد التحويل' : 'كاش عند الخدمة'}</span>}
+              </div>
+              {latest.paymentMethod === 'BANK_TRANSFER' && latest.paymentStatus === 'PENDING_TRANSFER' && (
+                <button type="button" disabled={confirming} onClick={confirmTransfer} className="rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground disabled:opacity-60">
+                  {confirming ? 'جارٍ التأكيد...' : 'تأكيد استلام التحويل'}
+                </button>
+              )}
+            </div>
           ) : <p className="mt-2 text-sm text-muted-foreground">لا توجد حجوزات.</p>}
         </div>
       </section>

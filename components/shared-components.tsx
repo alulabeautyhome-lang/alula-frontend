@@ -16,10 +16,14 @@ import {
   Star,
   Wallet,
   X,
+  Copy,
 } from 'lucide-react'
 import { bookingsService } from '@/lib/api/services/bookings/bookings.service'
 import type { WorkingHour } from '@/lib/api/services/providers/providers.type'
 import { getArabicErrorMessage } from '@/lib/utils'
+import { platformSettingsService } from '@/lib/api/services/platform-settings/platform-settings.service'
+import type { PublicPlatformSettings, PaymentMethod } from '@/lib/api/services/platform-settings/platform-settings.type'
+import { toast } from 'sonner'
 
 
 // ─── PageWrap ───────────────────────────────────────────────────────────────
@@ -90,6 +94,18 @@ export function BookingModal({ selection, onClose, onDone }: BookingModalProps) 
   const router = useRouter()
   const [step, setStep] = useState(1)
   const [done, setDone] = useState(false)
+  const [publicSettings, setPublicSettings] = useState<PublicPlatformSettings | null>(null)
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('CASH')
+
+  React.useEffect(() => {
+    void platformSettingsService.getPublic()
+      .then((settings) => {
+        setPublicSettings(settings)
+        if (settings.cashEnabled) setPaymentMethod('CASH')
+        else if (settings.bankTransferEnabled) setPaymentMethod('BANK_TRANSFER')
+      })
+      .catch(() => setPublicSettings({ cashEnabled: true, bankTransferEnabled: true }))
+  }, [])
 
   // Step 1 — Date
   const dates = getBookingDates()
@@ -177,6 +193,7 @@ export function BookingModal({ selection, onClose, onDone }: BookingModalProps) 
           providerServiceId: selection.providerServiceId,
           date: selectedDate.iso,
           startTime: selectedTime, // pass the raw slot string as-is from the API
+          paymentMethod,
         })
         // After successful booking, refresh slots so the UI reflects the new booking.
         fetchSlots(selectedDate.iso)
@@ -228,6 +245,9 @@ export function BookingModal({ selection, onClose, onDone }: BookingModalProps) 
                 <div>
                   <p className="text-xs text-muted-foreground">الحالة</p>
                   <p className="mt-0.5 text-sm font-semibold">بانتظار موافقة الخبيرة</p>
+                  {paymentMethod === 'BANK_TRANSFER' && (
+                    <p className="mt-1 text-xs text-warning">الدفع: بانتظار تأكيد التحويل البنكي</p>
+                  )}
                 </div>
               </div>
             </div>
@@ -424,6 +444,51 @@ export function BookingModal({ selection, onClose, onDone }: BookingModalProps) 
                     </div>
                   ))}
                 </div>
+
+                {publicSettings && (publicSettings.cashEnabled || publicSettings.bankTransferEnabled) && (
+                  <div className="mt-4">
+                    <p className="mb-2 text-sm font-semibold">طريقة الدفع</p>
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      {publicSettings.cashEnabled && (
+                        <button type="button" onClick={() => setPaymentMethod('CASH')} className={`flex items-center gap-3 rounded-2xl border p-3 text-start transition-colors ${paymentMethod === 'CASH' ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/40'}`}>
+                          <Wallet className="size-5 text-primary" />
+                          <span className="text-sm font-semibold">الدفع كاش عند الخدمة</span>
+                        </button>
+                      )}
+                      {publicSettings.bankTransferEnabled && (
+                        <button type="button" onClick={() => setPaymentMethod('BANK_TRANSFER')} className={`flex items-center gap-3 rounded-2xl border p-3 text-start transition-colors ${paymentMethod === 'BANK_TRANSFER' ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/40'}`}>
+                          <CreditCard className="size-5 text-primary" />
+                          <span className="text-sm font-semibold">التحويل البنكي</span>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {paymentMethod === 'BANK_TRANSFER' && publicSettings?.bankTransferEnabled && (
+                  <div className="mt-4 rounded-2xl border border-primary/20 bg-primary/5 p-4">
+                    <p className="font-semibold text-primary">بيانات التحويل البنكي</p>
+                    {[
+                      ['البنك', publicSettings.bankName],
+                      ['رقم الحساب', publicSettings.bankAccountNumber],
+                      ['الآيبان', publicSettings.bankIban],
+                    ].map(([label, value]) => value ? (
+                      <div key={label} className="mt-3 flex items-center justify-between gap-3 rounded-xl bg-background px-3 py-2">
+                        <div><p className="text-xs text-muted-foreground">{label}</p><p dir="ltr" className="mt-0.5 text-sm font-semibold">{value}</p></div>
+                        {label !== 'البنك' && (
+                          <button type="button" aria-label={`نسخ ${label}`} onClick={async () => { await navigator.clipboard.writeText(value); toast.success(`تم نسخ ${label}`) }} className="rounded-lg p-2 text-primary hover:bg-primary/10">
+                            <Copy className="size-4" />
+                          </button>
+                        )}
+                      </div>
+                    ) : null)}
+                    {publicSettings.bankQrUrl && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={publicSettings.bankQrUrl} alt="رمز QR للتحويل البنكي" className="mt-3 max-h-52 w-full rounded-xl bg-card object-contain" />
+                    )}
+                    <p className="mt-3 text-xs font-semibold text-warning">حالة الحجز ستكون: بانتظار تأكيد التحويل</p>
+                  </div>
+                )}
                 <p className="mt-3 text-center text-xs text-muted-foreground">بالمتابعة توافقين على شروط الحجز</p>
               </div>
             )}

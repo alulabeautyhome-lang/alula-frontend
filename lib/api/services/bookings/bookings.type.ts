@@ -10,6 +10,7 @@ export interface CreateBookingRequest {
     providerServiceId: string;
     date: string;
     startTime: string;
+    paymentMethod?: 'CASH' | 'BANK_TRANSFER';
 }
 
 export interface BookingProviderService {
@@ -61,6 +62,8 @@ export interface Booking {
     cancellationReason?: string | null;
     createdAt: string;
     updatedAt: string;
+    paymentMethod?: 'CASH' | 'BANK_TRANSFER';
+    paymentStatus?: 'CASH_ON_SERVICE' | 'PENDING_TRANSFER' | 'PAID';
 
     customer?: BookingCustomer;
     providerService?: BookingProviderService;

@@ -115,4 +115,15 @@ export const bookingsService = {
 
         return response.data;
     },
+
+    async confirmPayment(
+        bookingId: string,
+    ): Promise<BookingActionResponse> {
+        const response =
+            await httpClient.patch<BookingActionResponse>(
+                `/admin/bookings/${bookingId}/confirm-payment`,
+            );
+
+        return response.data;
+    },
 };

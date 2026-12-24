@@ -28,5 +28,7 @@ export * from './contracts/contracts-service';
 export * from './contracts/contracts.type';
 export * from './stats/stats.service';
 export * from './stats/stats.type';
+export * from './platform-settings/platform-settings.service';
+export * from './platform-settings/platform-settings.type';
 
 

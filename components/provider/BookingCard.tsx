@@ -37,6 +37,20 @@ export function BookingCard({ booking, onViewDetails, onAccept, onReject, onCanc
           </div>
           <BookingStatusBadge status={booking.status} size="sm" />
         </div>
+        {(booking.paymentMethod || booking.paymentStatus) && (
+          <div className="mt-3 flex flex-wrap gap-2">
+            {booking.paymentMethod && (
+              <span className="rounded-full border border-border bg-muted/50 px-2.5 py-1 text-2xs font-semibold text-muted-foreground">
+                {booking.paymentMethod === 'BANK_TRANSFER' ? 'تحويل بنكي' : 'كاش عند الخدمة'}
+              </span>
+            )}
+            {booking.paymentStatus && (
+              <span className={`rounded-full border px-2.5 py-1 text-2xs font-semibold ${booking.paymentStatus === 'PAID' ? 'border-success/30 bg-success/10 text-success' : booking.paymentStatus === 'PENDING_TRANSFER' ? 'border-warning/30 bg-warning/10 text-warning' : 'border-border bg-muted/50 text-muted-foreground'}`}>
+                {booking.paymentStatus === 'PAID' ? 'مدفوع' : booking.paymentStatus === 'PENDING_TRANSFER' ? 'بانتظار تأكيد التحويل' : 'كاش عند الخدمة'}
+              </span>
+            )}
+          </div>
+        )}
 
         {/* Service Details */}
         <div className="mt-4 space-y-2 text-xs">
