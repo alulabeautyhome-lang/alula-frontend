@@ -16,6 +16,8 @@ import {
   X,
 } from 'lucide-react'
 import { useAuth } from '@/lib/context/auth-context'
+import { platformSettingsService } from '@/lib/api/services/platform-settings/platform-settings.service'
+import type { PublicPlatformSettings } from '@/lib/api/services/platform-settings/platform-settings.type'
 
 export function Header() {
   const router = useRouter()
@@ -437,6 +439,13 @@ export function Header() {
 
 export function Footer() {
   const pathname = usePathname()
+  const [settings, setSettings] = useState<PublicPlatformSettings | null>(null)
+
+  useEffect(() => {
+    void platformSettingsService.getPublic()
+      .then(setSettings)
+      .catch(() => setSettings(null))
+  }, [])
 
   if (
     pathname === '/provider' ||
@@ -470,6 +479,12 @@ export function Footer() {
           <p className="mt-4 max-w-sm text-sm leading-7 text-background/70">
             جمالك، في راحة منزلك. نصل إليك بخبرات موثوقة من قلب العلا.
           </p>
+          {(settings?.contactEmail || settings?.contactPhone) && (
+            <div className="mt-4 space-y-1 text-sm text-background/75" dir="ltr">
+              {settings.contactEmail && <a className="block hover:text-background" href={`mailto:${settings.contactEmail}`}>{settings.contactEmail}</a>}
+              {settings.contactPhone && <a className="block hover:text-background" href={`tel:${settings.contactPhone}`}>{settings.contactPhone}</a>}
+            </div>
+          )}
         </div>
 
         <div className="grid grid-cols-2 gap-x-8 gap-y-4 text-sm text-background/70 sm:flex sm:flex-wrap sm:justify-end sm:gap-x-10">

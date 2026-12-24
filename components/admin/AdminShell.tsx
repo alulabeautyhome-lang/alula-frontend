@@ -34,6 +34,7 @@ const items = [
   { label: 'العقود والاتفاقيات', href: '/admin/contracts', icon: FileCheck },
   { label: 'الشروط والأحكام', href: '/admin/terms', icon: FileText },
   { label: 'سياسة الخصوصية', href: '/admin/privacy', icon: ShieldCheck },
+  { label: 'إعدادات المنصة والدفع', href: '/admin/settings', icon: Settings },
   { label: 'الملف الشخصي', href: '/admin/profile', icon: User },
 ]
 

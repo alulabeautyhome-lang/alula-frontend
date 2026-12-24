@@ -16,6 +16,8 @@ export interface AdminCustomerDetails extends AdminCustomer {
     latest: {
       id: string
       status: string
+      paymentMethod?: 'CASH' | 'BANK_TRANSFER'
+      paymentStatus?: 'CASH_ON_SERVICE' | 'PENDING_TRANSFER' | 'PAID'
       date: string
       createdAt: string
     } | null
