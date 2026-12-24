@@ -521,35 +521,47 @@ export function Footer() {
             </Link>
             <p className="max-w-sm text-sm leading-7 text-white/65">جمالك، في راحة منزلك. نصل إليك بخبرات موثوقة من قلب العلا.</p>
             <div className="flex items-center gap-2.5" aria-label="وسائل التواصل الاجتماعي">
-              {[
-                { label: 'X', brand: 'x', href: 'https://x.com' },
-                { label: 'فيسبوك', brand: 'facebook', href: 'https://facebook.com' },
-                { label: 'إنستغرام', brand: 'instagram', href: 'https://instagram.com' },
-              ].map(({ label, brand, href }) => (
+              {(settings?.socialLinks || [])
+                .filter((link) => {
+                  if (!link.isVisible || !link.url) return false
+                  try {
+                    const url = new URL(link.url)
+                    return url.protocol === 'https:' && Boolean(url.hostname)
+                  } catch {
+                    return false
+                  }
+                })
+                .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+                .map((link) => (
                 <a
-                  key={brand}
-                  href={href}
+                  key={`${link.platform}-${link.url}`}
+                  href={link.url}
                   target="_blank"
                   rel="noreferrer"
-                  aria-label={label}
+                  aria-label={link.platform}
                   className="grid size-10 place-items-center rounded-full border border-[#c69b5e]/40 text-[#f3dfb7] transition-colors hover:border-[#c69b5e] hover:bg-[#c69b5e]/10"
                 >
-                  {brand === 'x' && (
+                  {link.platform === 'x' && (
                     <svg viewBox="0 0 24 24" className="size-4" aria-hidden="true" fill="currentColor">
                       <path d="M18.9 2H22l-6.77 7.74L23.2 22h-6.24l-4.89-6.39L6.47 22H3.36l7.25-8.29L2.98 2h6.4l4.42 5.84L18.9 2Zm-1.1 17.84h1.72L8.43 4.05H6.59L17.8 19.84Z" />
                     </svg>
                   )}
-                  {brand === 'facebook' && (
+                  {link.platform === 'facebook' && (
                     <svg viewBox="0 0 24 24" className="size-4" aria-hidden="true" fill="currentColor">
                       <path d="M14 8.5V6.8c0-.82.55-1.01.94-1.01h2.38V2.05L14.05 2C10.7 2 9.98 4.67 9.98 6.61v1.89H7.5V12h2.48v10h4.02v-10h2.68l.35-3.5H14Z" />
                     </svg>
                   )}
-                  {brand === 'instagram' && (
+                  {link.platform === 'instagram' && (
                     <svg viewBox="0 0 24 24" className="size-4" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8">
                       <rect x="3" y="3" width="18" height="18" rx="5" />
                       <circle cx="12" cy="12" r="4" />
                       <circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none" />
                     </svg>
+                  )}
+                  {!['x', 'facebook', 'instagram'].includes(link.platform) && (
+                    <span className="text-[10px] font-bold" aria-hidden="true">
+                      {link.platform.slice(0, 2).toUpperCase()}
+                    </span>
                   )}
                 </a>
               ))}
